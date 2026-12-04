@@ -1,0 +1,312 @@
+Sport,rank,NOC,medal_rows,share,sport_total_medal_rows
+Aeronautics,1,SUI,1,1.0,1
+Alpine Skiing,1,AUT,129,0.25,515
+Alpine Skiing,2,SUI,82,0.159,515
+Alpine Skiing,3,FRA,52,0.101,515
+Alpine Skiing,4,USA,51,0.099,515
+Alpine Skiing,5,ITA,41,0.08,515
+Alpinism,1,GBR,12,0.48,25
+Alpinism,2,IND,7,0.28,25
+Alpinism,3,SUI,2,0.08,25
+Alpinism,4,GER,2,0.08,25
+Alpinism,5,NEP,1,0.04,25
+Archery,1,KOR,74,0.203,365
+Archery,2,USA,58,0.159,365
+Archery,3,BEL,52,0.142,365
+Archery,4,FRA,49,0.134,365
+Archery,5,CHN,19,0.052,365
+Art Competitions,1,GER,26,0.167,156
+Art Competitions,2,FRA,15,0.096,156
+Art Competitions,3,ITA,14,0.09,156
+Art Competitions,4,AUT,10,0.064,156
+Art Competitions,5,SUI,9,0.058,156
+Athletics,1,USA,1132,0.268,4225
+Athletics,2,GBR,347,0.082,4225
+Athletics,3,URS,242,0.057,4225
+Athletics,4,JAM,169,0.04,4225
+Athletics,5,GER,160,0.038,4225
+Badminton,1,CHN,67,0.372,180
+Badminton,2,KOR,36,0.2,180
+Badminton,3,INA,30,0.167,180
+Badminton,4,DEN,14,0.078,180
+Badminton,5,MAS,13,0.072,180
+Baseball,1,CUB,112,0.273,411
+Baseball,2,USA,93,0.226,411
+Baseball,3,JPN,89,0.217,411
+Baseball,4,KOR,48,0.117,411
+Baseball,5,DOM,25,0.061,411
+Basketball,1,USA,393,0.318,1236
+Basketball,2,URS,146,0.118,1236
+Basketball,3,FRA,90,0.073,1236
+Basketball,4,AUS,86,0.07,1236
+Basketball,5,YUG,84,0.068,1236
+Basque Pelota,1,ESP,2,1.0,2
+Biathlon,1,NOR,87,0.181,480
+Biathlon,2,GER,87,0.181,480
+Biathlon,3,FRA,58,0.121,480
+Biathlon,4,RUS,57,0.119,480
+Biathlon,5,URS,37,0.077,480
+Bobsleigh,1,SUI,92,0.228,404
+Bobsleigh,2,USA,78,0.193,404
+Bobsleigh,3,GER,64,0.158,404
+Bobsleigh,4,GDR,38,0.094,404
+Bobsleigh,5,ITA,32,0.079,404
+Boxing,1,USA,118,0.113,1048
+Boxing,2,CUB,80,0.076,1048
+Boxing,3,GBR,63,0.06,1048
+Boxing,4,URS,51,0.049,1048
+Boxing,5,ITA,48,0.046,1048
+Breaking,1,CAN,1,0.167,6
+Breaking,2,FRA,1,0.167,6
+Breaking,3,USA,1,0.167,6
+Breaking,4,JPN,1,0.167,6
+Breaking,5,LTU,1,0.167,6
+Canoeing,1,GER,169,0.138,1225
+Canoeing,2,HUN,165,0.135,1225
+Canoeing,3,URS,87,0.071,1225
+Canoeing,4,ROU,67,0.055,1225
+Canoeing,5,SWE,57,0.047,1225
+Cricket,1,GBR,21,0.875,24
+Cricket,2,FRA,3,0.125,24
+Croquet,1,FRA,8,1.0,8
+Cross Country Skiing,1,NOR,191,0.225,849
+Cross Country Skiing,2,FIN,150,0.177,849
+Cross Country Skiing,3,SWE,137,0.161,849
+Cross Country Skiing,4,URS,111,0.131,849
+Cross Country Skiing,5,ITA,63,0.074,849
+Curling,1,CAN,69,0.24,287
+Curling,2,SWE,65,0.226,287
+Curling,3,SUI,44,0.153,287
+Curling,4,GBR,35,0.122,287
+Curling,5,NOR,20,0.07,287
+Cycling,1,GBR,196,0.144,1359
+Cycling,2,FRA,160,0.118,1359
+Cycling,3,ITA,127,0.093,1359
+Cycling,4,GER,95,0.07,1359
+Cycling,5,AUS,92,0.068,1359
+Diving,1,USA,141,0.313,451
+Diving,2,CHN,103,0.228,451
+Diving,3,GER,30,0.067,451
+Diving,4,RUS,27,0.06,451
+Diving,5,AUS,22,0.049,451
+Equestrianism,1,GER,150,0.153,983
+Equestrianism,2,USA,132,0.134,983
+Equestrianism,3,GBR,88,0.09,983
+Equestrianism,4,SWE,86,0.087,983
+Equestrianism,5,FRA,79,0.08,983
+Fencing,1,ITA,363,0.204,1779
+Fencing,2,FRA,316,0.178,1779
+Fencing,3,HUN,239,0.134,1779
+Fencing,4,URS,146,0.082,1779
+Fencing,5,POL,82,0.046,1779
+Figure Skating,1,USA,68,0.168,404
+Figure Skating,2,RUS,52,0.129,404
+Figure Skating,3,CAN,44,0.109,404
+Figure Skating,4,URS,44,0.109,404
+Figure Skating,5,AUT,25,0.062,404
+Football,1,BRA,182,0.099,1846
+Football,2,USA,148,0.08,1846
+Football,3,GER,126,0.068,1846
+Football,4,ESP,98,0.053,1846
+Football,5,URS,87,0.047,1846
+Freestyle Skiing,1,USA,39,0.185,211
+Freestyle Skiing,2,CAN,34,0.161,211
+Freestyle Skiing,3,CHN,24,0.114,211
+Freestyle Skiing,4,SUI,17,0.081,211
+Freestyle Skiing,5,FRA,16,0.076,211
+Golf,1,USA,41,0.707,58
+Golf,2,GBR,4,0.069,58
+Golf,3,NZL,3,0.052,58
+Golf,4,JPN,2,0.034,58
+Golf,5,CHN,2,0.034,58
+Gymnastics,1,URS,290,0.116,2510
+Gymnastics,2,USA,206,0.082,2510
+Gymnastics,3,JPN,173,0.069,2510
+Gymnastics,4,CHN,146,0.058,2510
+Gymnastics,5,ROU,137,0.055,2510
+Handball,1,FRA,129,0.102,1259
+Handball,2,NOR,117,0.093,1259
+Handball,3,DEN,108,0.086,1259
+Handball,4,KOR,96,0.076,1259
+Handball,5,ESP,93,0.074,1259
+Hockey,1,NED,311,0.178,1750
+Hockey,2,IND,209,0.119,1750
+Hockey,3,AUS,207,0.118,1750
+Hockey,4,GER,201,0.115,1750
+Hockey,5,GBR,182,0.104,1750
+Ice Hockey,1,CAN,472,0.238,1980
+Ice Hockey,2,USA,374,0.189,1980
+Ice Hockey,3,FIN,274,0.138,1980
+Ice Hockey,4,SWE,217,0.11,1980
+Ice Hockey,5,URS,168,0.085,1980
+Jeu De Paume,1,GBR,2,0.667,3
+Jeu De Paume,2,USA,1,0.333,3
+Judo,1,JPN,102,0.155,659
+Judo,2,FRA,65,0.099,659
+Judo,3,KOR,50,0.076,659
+Judo,4,CUB,37,0.056,659
+Judo,5,BRA,27,0.041,659
+Karate,1,TUR,4,0.125,32
+Karate,2,JPN,3,0.094,32
+Karate,3,ESP,2,0.062,32
+Karate,4,ITA,2,0.062,32
+Karate,5,CHN,2,0.062,32
+Lacrosse,1,CAN,36,0.6,60
+Lacrosse,2,USA,12,0.2,60
+Lacrosse,3,GBR,12,0.2,60
+Luge,1,GER,55,0.278,198
+Luge,2,GDR,37,0.187,198
+Luge,3,AUT,30,0.152,198
+Luge,4,ITA,26,0.131,198
+Luge,5,FRG,14,0.071,198
+Military Ski Patrol,1,SUI,4,0.333,12
+Military Ski Patrol,2,FRA,4,0.333,12
+Military Ski Patrol,3,FIN,4,0.333,12
+Modern Pentathlon,1,HUN,40,0.202,198
+Modern Pentathlon,2,URS,27,0.136,198
+Modern Pentathlon,3,SWE,25,0.126,198
+Modern Pentathlon,4,USA,17,0.086,198
+Modern Pentathlon,5,ITA,14,0.071,198
+Motorboating,1,GBR,6,0.857,7
+Motorboating,2,FRA,1,0.143,7
+Nordic Combined,1,NOR,45,0.246,183
+Nordic Combined,2,AUT,33,0.18,183
+Nordic Combined,3,GER,28,0.153,183
+Nordic Combined,4,FIN,25,0.137,183
+Nordic Combined,5,JPN,10,0.055,183
+Polo,1,GBR,30,0.448,67
+Polo,2,USA,12,0.179,67
+Polo,3,ARG,9,0.134,67
+Polo,4,MEX,7,0.104,67
+Polo,5,ESP,5,0.075,67
+Racquets,1,GBR,10,1.0,10
+Roque,1,USA,3,1.0,3
+Rowing,1,USA,375,0.127,2957
+Rowing,2,GBR,270,0.091,2957
+Rowing,3,GER,237,0.08,2957
+Rowing,4,CAN,203,0.069,2957
+Rowing,5,GDR,184,0.062,2957
+Rugby,1,FRA,49,0.302,162
+Rugby,2,USA,36,0.222,162
+Rugby,3,GBR,30,0.185,162
+Rugby,4,ROU,16,0.099,162
+Rugby,5,GER,15,0.093,162
+Rugby Sevens,1,FIJ,56,0.231,242
+Rugby Sevens,2,NZL,53,0.219,242
+Rugby Sevens,3,FRA,28,0.116,242
+Rugby Sevens,4,RSA,27,0.112,242
+Rugby Sevens,5,CAN,27,0.112,242
+Sailing,1,GBR,147,0.116,1265
+Sailing,2,USA,140,0.111,1265
+Sailing,3,NOR,127,0.1,1265
+Sailing,4,FRA,120,0.095,1265
+Sailing,5,SWE,114,0.09,1265
+Shooting,1,USA,201,0.155,1300
+Shooting,2,SWE,127,0.098,1300
+Shooting,3,GBR,102,0.078,1300
+Shooting,4,NOR,77,0.059,1300
+Shooting,5,CHN,73,0.056,1300
+Short Track Speed Skating,1,KOR,86,0.254,338
+Short Track Speed Skating,2,CAN,80,0.237,338
+Short Track Speed Skating,3,CHN,54,0.16,338
+Short Track Speed Skating,4,USA,44,0.13,338
+Short Track Speed Skating,5,ITA,26,0.077,338
+Skateboarding,1,JPN,9,0.375,24
+Skateboarding,2,USA,5,0.208,24
+Skateboarding,3,BRA,5,0.208,24
+Skateboarding,4,AUS,3,0.125,24
+Skateboarding,5,GBR,2,0.083,24
+Skeleton,1,GBR,10,0.208,48
+Skeleton,2,GER,10,0.208,48
+Skeleton,3,USA,8,0.167,48
+Skeleton,4,CAN,4,0.083,48
+Skeleton,5,RUS,3,0.062,48
+Ski Jumping,1,NOR,47,0.197,238
+Ski Jumping,2,AUT,44,0.185,238
+Ski Jumping,3,FIN,34,0.143,238
+Ski Jumping,4,GER,32,0.134,238
+Ski Jumping,5,JPN,26,0.109,238
+Ski Mountaineering,1,ESP,2,0.333,6
+Ski Mountaineering,2,FRA,2,0.333,6
+Ski Mountaineering,3,AIN,1,0.167,6
+Ski Mountaineering,4,SUI,1,0.167,6
+Snowboarding,1,USA,36,0.2,180
+Snowboarding,2,CAN,17,0.094,180
+Snowboarding,3,JPN,16,0.089,180
+Snowboarding,4,AUT,15,0.083,180
+Snowboarding,5,SUI,14,0.078,180
+Softball,1,USA,76,0.335,227
+Softball,2,JPN,60,0.264,227
+Softball,3,AUS,60,0.264,227
+Softball,4,CAN,16,0.07,227
+Softball,5,CHN,15,0.066,227
+Speed Skating,1,NED,154,0.224,688
+Speed Skating,2,NOR,89,0.129,688
+Speed Skating,3,USA,76,0.11,688
+Speed Skating,4,URS,60,0.087,688
+Speed Skating,5,CAN,55,0.08,688
+Sport Climbing,1,USA,3,0.167,18
+Sport Climbing,2,JPN,3,0.167,18
+Sport Climbing,3,AUT,3,0.167,18
+Sport Climbing,4,CHN,2,0.111,18
+Sport Climbing,5,SLO,2,0.111,18
+Surfing,1,BRA,3,0.25,12
+Surfing,2,JPN,2,0.167,12
+Surfing,3,AUS,2,0.167,12
+Surfing,4,USA,2,0.167,12
+Surfing,5,FRA,2,0.167,12
+Swimming,1,USA,1124,0.348,3228
+Swimming,2,AUS,429,0.133,3228
+Swimming,3,GER,162,0.05,3228
+Swimming,4,GDR,152,0.047,3228
+Swimming,5,GBR,136,0.042,3228
+Synchronized Swimming,1,RUS,54,0.251,215
+Synchronized Swimming,2,JPN,52,0.242,215
+Synchronized Swimming,3,CHN,31,0.144,215
+Synchronized Swimming,4,USA,30,0.14,215
+Synchronized Swimming,5,CAN,26,0.121,215
+Table Tennis,1,CHN,88,0.489,180
+Table Tennis,2,KOR,33,0.183,180
+Table Tennis,3,GER,17,0.094,180
+Table Tennis,4,JPN,12,0.067,180
+Table Tennis,5,SGP,7,0.039,180
+Taekwondo,1,KOR,25,0.12,208
+Taekwondo,2,CHN,13,0.062,208
+Taekwondo,3,USA,11,0.053,208
+Taekwondo,4,IRI,10,0.048,208
+Taekwondo,5,TUR,10,0.048,208
+Tennis,1,GBR,67,0.19,352
+Tennis,2,USA,62,0.176,352
+Tennis,3,FRA,38,0.108,352
+Tennis,4,ESP,21,0.06,352
+Tennis,5,GER,16,0.045,352
+Triathlon,1,GBR,9,0.214,42
+Triathlon,2,SUI,6,0.143,42
+Triathlon,3,NZL,5,0.119,42
+Triathlon,4,AUS,5,0.119,42
+Triathlon,5,USA,3,0.071,42
+Tug-Of-War,1,GBR,40,0.348,115
+Tug-Of-War,2,SWE,19,0.165,115
+Tug-Of-War,3,USA,14,0.122,115
+Tug-Of-War,4,GER,9,0.078,115
+Tug-Of-War,5,NED,8,0.07,115
+Volleyball,1,USA,180,0.15,1201
+Volleyball,2,BRA,173,0.144,1201
+Volleyball,3,URS,141,0.117,1201
+Volleyball,4,JPN,101,0.084,1201
+Volleyball,5,ITA,88,0.073,1201
+Water Polo,1,HUN,200,0.163,1225
+Water Polo,2,USA,178,0.145,1225
+Water Polo,3,ITA,120,0.098,1225
+Water Polo,4,URS,78,0.064,1225
+Water Polo,5,YUG,76,0.062,1225
+Weightlifting,1,CHN,70,0.097,718
+Weightlifting,2,URS,62,0.086,718
+Weightlifting,3,USA,46,0.064,718
+Weightlifting,4,BUL,38,0.053,718
+Weightlifting,5,POL,32,0.045,718
+Wrestling,1,USA,144,0.1,1440
+Wrestling,2,URS,116,0.081,1440
+Wrestling,3,JPN,87,0.06,1440
+Wrestling,4,SWE,86,0.06,1440
+Wrestling,5,FIN,85,0.059,1440
