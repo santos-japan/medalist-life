@@ -16,11 +16,25 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def _fill_blank_noc(rows):
+    """2018年以降の一部の行は NOC が空。同じ選手 ID の別の行で国が1つに決まるなら補う。"""
+    known = {}
+    for r in rows:
+        if r["NOC"]:
+            known.setdefault(r["ID"], set()).add(r["NOC"])
+    for r in rows:
+        if not r["NOC"]:
+            nocs = known.get(r["ID"], set())
+            if len(nocs) == 1:
+                r["NOC"] = next(iter(nocs))
+    return rows
+
+
 def load_athletes():
-    """選手データ全行。1回目に読んで保持する。"""
+    """選手データ全行。1回目に読んで保持する。空の NOC は補える分だけ補う。"""
     global _athletes
     if _athletes is None:
-        _athletes = read_csv(RAW / "athlete_events_through_2026.csv")
+        _athletes = _fill_blank_noc(read_csv(RAW / "athlete_events_through_2026.csv"))
     return _athletes
 
 
