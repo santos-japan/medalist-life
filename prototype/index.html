@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メダリストの一生（試作版）</title>
+<style>
+  :root {
+    --paper: #f6f0e2; --ink: #1d2433; --sub: #5a5f6b; --label: #8a6d3b;
+    --accent: #b3261e; --accent2: #1f4e8c; --rule: #1d2433;
+    --head: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    --body: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --img-filter: none;
+  }
+  body.era-bw { --paper: #ece6d8; --ink: #1c1a17; --sub: #555048; --label: #6b6459; --accent: #2b2925; --accent2: #2b2925; --img-filter: grayscale(1) contrast(1.1); }
+  body.era-digital { --paper: #fbfbf8; --ink: #111418; --sub: #5d6470; --label: #0a5bd8; --accent: #d7262e; --accent2: #0a5bd8; --head: var(--body); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9d4c7; color: var(--ink); font-family: var(--body); line-height: 1.7; }
+  .page { max-width: 760px; margin: 0 auto; min-height: 100vh; background: var(--paper); padding: 16px 16px 48px; box-shadow: 0 0 24px rgba(0,0,0,.15); }
+  .mast { border-bottom: 3px double var(--rule); padding-bottom: 8px; margin-bottom: 16px; }
+  .mast-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); }
+  .mast h1 { font-family: var(--head); font-size: clamp(28px, 7vw, 44px); margin: 0; letter-spacing: .08em; text-align: center; line-height: 1.3; }
+  .mast .paper-name { text-align: center; font-size: 12px; color: var(--label); letter-spacing: .3em; }
+  .mast-date { display: flex; justify-content: space-between; border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 4px; font-size: 13px; }
+  .card { display: grid; grid-template-columns: 72px 1fr; gap: 8px 16px; align-items: center; border: 1px solid var(--rule); padding: 8px 16px; margin-bottom: 16px; }
+  .card .pict { font-size: 48px; text-align: center; filter: var(--img-filter); }
+  .card .name { font-family: var(--head); font-size: 20px; font-weight: 700; }
+  .meta, .card .meta { font-size: 13px; color: var(--sub); }
+  .gauges { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; margin-top: 4px; }
+  .gauges b { color: var(--ink); }
+  .label { font-size: 12px; color: var(--label); letter-spacing: .15em; }
+  article h2 { font-family: var(--head); font-size: clamp(22px, 5.5vw, 30px); line-height: 1.35; margin: 4px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+  article h2.plain { font-size: 20px; border-bottom: none; }
+  article p { margin: 0 0 8px; }
+  article .lead { font-size: 15px; }
+  .quote { border-left: 3px solid var(--accent); padding-left: 8px; color: var(--sub); }
+  .choices { display: grid; gap: 8px; margin: 16px 0; }
+  .choice { text-align: left; font: inherit; background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: 8px 16px; cursor: pointer; }
+  .choice:hover, .choice:focus { background: rgba(0,0,0,.06); outline: none; }
+  .choice b { display: block; font-size: 16px; }
+  .choice small { color: var(--sub); }
+  .choice.primary { border-width: 2px; border-color: var(--accent); }
+  .choice[disabled] { opacity: .45; cursor: not-allowed; }
+  details { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 8px; }
+  summary { cursor: pointer; font-size: 14px; color: var(--sub); }
+  .params { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px 16px; margin-top: 8px; font-size: 13px; }
+  .param { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; border-bottom: 1px dotted rgba(0,0,0,.25); }
+  .param .rank { font-weight: 700; width: 1.5em; text-align: center; }
+  .param .grow { font-size: 11px; color: var(--sub); grid-column: 1 / -1; margin-top: -4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; font-size: 13px; }
+  .tag { border: 1px solid var(--sub); padding: 0 8px; }
+  .stage { font-family: var(--head); font-size: 18px; margin: 4px 0; opacity: 0; transition: opacity .4s; }
+  .stage.show { opacity: 1; }
+  .medal { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; margin-right: 16px; font-size: 18px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.3); }
+  .g { background: radial-gradient(circle at 35% 35%, #fff3b0, #d4a017 60%, #9c7410); }
+  .s { background: radial-gradient(circle at 35% 35%, #ffffff, #b8bcc4 60%, #7d828b); }
+  .b { background: radial-gradient(circle at 35% 35%, #ffd9b0, #b06a2c 60%, #7a4518); }
+  .zero { filter: grayscale(1); opacity: .35; }
+  body.era-bw .g, body.era-bw .s, body.era-bw .b { filter: grayscale(1); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th, td { border-bottom: 1px solid rgba(0,0,0,.2); padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { font-size: 12px; color: var(--label); font-weight: 400; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .foot { font-size: 11px; color: var(--sub); border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 8px; }
+  .proto { background: var(--accent2); color: #fff; font-size: 11px; padding: 0 8px; }
+  .help { font-size: 14px; }
+  .help li { margin-bottom: 4px; }
+</style>
+</head>
+<body class="era-color">
+<div class="page">
+  <header class="mast">
+    <div class="mast-top"><span><span class="proto">試作版</span></span><a href="#" id="helpLink">遊び方</a></div>
+    <div class="paper-name">世界スポーツ日報（仮）</div>
+    <h1>メダリストの一生</h1>
+    <div class="mast-date"><span id="dateLine">　</span><span id="nodeLine">　</span></div>
+  </header>
+  <div id="card"></div>
+  <main id="main"></main>
+  <section id="help" class="help" hidden>
+    <article><h2 class="plain">遊び方</h2><ul>
+    <li>1回のプレイで、1人の選手の一生を生きます。目標は、一生のうちにメダルをいくつ取れるかです。</li>
+    <li>生まれる国・時代・性別・体格はランダムです。引き直しは3回までできます。</li>
+    <li>節目ごとに、3つの選択肢から1つを選びます。頑張るほど伸びますが、疲れとケガが増えます。</li>
+    <li>世界大会では、出場資格 → 代表選考 → 決勝の順に進みます。決勝は当日の運も入ります。</li>
+    <li>大会のあとに、続ける・転向する・引退するを選びます。ピークの遅い競技に転向すると、現役を延ばせます。</li>
+    <li>記録は保存されません。ブラウザを閉じると、図鑑もまっさらに戻ります。</li></ul></article>
+    <div class="choices"><button class="choice primary" id="helpBack"><b>ゲームに戻る</b></button></div>
+  </section>
+  <div id="panel"></div>
+  <div class="foot">
+    データ出典：選手データ（Olympedia 由来、R パッケージ olympicAthletes、CC BY 4.0）／平均身長（NCD-RisC、Our World in Data 経由、CC BY 4.0）。
+    この試作版は、流れと見た目を確かめるためのものです。数値はすべて仮置きです。
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.GAME_DATA;
+
+// ===== 定義 =====
+const PARAMS = ["筋力","瞬発力","スピード","心肺持久力","筋持久力","柔軟性","敏捷性","体幹",
+                "回復力","器用さ","頑丈さ","動体視力","美的感覚","平衡感覚","リズム感覚","精神力"];
+// パラメータごとのピークのずれ（年）。仕様 §7.6
+const PARAM_SHIFT = [1,-1,-2,1,1,-4,-1,0,-2,3,0,0,5,-2,0,6];
+const P = Object.fromEntries(PARAMS.map((n,i)=>[n,i]));
+
+// 競技（試作版は10競技）。p: パラメータの重み（◎3・○2）、t: タグの重み（◎3・○2・△1）
+const SPORTS = {
+  "Swimming": { ja:"競泳", pict:"🏊", season:"S", start:9, multi:3, team:false,
+    events:{M:["自由形100m","自由形200m","バタフライ100m"],F:["自由形100m","自由形200m","バタフライ100m"]},
+    p:{"筋持久力":3,"スピード":3,"心肺持久力":2,"回復力":2,"リズム感覚":2},
+    t:{"水感覚":3,"リズム感":3,"スタート反応":2,"ペース配分":2,"連戦耐性":2} },
+  "Athletics": { ja:"陸上競技（短距離）", pict:"🏃", season:"S", start:10, multi:2, team:false,
+    events:{M:["100m","200m"],F:["100m","200m"]},
+    p:{"瞬発力":3,"スピード":3,"筋力":2,"回復力":2},
+    t:{"スタート反応":3,"本番集中力":2,"フォーム再現性":1,"連戦耐性":1} },
+  "Gymnastics": { ja:"体操", pict:"🤸", season:"S", start:6, multi:3, team:false,
+    events:{M:["個人総合","ゆか","鉄棒"],F:["個人総合","ゆか","平均台"]},
+    p:{"柔軟性":3,"体幹":3,"筋力":2,"瞬発力":2,"美的感覚":2,"平衡感覚":2},
+    t:{"バランス感覚":3,"回転感覚":3,"空中感覚":2,"表現力":2,"フォーム再現性":2,"度胸":1} },
+  "Judo": { ja:"柔道", pict:"🥋", season:"S", start:12, multi:1, team:false,
+    events:{M:["階級別"],F:["階級別"]},
+    p:{"筋力":3,"敏捷性":3,"体幹":2,"頑丈さ":2,"精神力":2},
+    t:{"対人の読み":3,"バランス感覚":3,"当たりの強さ":2,"距離感":2,"勝負勘":1} },
+  "Shooting": { ja:"射撃", pict:"🎯", season:"S", start:14, multi:1, team:false, tagHeavy:true,
+    events:{M:["ライフル"],F:["ライフル"]},
+    p:{"器用さ":3,"体幹":3,"精神力":2,"動体視力":2},
+    t:{"精密照準":3,"本番集中力":3,"フォーム再現性":2,"道具感覚":1} },
+  "Equestrianism": { ja:"馬術", pict:"🏇", season:"S", start:14, multi:1, team:false, tagHeavy:true,
+    events:{M:["障害飛越"],F:["障害飛越"]},
+    p:{"体幹":3,"器用さ":2,"平衡感覚":2},
+    t:{"相棒感覚":3,"バランス感覚":2,"本番集中力":2,"表現力":2,"ライン読み":2} },
+  "Basketball": { ja:"バスケットボール", pict:"🏀", season:"S", start:12, multi:1, team:true,
+    events:{M:["バスケットボール"],F:["バスケットボール"]},
+    p:{"敏捷性":3,"瞬発力":3,"スピード":2,"心肺持久力":2,"動体視力":2},
+    t:{"チーム連携":3,"距離感":2,"対人の読み":2,"戦術眼":2,"空中感覚":1} },
+  "Figure Skating": { ja:"フィギュアスケート", pict:"⛸️", season:"W", start:6, multi:1, team:false,
+    events:{M:["シングル"],F:["シングル"]},
+    p:{"柔軟性":3,"瞬発力":3,"美的感覚":3,"体幹":2,"筋持久力":2,"平衡感覚":2},
+    t:{"表現力":3,"回転感覚":3,"雪氷感覚":2,"バランス感覚":2,"度胸":1} },
+  "Speed Skating": { ja:"スピードスケート", pict:"🏁", season:"W", start:12, multi:2, team:false,
+    events:{M:["500m","1500m"],F:["500m","1500m"]},
+    p:{"スピード":3,"筋持久力":3,"心肺持久力":2,"体幹":2},
+    t:{"雪氷感覚":3,"ペース配分":3,"リズム感":2,"終盤の粘り":2,"ライン読み":1} },
+  "Biathlon": { ja:"バイアスロン", pict:"🎿", season:"W", start:15, multi:2, team:false,
+    events:{M:["個人","スプリント"],F:["個人","スプリント"]},
+    p:{"心肺持久力":3,"器用さ":2,"体幹":2,"精神力":2},
+    t:{"ペース配分":3,"精密照準":3,"雪氷感覚":2,"本番集中力":2,"終盤の粘り":1} },
+};
+const CROSS_TAGS = ["技術習得力","自己管理"];
+const TIERS = [[0.20,"S",18,4],[0.10,"A",12,3],[0.04,"B",7,2],[0.01,"C",3,1],[0,"D",0,0]];
+const TIER_WORD = {S:"世界屈指の強豪国",A:"強豪国",B:"中堅国",C:"ときどきメダルが出る国",D:"メダル圏外の国"};
+const Q = 62, M_MEDAL = 84, M_GOLD = 90, SPREAD = 4, M_TEAM = 80;   // 仮置き（仕様 §10）
+const WARS = [[1914,1918],[1939,1945]];
+// 成長の速さ（仮置き。試し計算で調整する）
+const K = { param: 0.6, tag: 0.9, spec: 0.45 };
+const TOTAL_CELLS = 198;
+
+// ===== 乱数 =====
+const rnd = Math.random;
+const pick = a => a[Math.floor(rnd()*a.length)];
+const gauss = () => { let u=0,v=0; while(!u) u=rnd(); while(!v) v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const sig = x => 1/(1+Math.exp(-x));
+
+// ===== セッション（閉じたら消える。保存はしない） =====
+const session = { zukan: new Set(), lives: [] };
+let G = null;     // いまの人生
+
+// ===== 生まれ =====
+function interpHeight(country, sex, birthYear) {
+  const arr = (D.height[country]||{})[sex==="M"?"M":"F"];
+  if (!arr) return sex==="M" ? 170 : 158;
+  const y = clamp(birthYear, 1896, 1996), i = Math.min(9, Math.floor((y-1896)/10)), f = ((y-1896)%10)/10;
+  return arr[i] + (arr[i+1]-arr[i]) * f;
+}
+function makeName(country, sex) {
+  const n = D.names[country], ex = new Set(D.exclude[country]||[]);
+  for (let k=0; k<50; k++) {
+    const nm = pick(n[sex]) + " " + pick(n.L);
+    if (!ex.has(nm)) return nm;
+  }
+  return pick(n[sex]) + " " + pick(n.L);
+}
+function newLife() {
+  const countries = Object.keys(D.countries);
+  const country = pick(countries);                  // 国は均等確率（仕様 §4）
+  const sex = rnd() < 0.5 ? "M" : "F";
+  const birth = 1876 + Math.floor(rnd()*123);       // 1876〜1998年生まれ
+  const finalH = Math.round((interpHeight(country, sex, birth) + gauss()*(sex==="M"?7:6))*10)/10;
+  const bmi = clamp(21.5 + gauss()*1.6, 17.5, 28);
+  const type = rnd()<0.25 ? "早熟" : rnd()<0.667 ? "標準" : "晩成";
+  const params = PARAMS.map((n,i) => ({ C: clamp(80 + gauss()*10.2, 40, 100), r: 0.04 + rnd()*0.06 }));
+  params[P["頑丈さ"]].r = 0.25 + rnd()*0.2;          // 頑丈さは素質寄り
+  return {
+    country, sex, birth, finalH, bmi, type, name: makeName(country, sex),
+    params, tags: {}, spec: 0, sport: null, sportHistory: [],
+    year: birth, age: 0, fatigue: 10, cond: 0, funds: 30, injured: false,
+    doped: false, popular: 0, events: 0, nodes: 0, records: [], medals: [], log: [], dead: false,
+    lastGamesYear: null, coach: false,
+  };
+}
+const H = () => G.age >= 18 ? G.finalH : Math.round(G.finalH * reach(G.age) * 10) / 10;
+function reach(age) {   // 最終身長への到達率（男子。女子は1年早い）
+  const t = [[0,.29],[2,.49],[4,.60],[6,.68],[8,.75],[10,.81],[12,.87],[14,.94],[16,.985],[18,1]];
+  const a = G.sex==="F" ? age+1 : age;
+  for (let i=1;i<t.length;i++) if (a <= t[i][0]) { const [a0,v0]=t[i-1],[a1,v1]=t[i]; return v0+(v1-v0)*(a-a0)/(a1-a0); }
+  return 1;
+}
+const W = () => Math.round(G.bmi * (H()/100)**2);
+
+// ===== 国×競技 =====
+function tierOf(sport, country) {
+  const s = (D.share[sport]||{})[country] || 0;
+  return TIERS.find(t => s >= t[0]);
+}
+const countryName = (c, year) => c==="RUS" ? (year>=1922 && year<=1991 ? "ソ連" : "ロシア")
+                                : c==="GER" && year>=1949 && year<=1990 ? "西ドイツ" : D.countries[c];
+function envE() {   // 外部効率 E（0.7〜1.3）。国の強さと時代でおおまかに
+  const t = G.sport ? tierOf(G.sport, G.country) : TIERS[4];
+  const era = clamp((G.year - 1900) / 120, 0, 1);
+  return clamp(0.78 + t[3]*0.09 + era*0.15 + (G.coach?0.08:0) + (G.coach_tmp?0.10:0), 0.7, 1.3);
+}
+
+// ===== 成長 =====
+function peakWindow(sport) {
+  const pk = (D.peak[sport]||{})[G.sex] || (D.peak[sport]||{}).M || {p25:22,med:25,p75:28};
+  const shift = G.type==="早熟" ? -3 : G.type==="晩成" ? 3 : 0;
+  return { W1: pk.p25+shift, P: pk.med+shift, W2: pk.p75+shift };
+}
+function ageCoef(age, idx) {
+  const w = G.sport ? peakWindow(G.sport) : {W1:20, W2:28};
+  const s = PARAM_SHIFT[idx];
+  const W1 = w.W1 + s, W2 = w.W2 + s;
+  if (age <= 12) return (idx===P["柔軟性"] || idx>=P["美的感覚"]) ? 1.0 : 0.5;
+  if (age < W1) return 1.2 * (G.type==="晩成" ? 0.85 : G.type==="早熟" ? 1.2 : 1);
+  if (age <= W2) return 0.7;
+  if (age <= W2+6) return 0.3;
+  return 0.1;
+}
+function decline(years) {
+  if (!G.sport) return;
+  const w = peakWindow(G.sport);
+  G.params.forEach((p,i) => {
+    const over = G.age - (w.W2 + PARAM_SHIFT[i]);
+    if (over > 0 && i !== P["頑丈さ"]) {
+      const d = 0.005 + Math.min(over,8)/8*0.015;
+      p.r *= Math.pow(1-d, years);
+    }
+  });
+  const over = G.age - w.W2;
+  if (over > 0) G.spec *= Math.pow(1 - (0.0025 + Math.min(over,8)/8*0.0075), years);
+}
+// 1回の育成。focus: 伸ばすパラメータの重み、F: 頑張り係数、years: 経過年数
+function grow({ focus, F, years, tagGain=0, specGain=0, tagPick=null }) {
+  const E = envE();
+  for (let y=0; y<years; y++) {
+    G.params.forEach((p,i) => {
+      const w = focus[i] || 0.15;
+      p.r += K.param * w * ageCoef(G.age, i) * E * F * (1 - p.r);
+      p.r = Math.min(p.r, 0.995);
+    });
+    if (G.sport) {
+      const sp = SPORTS[G.sport], learn = 1 + 0.06*lv("技術習得力");
+      G.spec += specGain * K.spec * E * F * learn * (1 - G.spec);
+      for (const [t,w] of Object.entries(sp.t)) addTag(t, tagGain * K.tag * (w/3) * F * learn * (tagPick===t ? 3 : 1));
+    }
+  }
+  addTag("技術習得力", 0.05*years);
+}
+const lv = t => G.tags[t] || 0;
+function addTag(t, v) { G.tags[t] = clamp((G.tags[t]||0) + v * (1 - (G.tags[t]||0)/5.5), 0, 5); }
+function sportFocus(extra=1) {
+  const f = {};
+  if (G.sport) for (const [n,w] of Object.entries(SPORTS[G.sport].p)) f[P[n]] = w/3 * extra;
+  return f;
+}
+const allFocus = v => Object.fromEntries(PARAMS.map((_,i)=>[i,v]));
+
+// ===== 表示値・ランク =====
+const disp = p => Math.round(-100 * Math.log(1 - p.r));
+const eff = p => p.C * p.r;      // 内部の実効能力
+function rankOf(i) {
+  const need = G.sport ? (SPORTS[G.sport].p[PARAMS[i]] || 0) : 0;
+  const e = eff(G.params[i]) - need*3;
+  return e>=78?"S":e>=66?"A":e>=54?"B":e>=42?"C":e>=30?"D":"E";
+}
+const growthWord = p => p.r < 0.5 ? "伸びしろが多い" : p.r < 0.8 ? "まだ伸びる" : "伸びしろは少ない";
+
+// ===== 本番スコア（仕様 §10.1） =====
+function score() {
+  const sp = SPORTS[G.sport];
+  const [wP, wT, wS] = sp.tagHeavy ? [0.25,0.5,0.25] : [0.45,0.30,0.25];
+  const pw = Object.entries(sp.p), ps = pw.reduce((a,[,w])=>a+w,0);
+  const tw = Object.entries(sp.t), ts = tw.reduce((a,[,w])=>a+w,0);
+  const pa = pw.reduce((a,[n,w]) => a + w/ps * eff(G.params[P[n]])/100, 0);
+  const ta = tw.reduce((a,[t,w]) => a + w/ts * lv(t)/5, 0);
+  let S = 100 * (wP*pa + wT*ta + wS*G.spec);
+  // 体格補正
+  const b = (D.body[G.sport]||{})[G.sex];
+  if (b && b.h) {
+    const iqr = Math.max(4, b.h75 - b.h25), h = H();
+    if (h >= b.h25 && h <= b.h75) S += 5 * (1 - Math.abs(h - b.h) / (iqr/2 + 0.01)) ;
+    else S -= Math.min(10, (h < b.h25 ? b.h25 - h : h - b.h75) / iqr * 6);
+  }
+  S += tierOf(G.sport, G.country)[3];                       // 環境補正
+  S += clamp(G.cond*2 - Math.max(0, G.fatigue-40)/4, -15, 5); // コンディション補正
+  if (G.injured) S -= 10;
+  if (G.doped) S += 6;
+  return S;
+}
+
+// ===== 時代 =====
+function eraClass(year) { return year < 1970 ? "era-bw" : year < 2000 ? "era-color" : "era-digital"; }
+function setEra(year) { document.body.className = eraClass(year); }
+const inWar = y => WARS.some(([a,b]) => y>=a && y<=b);
+
+// 次の大会（自分の競技・季節）
+function nextGames(afterYear) {
+  const sp = SPORTS[G.sport];
+  return D.editions.find(e => e.y > afterYear && e.y !== 1906 &&
+    (e.sp.includes(G.sport) || (e.x && e.s === sp.season)));
+}
+function lastDataYear() { return Math.max(...D.editions.filter(e=>e.sp.includes(G.sport)).map(e=>e.y)); }
+
+// ===== 画面 =====
+const $ = id => document.getElementById(id);
+function header(nodeName) {
+  setEra(G.year);
+  $("dateLine").textContent = `${G.year}年　${countryName(G.country, G.year)}`;
+  $("nodeLine").textContent = nodeName;
+  const sp = G.sport ? SPORTS[G.sport] : null;
+  const fat = lv("自己管理") >= 3 ? Math.round(G.fatigue) : Math.round(G.fatigue/5)*5 + (lv("自己管理")<1 ? Math.round(gauss()*4) : 0);
+  $("card").innerHTML = `
+    <div class="card">
+      <div class="pict">${sp ? sp.pict : (G.age < 6 ? "👶" : "🧒")}</div>
+      <div>
+        <div class="label">${G.sex==="M"?"男子":"女子"}・${G.birth}年生まれ・${G.age}歳</div>
+        <div class="name">${G.name}</div>
+        <div class="meta">${countryName(G.country, G.year)}　身長${H().toFixed(1)}cm　体重${W()}kg　${sp ? "競技：" + sp.ja : "競技：まだ決めていない"}</div>
+        <div class="gauges"><span>疲労 <b>${clamp(fat,0,100)}</b></span><span>調子 <b>${["最悪","悪い","ふつう","良い","最高"][G.cond+2]}</b></span><span>資金 <b>${Math.round(G.funds)}</b></span>${G.injured?"<span><b>ケガ中</b></span>":""}</div>
+      </div>
+    </div>`;
+  renderPanel();
+}
+function renderPanel() {
+  const ps = G.params.map((p,i) => `<div class="param"><span>${PARAMS[i]}</span><span>${disp(p)}</span><span class="rank">${rankOf(i)}</span><span class="grow">${growthWord(p)}</span></div>`).join("");
+  const tags = Object.entries(G.tags).filter(([,v])=>v>=1).sort((a,b)=>b[1]-a[1])
+    .map(([t,v]) => `<span class="tag">${t} Lv${Math.floor(v)}</span>`).join("") || "<span class='meta'>まだ身についたスキルはありません</span>";
+  const sp = G.sport ? SPORTS[G.sport] : null;
+  const t = sp ? tierOf(G.sport, G.country) : null;
+  $("panel").innerHTML = `
+    <details ${G.nodes<=1?"":""}><summary>能力を見る（パラメータ16種・スキル）</summary>
+      ${sp ? `<p class="meta">自国の${sp.ja}：${TIER_WORD[t[1]]}　／　専門技術 ${Math.round(-100*Math.log(1-G.spec))}　／　ランクは選んだ競技で付け直されます</p>` : ""}
+      <div class="params">${ps}</div>
+      <div class="tags">${tags}</div>
+    </details>`;
+}
+function show(html, choices) {
+  $("main").innerHTML = `<article>${html}</article><div class="choices" id="choices"></div>`;
+  const box = $("choices");
+  choices.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "choice" + (c.primary ? " primary" : "");
+    b.innerHTML = `<b>${c.label}</b>${c.note ? `<small>${c.note}</small>` : ""}`;
+    if (c.disabled) b.disabled = true;
+    b.onclick = () => { window.scrollTo(0,0); c.go(); };
+    box.appendChild(b);
+  });
+}
+const P_ = s => `<p>${s}</p>`;
+
+// ===== 効果音 =====
+let actx = null;
+function chime(kind) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind==="g" ? [784,988,1175,1568] : kind==="s" ? [659,880,1175] : [523,659,784];
+    notes.forEach((f,i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; o.type = "triangle";
+      g.gain.setValueAtTime(0.0001, actx.currentTime + i*0.12);
+      g.gain.exponentialRampToValueAtTime(0.25, actx.currentTime + i*0.12 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + i*0.12 + 0.5);
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime + i*0.12); o.stop(actx.currentTime + i*0.12 + 0.55);
+    });
+  } catch (e) {}
+}
+
+// ===== 共通処理（節目の遷移ごと） =====
+function advance(years) {
+  for (let i=0; i<years; i++) {
+    G.year++; G.age++;
+    decline(1);
+    // 死亡判定（仮。平均寿命データから作る本番版の代わりに、年齢の指数で近似）
+    let q = 0.0006 * Math.exp(0.085 * (G.age - 20)) * (G.birth < 1920 ? 2 : G.birth < 1960 ? 1.3 : 1) * 0.7;
+    if (G.age < 5) q = G.birth < 1920 ? 0.02 : G.birth < 1960 ? 0.006 : 0.0015;
+    if (inWar(G.year)) q *= 3;
+    if (rnd() < q) { G.dead = true; return; }
+  }
+  G.fatigue = clamp(G.fatigue - 6*years*(1 + eff(G.params[P["回復力"]])/150), 0, 100);
+  G.nodes++;
+}
+function maybeInjury(F) {
+  const tough = eff(G.params[P["頑丈さ"]]) / 100, care = lv("自己管理") / 5;
+  const p = 0.04 * F*F * (0.5 + G.fatigue/60) * (1.2 - tough) * (1 - care*0.5);
+  if (rnd() < p) { G.injured = true; G.spec *= 0.93; return true; }
+  return false;
+}
+
+// ===== A. 導入 =====
+let rerolls = 3;
+function startLife() { rerolls = 3; G = newLife(); birthScreen(); }
+function birthScreen() {
+  header("誕生");
+  const t = (D.height[G.country]) ? "" : "";
+  show(`<span class="label">誕生</span><h2 class="plain">${G.birth}年、${countryName(G.country, G.birth)}に${G.sex==="M"?"男の子":"女の子"}が生まれた。</h2>
+    ${P_(`名前は ${G.name}。メダル獲得を目指す運命の星のもとに生まれた、あなたの新しい一生です。`)}
+    ${P_(`この国・この時代の大人の平均身長は、${interpHeight(G.country, G.sex, G.birth).toFixed(1)}cmくらいです。あなたがどこまで伸びるかは、まだ分かりません。`)}
+    ${P_(`引き直しは、あと${rerolls}回できます。前の候補には戻れません。`)}`,
+    [{ label:"この人生を生きる", note:"幼少期へ進みます", primary:true, go: childhood },
+     { label:`引き直す（あと${rerolls}回）`, note:"国・時代・性別・体格がまとめて変わります", disabled: rerolls<=0,
+       go: () => { rerolls--; G = newLife(); birthScreen(); } }]);
+}
+function childhood() {
+  advance(5); if (G.dead) return death();
+  header("幼少期");
+  const flex = disp(G.params[P["柔軟性"]]), bal = disp(G.params[P["平衡感覚"]]);
+  const hint = flex > bal ? "体のやわらかさを、よくほめられる。" : "転んでもすぐに立て直す子だと言われる。";
+  show(`<span class="label">幼少期（5歳）</span><h2 class="plain">外で遊ぶのが好きな子に育った。</h2>
+    ${P_(`身長は${H().toFixed(1)}cm。${hint}`)}${P_("家の人は、あなたに何をさせてみるだろう。")}`,
+    [{ label:"外で思いきり遊ばせる", note:"体全体がまんべんなく育つ", go: () => { grow({focus: allFocus(0.6), F:1, years:2}); growth1(); } },
+     { label:"音楽や踊りに親しむ", note:"リズム感覚・美的感覚・柔軟性", go: () => { grow({focus:{[P["リズム感覚"]]:1,[P["美的感覚"]]:1,[P["柔軟性"]]:0.8}, F:1, years:2}); growth1(); } },
+     { label:"水泳教室やスケート教室に通う", note:"心肺持久力・平衡感覚。水や氷に慣れる", go: () => { grow({focus:{[P["心肺持久力"]]:1,[P["平衡感覚"]]:1,[P["筋持久力"]]:0.6}, F:1, years:2}); addTag("水感覚",0.6); addTag("雪氷感覚",0.6); growth1(); } }]);
+}
+function growth1() {
+  advance(5); if (G.dead) return death();
+  header("成長期・前半");
+  let extra = "";
+  if (rnd() < 0.25) { G.finalH = Math.round((G.finalH + 3 + rnd()*4)*10)/10; extra = P_("この1年で背がぐんと伸びた。服がすぐに小さくなる。"); }
+  show(`<span class="label">成長期・前半（10歳）</span><h2 class="plain">地元の大会で、少しずつ名前を呼ばれるようになった。</h2>
+    ${P_(`身長は${H().toFixed(1)}cm。`)}${extra}${P_("放課後の時間を、何に使おう。")}`,
+    [{ label:"走る・跳ぶを中心に鍛える", note:"瞬発力・スピード・敏捷性", go: () => { grow({focus:{[P["瞬発力"]]:1,[P["スピード"]]:1,[P["敏捷性"]]:0.8}, F:1.1, years:2}); growth2(); } },
+     { label:"マット運動や器械で遊ぶ", note:"柔軟性・体幹・平衡感覚", go: () => { grow({focus:{[P["柔軟性"]]:1,[P["体幹"]]:1,[P["平衡感覚"]]:0.8}, F:1.1, years:2}); growth2(); } },
+     { label:"ボールや的あてで遊ぶ", note:"器用さ・動体視力・敏捷性", go: () => { grow({focus:{[P["器用さ"]]:1,[P["動体視力"]]:1,[P["敏捷性"]]:0.7}, F:1.1, years:2}); growth2(); } }]);
+}
+function growth2() {
+  advance(2); if (G.dead) return death();
+  header("成長期・後半");
+  show(`<span class="label">成長期・後半（12歳）</span><h2 class="plain">体つきが大人に近づいてきた。</h2>
+    ${P_(`身長は${H().toFixed(1)}cm。最後にはどこまで伸びるだろう。`)}${P_("そろそろ、打ち込む競技を決める時期だ。その前に、もう少しだけ準備をしておこう。")}`,
+    [{ label:"体力づくり", note:"心肺持久力・筋持久力・筋力", go: () => { grow({focus:{[P["心肺持久力"]]:1,[P["筋持久力"]]:1,[P["筋力"]]:0.7}, F:1.1, years:1}); chooseSport(); } },
+     { label:"いろいろな競技を体験する", note:"技術習得力が伸びる", go: () => { grow({focus: allFocus(0.4), F:1, years:1}); addTag("技術習得力", 0.8); chooseSport(); } },
+     { label:"ゆっくり休んで成長に任せる", note:"自己管理が少し伸びる", go: () => { grow({focus: allFocus(0.25), F:0.6, years:1}); addTag("自己管理", 0.8); chooseSport(); } }]);
+}
+function chooseSport(isSwitch=false) {
+  header(isSwitch ? "転向" : "競技選択");
+  const ng = nextGamesAny();
+  const list = Object.entries(SPORTS).filter(([k]) => D.editions.some(e => e.y > G.year && e.sp.includes(k)));
+  const choices = list.map(([k, sp]) => {
+    const late = G.age > sp.start + 3;
+    const women = G.sex==="F" && (D.womenFrom[k]||0) > G.year + 8;
+    const t = tierOf(k, G.country);
+    return { label: `${sp.pict} ${sp.ja}`, note: `${t[1]==="D"?"":"自国は"+TIER_WORD[t[1]]+"。"}${late?"始めるには少し遅い。":""}${women?"女子種目がまだない時代。":""}`,
+      go: () => setSport(k, isSwitch) };
+  });
+  show(`<span class="label">${isSwitch?"転向":"競技選択"}</span><h2 class="plain">${isSwitch?"新しい競技に挑む。":"打ち込む競技を、1つ選ぶ。"}</h2>
+    ${P_(`いま選べるのは、この時代に世界大会で行われている競技です。${isSwitch?"体の力はそのまま残りますが、競技の専門技術はほぼ一からです。":"どの競技が合うかは、自分の体と能力から考えてください。"}`)}`, choices);
+}
+function nextGamesAny() { return D.editions.find(e => e.y > G.year); }
+function setSport(k, isSwitch) {
+  const old = G.sport;
+  if (isSwitch && old) {
+    // 転向ロス（仕様 §10.6 の簡易版）: タグの重なりで専門の残り方が変わる
+    const A = SPORTS[old].t, B = SPORTS[k].t;
+    let num = 0, den = 0;
+    for (const [t,w] of Object.entries(B)) { den += w; num += Math.min(w, A[t]||0); }
+    const C = den ? num/den : 0;
+    G.spec = G.spec * 0.3 * C;
+    G.log.push(`${G.year}年、${SPORTS[old].ja}から${SPORTS[k].ja}へ転向`);
+  } else {
+    const late = Math.max(0, G.age - SPORTS[k].start);
+    G.spec = clamp(0.12 - late*0.01, 0.03, 0.12);
+  }
+  G.sport = k; G.sportHistory.push(k);
+  G.games = nextGames(G.year);
+  training("B");
+}
+
+// ===== B/C. 育成の3択 =====
+function trainingChoices(phase, gamesSoon) {
+  const pool = [];
+  const hard = () => { const F=1.6; grow({focus: sportFocus(1.2), F, years:G.step}); G.fatigue += 28; return F; };
+  pool.push({ w: gamesSoon?3:2, c:{ label:"ハードトレーニング", note:"体の力が大きく伸びる。疲れとケガに注意", act: () => { const F=hard(); return {F}; } }});
+  pool.push({ w: 3, c:{ label:"基礎トレーニング", note:"競技に合った体の力を伸ばす", act: () => { grow({focus: sportFocus(1), F:1.0, years:G.step}); G.fatigue += 15; return {F:1}; } }});
+  pool.push({ w: 3, c:{ label:"技術練習", note:"専門技術とスキルが伸びる", act: () => { grow({focus: sportFocus(0.3), F:1.0, years:G.step, tagGain:1, specGain:1}); G.fatigue += 14; return {F:1}; } }});
+  if (G.age >= 15) pool.push({ w: gamesSoon?3:2, c:{ label:"実戦形式の練習", note:"専門とスキルが大きく伸びる。資金を使う", disabled: G.funds < 10, act: () => { grow({focus: sportFocus(0.4), F:1.3, years:G.step, tagGain:1.4, specGain:1.4}); addTag("本番集中力",0.2); addTag("勝負勘",0.15); G.fatigue += 24; G.funds -= 10; return {F:1.3}; } }});
+  pool.push({ w: G.fatigue>50?5:1.5, c:{ label:"しっかり休む", note:"疲れが抜け、ケガをしにくくなる", act: () => { grow({focus: allFocus(0.05), F:0.6, years:G.step}); G.fatigue = Math.max(0, G.fatigue-35); addTag("自己管理",0.3); G.cond = clamp(G.cond+1,-2,2); return {F:0.4}; } }});
+  if (gamesSoon) pool.push({ w: 3, c:{ label:"コンディション調整", note:"大会に向けて調子を整える", act: () => { G.fatigue = Math.max(0, G.fatigue-20); G.cond = clamp(G.cond+2,-2,2); return {F:0.5}; } }});
+  pool.push({ w: G.funds<20?4:1.5, c:{ label:"働く・学業", note:"資金が増える。練習の時間は減る", act: () => { grow({focus: sportFocus(0.3), F:0.6, years:G.step, tagGain:0.3, specGain:0.3}); G.funds += 25; return {F:0.6}; } }});
+  if (G.funds >= 25) pool.push({ w: gamesSoon?2.5:1.5, c:{ label:"合宿・海外遠征", note:"よい環境で集中して伸ばす。資金を多く使う", act: () => { G.coach_tmp = true; grow({focus: sportFocus(1), F:1.2, years:G.step, tagGain:1, specGain:1}); G.funds -= 25; G.fatigue += 18; return {F:1.2}; } }});
+  if (G.injured) return [{ label:"治療・リハビリに専念する", note:"ケガを治す。資金を少し使う", act: () => { G.injured = false; G.funds -= 5; G.fatigue = Math.max(0,G.fatigue-30); return {F:0.3}; } },
+                         { label:"痛みをこらえて練習する", note:"伸びるが、ケガが長引くかもしれない", act: () => { grow({focus: sportFocus(0.6), F:1, years:G.step, tagGain:0.6, specGain:0.6}); G.fatigue+=20; if (rnd()<0.5) G.injured = false; return {F:1.4}; } },
+                         { label:"休みながら技術を見直す", note:"専門技術を少し伸ばす", act: () => { grow({focus:{}, F:0.5, years:G.step, tagGain:0.6, specGain:0.6}); if (rnd()<0.7) G.injured=false; return {F:0.5}; } }];
+  // 重み付き抽選で3つ
+  const out = [];
+  const bag = pool.slice();
+  while (out.length < 3 && bag.length) {
+    const sum = bag.reduce((a,x)=>a+x.w,0); let r = rnd()*sum, i = 0;
+    for (; i<bag.length; i++) { r -= bag[i].w; if (r <= 0) break; }
+    out.push(bag.splice(Math.min(i,bag.length-1),1)[0].c);
+  }
+  // 時々タグ特訓（仕様：時々だけ提示）
+  if (G.sport && rnd() < 0.25) {
+    const t = pick(Object.keys(SPORTS[G.sport].t));
+    out[2] = { label:`特訓：${t}`, note:"このスキルだけを集中して伸ばす", act: () => { grow({focus:{}, F:1, years:G.step, tagGain:1, tagPick:t}); addTag(t, 0.5); G.fatigue += 12; return {F:1}; } };
+  }
+  return out;
+}
+const NODE_TEXT = {
+  B: ["基礎を固める日々が始まった。","初めての国内大会が近づいてきた。","代表候補の名前に、あなたが入るかもしれない。"],
+  C1: ["大会が終わり、次の4年が始まった。","国内の大会で経験を積む年だ。"],
+  C2: ["世界大会まで、あと1年。","代表選考の足音が聞こえてくる。"],
+};
+function training(phase) {
+  if (!G.games) return retireForced("これより先の世界大会のデータは、まだありません。");
+  const yearsLeft = G.games.y - G.year;
+  if (phase === "B" && yearsLeft <= 1) return gamesNode();
+  const label = phase==="B" ? (G.nodes<6?"育成期":"国内デビュー期") : yearsLeft >= 2 ? "オフの年" : "大会前年";
+  header(label);
+  const gamesSoon = yearsLeft <= 2;
+  G.step = yearsLeft >= 4 ? Math.ceil((yearsLeft-1)/2) : yearsLeft === 3 ? 2 : 1;
+  const opts = trainingChoices(phase, gamesSoon);
+  let news = "";
+  if (G.games.x) news = P_(`<b>報せ：</b>${G.games.y}年の世界大会は、戦争のため中止になるらしい。`);
+  else if (G.sex==="F" && (D.womenFrom[G.sport]||0) > G.games.y + 4) news = P_(`<b>報せ：</b>この時代、${SPORTS[G.sport].ja}にはまだ女子の種目がありません。`);
+  const ev = randomEvent();
+  const text = phase==="B" ? NODE_TEXT.B[Math.min(G.bCount || 0, NODE_TEXT.B.length - 1)] : pick(yearsLeft>=2 ? NODE_TEXT.C1 : NODE_TEXT.C2);
+  const head = `<span class="label">${label}（${G.age}歳）</span><h2 class="plain">${text}</h2>
+    ${P_(`次の世界大会は${G.games.y}年。あと${yearsLeft}年です。`)}${news}`;
+  if (ev) return ev(head, phase);
+  show(head + P_(`この${G.step === 1 ? "1年" : G.step + "年間"}、何に力を入れよう。`), opts.map(o => ({ ...o, go: () => afterTraining(o, phase) })));
+}
+function afterTraining(o, phase) {
+  if (phase === "B") G.bCount = (G.bCount || 0) + 1;
+  const r = o.act();
+  G.coach_tmp = false;
+  const hurt = maybeInjury(r.F || 1);
+  advance(G.step || 1); if (G.dead) return death();
+  if (hurt) {
+    header("ケガ");
+    return show(`<span class="label">ケガ</span><h2 class="plain">練習中に、体が嫌な音を立てた。</h2>${P_("しばらくは思うように動けない。次の節目は、治療を考えた方がよさそうだ。")}`,
+      [{ label:"先へ進む", primary:true, go: () => nextStep(phase) }]);
+  }
+  nextStep(phase);
+}
+function nextStep(phase) {
+  if (G.games && G.year >= G.games.y) return gamesNode();
+  training(phase === "B" && G.nodes >= 6 ? "C" : phase);
+}
+
+// ===== ランダムイベント（試作版は6種） =====
+function randomEvent() {
+  if (G.events >= 6 || rnd() > 0.3) return null;
+  const evs = [];
+  if (!G.coach && G.age < 26) evs.push((head, phase) => show(head + `<p><b>出会い：</b>評判の指導者が、あなたの練習を見に来た。「うちに来ないか」</p>`,
+    [{ label:"師事する", note:"成長の効率が上がる。資金を少し使う", go: () => { G.coach = true; G.funds -= 10; G.events++; training(phase); } },
+     { label:"今の環境を続ける", note:"何も変わらない", go: () => { G.events++; G.eventSkip = true; training(phase); } }]));
+  if (G.funds < 15) evs.push((head, phase) => show(head + `<p><b>資金難：</b>遠征費が足りない。このままでは大会に出る回数を減らすしかない。</p>`,
+    [{ label:"借りてでも続ける", note:"資金＋20。気持ちが重くなる", go: () => { G.funds += 20; G.cond = clamp(G.cond-1,-2,2); G.events++; training(phase); } },
+     { label:"働いて貯める", note:"資金＋30。練習の時間が減る", go: () => { G.funds += 30; G.spec *= 0.97; G.events++; training(phase); } },
+     { label:"今回は見送る", note:"何もしない", go: () => { G.events++; training(phase); } }]));
+  if (G.age >= 17 && !G.doped) evs.push((head, phase) => show(head + `<p><b>誘惑：</b>知らない男が近づいてきた。「これを使えば、誰にも負けない体になれる」</p>`,
+    [{ label:"断る", note:"何も起きない", go: () => { G.events++; training(phase); } },
+     { label:"受け取る", note:"能力が底上げされる。発覚すればメダルは剥奪される", go: () => { G.doped = true; G.events++; training(phase); } }]));
+  if (G.medals.length && G.popular < 2) evs.push((head, phase) => show(head + `<p><b>スポンサー：</b>メダルを見た企業から、支援の申し出が届いた。</p>`,
+    [{ label:"受ける", note:"資金＋40。取材が少し増える", go: () => { G.funds += 40; G.popular++; G.fatigue += 5; G.events++; training(phase); } },
+     { label:"断って練習に集中する", note:"何も変わらない", go: () => { G.events++; training(phase); } }]));
+  if (inWar(G.year+1)) evs.push((head, phase) => { G.events++; G.params.forEach(p=>p.r*=0.97); G.funds -= 10;
+    show(head + `<p><b>戦争の影：</b>国じゅうが戦時の空気に包まれた。練習場は閉ざされ、仲間の何人かは戦地へ向かった。</p>`, [{ label:"それでも、できることを続ける", primary:true, go: () => training(phase) }]); });
+  evs.push((head, phase) => { G.events++; G.cond = clamp(G.cond+1,-2,2);
+    show(head + `<p><b>家族の応援：</b>家族が、手作りの横断幕を作ってくれた。少しだけ、心が軽くなった。</p>`, [{ label:"先へ進む", primary:true, go: () => training(phase) }]); });
+  return pick(evs);
+}
+
+// ===== 世界大会（仕様 §9・§10） =====
+function gamesNode() {
+  const g = G.games;
+  G.year = g.y; G.age = g.y - G.birth;
+  header("世界大会");
+  const sp = SPORTS[G.sport], ja = sp.ja, cname = countryName(G.country, g.y);
+  const fail = (title, body) => { G.records.push({ y:g.y, sport:G.sport, result:title }); show(`<span class="label">${g.y}年の世界大会</span><h2>${title}</h2>${body}`, [{ label:"次へ", primary:true, go: decisionNode }]); };
+  if (g.x) return fail(`${g.y}年の世界大会、戦争で中止`, P_(`${ja}の舞台は、戦火の中に消えた。あなたは${G.age}歳。待つしかない。`));
+  if (!g.c.includes(G.country)) return fail(`${cname}、${g.y}年の世界大会に不参加`, P_(`${cname}はこの大会に選手を送らなかった。個人の例外は認められない。${G.age}歳のあなたは、次の大会を待つことになった。`));
+  if (G.age < 14) return fail(`まだ出場できる年齢ではなかった`, P_(`${G.age}歳。世界大会は、もう少し先の目標だ。`));
+  if (G.sex==="F" && (D.womenFrom[G.sport]||0) > g.y + 4) return fail(`女子の${ja}は、まだ行われていない`, P_(`この時代、女子の${ja}は世界大会で行われていない。あなたは別の道を考えるか、時代が追いつくのを待つしかない。`));
+  const S = score(), t = tierOf(G.sport, G.country), R = Q + t[2];
+  if (S < Q) return fail(`出場資格に届かず`, P_(`${g.y}年の世界大会。あなたの記録は、出場資格の基準にあと一歩届かなかった。`) + P_("まだ力が足りない。けれど、届かない距離ではない。"));
+  if (S < R) return fail(`代表選考で落選`, P_(`出場資格は満たした。けれど${cname}の代表争いは厳しかった。${TIER_WORD[t[1]]}の層は厚い。`));
+  // 出場種目の選択（複数種目型）
+  if (sp.multi > 1) {
+    const evs = sp.events[G.sex==="M"?"M":"F"];
+    return show(`<span class="label">${g.y}年の世界大会</span><h2 class="plain">代表に選ばれた。いくつの種目に出よう。</h2>
+      ${P_("種目を増やすほどメダルの機会は増えます。そのぶん疲れがたまり、後の種目ほど不利になります。")}`,
+      evs.map((_,i) => ({ label:`${i+1}種目に出る`, note: evs.slice(0,i+1).join("・"), go: () => runFinals(S, evs.slice(0,i+1)) })));
+  }
+  runFinals(S, sp.events[G.sex==="M"?"M":"F"].slice(0,1));
+}
+function judoClass() {
+  const w = W(), cls = G.sex==="M" ? [60,66,73,81,90,100] : [48,52,57,63,70,78];
+  const c = cls.find(x => w <= x);
+  return c ? `${c}kg級` : `${cls[cls.length-1]}kg超級`;
+}
+function runFinals(S, evs) {
+  const g = G.games, sp = SPORTS[G.sport];
+  header("世界大会");
+  const results = evs.map((ev, i) => {
+    let s = S - i*2 - (i>0 ? Math.max(0, 2 - lv("連戦耐性")*0.4) : 0);
+    let M = M_MEDAL;
+    if (sp.team) { const tS = [88,82,76,70,62][TIERS.indexOf(tierOf(G.sport, G.country))]; s = 0.35*s + 0.65*tS; M = M_TEAM; }
+    const pm = sig((s - M)/SPREAD), pg = sig((s - (M + 6))/SPREAD);
+    const r = rnd();
+    let medal = r < pg ? "g" : r < pg + (pm-pg)*0.45 ? "s" : r < pm ? "b" : null;
+    const place = medal ? null : (s > M - 6 ? 4 + Math.floor(rnd()*5) : null);
+    const name = G.sport==="Judo" ? judoClass() : ev;
+    return { ev: name, medal, place, team: sp.team };
+  });
+  G.fatigue += 15 * evs.length;
+  G.cond = 0;
+  G.lastGamesYear = g.y;
+  // 段階演出
+  const stages = results.map(r => {
+    const steps = r.team ? [`${sp.ja}：一次リーグを突破`, `準々決勝……`, resultText(r)] : [`${r.ev}：予選を通過`, r.place || r.medal ? "準決勝を通過" : "準決勝で敗退", resultText(r)];
+    return steps;
+  }).flat();
+  $("main").innerHTML = `<article><span class="label">${g.y}年の世界大会</span><h2 class="plain">${sp.ja}${sp.team?"":"　"+results.map(r=>r.ev).join("・")}</h2><div id="stages">${stages.map(s=>`<div class="stage">${s}</div>`).join("")}</div></article><div class="choices" id="choices"></div>`;
+  const els = [...document.querySelectorAll(".stage")];
+  els.forEach((el, i) => setTimeout(() => el.classList.add("show"), 400 + i*650));
+  setTimeout(() => {
+    const won = results.filter(r => r.medal);
+    won.forEach(r => { G.medals.push({ y:g.y, sport:G.sport, ev:r.ev, color:r.medal, team:r.team }); });
+    if (won.length) chime(won.some(r=>r.medal==="g") ? "g" : won.some(r=>r.medal==="s") ? "s" : "b");
+    results.forEach(r => G.records.push({ y:g.y, sport:G.sport, result: `${sp.team?"":r.ev+"　"}${resultText(r)}` }));
+    const box = $("choices");
+    const b = document.createElement("button"); b.className = "choice primary"; b.innerHTML = "<b>記事を読む</b>";
+    b.onclick = () => gamesArticle(results); box.appendChild(b);
+  }, 400 + els.length*650);
+}
+const resultText = r => r.medal ? ({g:"金メダル",s:"銀メダル",b:"銅メダル"})[r.medal] : r.place ? `${r.place}位入賞` : "決勝進出ならず";
+function gamesArticle(results) {
+  const g = G.games, sp = SPORTS[G.sport], last = G.name.split(" ").slice(-1)[0], cname = countryName(G.country, g.y);
+  const best = results.find(r=>r.medal==="g") || results.find(r=>r.medal==="s") || results.find(r=>r.medal==="b") || results[0];
+  const n = G.records.filter(r=>!/中止|不参加|届かず|落選|年齢|行われて/.test(r.result)).map(r=>r.y);
+  const count = new Set(n).size;
+  let headl, body;
+  if (best.medal) {
+    headl = `${last}、${resultText(best).replace("メダル","")}${best.medal==="g"?"の頂点":"メダル獲得"} ―― ${sp.ja}${sp.team?"":"　"+best.ev}`;
+    body = P_(`${g.y}年の世界大会、${sp.ja}${sp.team?"":best.ev}。${cname}の${last}（${G.age}）が${resultText(best)}を手にした。`) +
+      P_(`${count>1?`${count}度目の世界大会出場だった。`:"初めての世界大会だった。"}${results.length>1?`この大会では${results.length}種目に出場し、メダルは${results.filter(r=>r.medal).length}個。`:""}`) +
+      `<p class="quote">「${best.medal==="g"?"やっと、ここまで来られました":"まだ上がある。それが分かったことが嬉しい"}」</p>`;
+  } else {
+    headl = `${last}、${resultText(best)} ―― ${sp.ja}`;
+    body = P_(`${g.y}年の世界大会、${sp.ja}。${cname}の${last}（${G.age}）は${resultText(best)}に終わった。`) + P_("表彰台は遠かった。けれど、この舞台に立てた者は多くない。");
+  }
+  if (best.medal) { G.popular++; }
+  show(`<span class="label">${g.y}年の世界大会</span><h2>${headl}</h2>${body}`, [{ label:"次へ", primary:true, go: decisionNode }]);
+}
+
+// ===== 判断（続行・転向・引退） =====
+function decisionNode() {
+  if (G.doped && rnd() < 0.18 && G.medals.some(m=>m.y===G.games.y)) {
+    const lost = G.medals.filter(m=>m.y===G.games.y);
+    G.medals = G.medals.filter(m=>m.y!==G.games.y);
+    G.log.push(`${G.games.y}年大会のメダル${lost.length}個を剥奪（ドーピング発覚）`);
+    header("発覚");
+    return show(`<span class="label">報道</span><h2>${G.name.split(" ").slice(-1)[0]}、禁止薬物の陽性 ―― メダル剥奪</h2>${P_(`検査で陽性反応が出た。${G.games.y}年大会のメダル${lost.length}個は取り消された。`)}`,
+      [{ label:"次へ", primary:true, go: decisionNode2 }]);
+  }
+  decisionNode2();
+}
+function decisionNode2() {
+  const nxt = nextGames(G.games.y);
+  header("判断");
+  const w = peakWindow(G.sport);
+  const hint = G.age > w.W2 ? P_(`<b>ピークの自覚：</b>${G.age}歳。体の切れが、少しずつ落ちてきた気がする。器用さや精神力は、まだ伸びている。`) : "";
+  show(`<span class="label">大会のあと（${G.age}歳）</span><h2 class="plain">これから、どうする。</h2>${hint}
+    ${P_(nxt ? `次の${SPORTS[G.sport].ja}の世界大会は${nxt.y}年。` : "これより先の世界大会のデータは、まだありません。")}`,
+    [{ label:"現役を続ける", note:"同じ競技で次の大会を目指す", primary:true, disabled: !nxt, go: () => { G.games = nxt; G.cond = 0; advance(1); if (G.dead) return death(); training("C"); } },
+     { label:"別の競技に転向する", note:"体の力は残る。専門技術はほぼ一から", disabled: !nxt, go: () => { advance(1); if (G.dead) return death(); chooseSport(true); } },
+     { label:"引退する", note:"引き際も、選択の一部", go: () => retire() }]);
+}
+function retireForced(reason) { retire(reason); }
+
+// ===== D. 引退と結果 =====
+function lifespan() {
+  const base = G.birth < 1920 ? 66 : G.birth < 1960 ? 74 : 80;
+  return Math.max(G.age + 1, Math.round(base + gauss()*9));
+}
+function retire(reason) {
+  header("引退");
+  G.deathAge = lifespan();
+  const last = G.name.split(" ").slice(-1)[0];
+  const gold = G.medals.filter(m=>m.color==="g").length, total = G.medals.length;
+  const nGames = new Set(G.records.filter(r=>!/中止|不参加|届かず|落選|年齢|行われて/.test(r.result)).map(r=>r.y)).size;
+  const after = total ? pick(["指導者として後進を育てた","解説者として長く親しまれた","故郷に小さなクラブを開いた"]) : pick(["地元で子どもたちに競技を教えた","静かに別の仕事に就いた","家族と穏やかに暮らした"]);
+  const headl = total ? `${last}、現役引退 ―― メダル${total}個${gold?`（金${gold}）`:""}の競技人生` : nGames ? `メダルなき挑戦に幕 ―― ${last}、${nGames}度の世界大会を駆け抜けた` : `${last}、静かに競技を去る`;
+  show(`<span class="label">引退（${G.age}歳）</span><h2>${headl}</h2>
+    ${reason ? P_(reason) : ""}
+    ${P_(`${G.name}（${G.age}）が現役引退を表明した。${nGames ? `世界大会には${nGames}度出場した。` : "世界大会の舞台には、ついに届かなかった。"}`)}
+    ${P_(`その後は${after}。${G.deathAge}歳で生涯を閉じた。`)}
+    ${P_(total ? "その名前は、記録の上に確かに残っている。" : "記録の上では小さなキャリアかもしれない。けれど、その背中を見て走り始めた子どもたちが、確かにいる。")}`,
+    [{ label:"結果を見る", primary:true, go: result }]);
+}
+function death() {
+  header("訃報");
+  G.deathAge = G.age;
+  show(`<span class="label">訃報</span><h2>${G.name}、${G.age}歳で死去</h2>
+    ${P_(inWar(G.year) ? `${G.year}年、戦争の時代のことだった。` : `${G.year}年、突然の病だった。`)}
+    ${P_("運命の星は、ここで光を閉じた。")}`, [{ label:"結果を見る", primary:true, go: result }]);
+}
+function result() {
+  const lastYear = G.lastGamesYear || (G.birth + 20);
+  setEra(lastYear);
+  G.medals.forEach(m => session.zukan.add(m.sport + ":" + m.color));
+  session.lives.push({ name:G.name, medals:G.medals.length });
+  const cnt = c => G.medals.filter(m=>m.color===c).length;
+  const cntT = (c, team) => G.medals.filter(m=>m.color===c && m.team===team).length;
+  const medalRow = ["g","s","b"].map(c => `<span class="medal"><span class="dot ${c} ${cnt(c)?"":"zero"}"></span>×${cnt(c)}</span>`).join("");
+  const sports = [...new Set(G.sportHistory)].map(k=>SPORTS[k].ja).join(" → ") || "なし";
+  const top = G.params.map((p,i)=>({i,d:disp(p)})).sort((a,b)=>b.d-a.d).slice(0,5);
+  const tags = Object.entries(G.tags).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,v])=>`${t} Lv${Math.floor(v)}`).join("・");
+  const last = G.name.split(" ").slice(-1)[0];
+  const best = G.medals.find(m=>m.color==="g") || G.medals[0];
+  const headl = best ? `${last}、${best.y}年に${({g:"金",s:"銀",b:"銅"})[best.color]}メダル` : G.records.length ? `挑戦、終わる ―― ${last}の${G.deathAge}年` : `${last}の${G.deathAge}年`;
+  $("card").innerHTML = "";
+  $("panel").innerHTML = "";
+  $("dateLine").textContent = `特別記録面`;
+  $("nodeLine").textContent = `結果発表`;
+  show(`<span class="label">特別記録面</span><h2>${headl}</h2>
+    <div class="cols">
+      <div>
+        <p class="name" style="font-family:var(--head);font-size:20px;margin:0"><b>${G.name}</b></p>
+        <p class="meta">${countryName(G.country, lastYear)}・${G.sex==="M"?"男子":"女子"}・${G.birth}年生まれ（${G.deathAge}歳没）<br>身長${G.finalH.toFixed(1)}cm／競技：${sports}</p>
+        <div>${medalRow}</div>
+        <p class="meta">個人 金${cntT("g",false)}・銀${cntT("s",false)}・銅${cntT("b",false)}　／　団体 金${cntT("g",true)}・銀${cntT("s",true)}・銅${cntT("b",true)}</p>
+        <p class="meta">図鑑 ${session.zukan.size}/${TOTAL_CELLS}（このセッション）</p>
+      </div>
+      <div>
+        <div class="label">引退時の能力（上位）</div>
+        <table>${top.map(x=>`<tr><td>${PARAMS[x.i]}</td><td>${x.d}</td></tr>`).join("")}</table>
+        <p class="meta">主なスキル：${tags||"なし"}</p>
+      </div>
+    </div>
+    <div class="label">世界大会の記録</div>
+    <table><tr><th>年</th><th>競技</th><th>結果</th></tr>${G.records.map(r=>`<tr><td>${r.y}</td><td>${SPORTS[r.sport].ja}</td><td>${r.result}</td></tr>`).join("") || "<tr><td colspan=3>出場なし</td></tr>"}</table>
+    ${G.log.length ? `<p class="meta">${G.log.join("／")}</p>` : ""}`,
+    [{ label:"次の人生へ（転生）", note:"図鑑はこのセッションの間だけ残ります", primary:true, go: startLife }]);
+}
+
+// ===== 遊び方 =====
+$("helpLink").onclick = e => {
+  e.preventDefault();
+  const h = $("help"), open = h.hidden;
+  h.hidden = !open; $("main").hidden = open; $("card").hidden = open; $("panel").hidden = open;
+};
+$("helpBack").onclick = () => $("helpLink").click();
+
+startLife();
+</script>
+</body>
+</html>
