@@ -20,6 +20,12 @@ class TestSports(unittest.TestCase):
         self.assertEqual(len(s), 69)
         self.assertTrue(all(x["ja"] for x in s))
 
+    def test_women_from(self):
+        s = data()["sports"]
+        self.assertEqual(sport(s, "Judo")["womenFrom"], 1992)
+        self.assertEqual(sport(s, "Athletics")["womenFrom"], 1928)
+        self.assertIsNone(sport(s, "Baseball")["womenFrom"])
+
     def test_medal_cells_198(self):
         s = data()["sports"]
         self.assertEqual(sum(len(x["medalColors"]) for x in s), 198)

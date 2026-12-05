@@ -65,8 +65,12 @@ def build():
         evs[g].add(ids[(r["Sport"], r["Event"])])
 
     editions = []
+    seen = set()
     for m in common.read_csv(common.RAW / "edition_metadata.csv"):
         g = (int(m["year"]), m["season"])
+        if g in seen:   # 1956 夏の馬術(ストックホルム)は同じ大会の別会場なので1つにまとめる
+            continue
+        seen.add(g)
         editions.append({
             "year": g[0], "season": g[1],
             "cancelled": m["notes"].startswith("Cancelled"),

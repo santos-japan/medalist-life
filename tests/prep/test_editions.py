@@ -27,7 +27,10 @@ class TestEditions(unittest.TestCase):
 
     def test_counts(self):
         self.assertEqual(len(data()["events"]), 1270)
-        self.assertEqual(len(data()["editions"]), 62)
+        self.assertEqual(len(data()["editions"]), 61)
+        # 1956 夏は開催都市が2つ(メルボルン・ストックホルム)だが、1つの大会として扱う
+        keys = [(e["year"], e["season"]) for e in data()["editions"]]
+        self.assertEqual(len(keys), len(set(keys)))
 
     def test_cancelled(self):
         e = edition(data(), 1940, "Summer")

@@ -1,0 +1,169 @@
+// データの読み出し・補間・欠けの補い・外部効率 E。すべて MD.data の下。
+// 国は region(同じ国の流れ: ソ連とロシア、東西ドイツなど)で1つにまとめる。
+// まとめ方は仕様 §17-12 で未決定のため仮決め(段階2の報告で確認する)。
+(function (MD) {
+  const D = () => window.MD_DATA;
+  const EXCLUDE_REGIONS = new Set(["Unknown", "Refugee Team", "Individual Olympic Athletes"]);
+  const TIER_BONUS = { S: 0.12, A: 0.09, B: 0.06, C: 0.03, D: 0 };
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const regionKey = r => r.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+
+  // ---- 国 ----
+  let countryList = null, byKey = null, nocToKey = null;
+  function initCountries() {
+    if (countryList) return;
+    const groups = {};
+    nocToKey = {};
+    for (const [noc, v] of Object.entries(D().env)) {
+      if (!noc || !v.region || EXCLUDE_REGIONS.has(v.region)) continue;
+      const key = regionKey(v.region);
+      (groups[key] = groups[key] || { key, region: v.region, nocs: [] }).nocs.push(noc);
+      nocToKey[noc] = key;
+    }
+    countryList = Object.values(groups).sort((a, b) => a.region < b.region ? -1 : 1);
+    byKey = {};
+    countryList.forEach(c => { byKey[c.key] = c; });
+  }
+  function country(key) { initCountries(); return byKey[key]; }
+
+  // 国の系列は、その系列を持つ NOC のうち、NOC と iso3 が同じもの(今の国)を優先して使う
+  function seriesOf(countryKey, field) {
+    const c = country(countryKey);
+    if (!c) return null;
+    let best = null;
+    for (const noc of c.nocs) {
+      const v = D().env[noc];
+      if (!v || !v[field]) continue;
+      if (!best || v.iso3 === noc) best = v[field];
+      if (v.iso3 === noc) break;
+    }
+    return best;
+  }
+
+  // ---- 系列の値 ----
+  // 配列型 {from, v[]}: 範囲外は端の値
+  function arrayAt(s, year) {
+    const i = clamp(Math.round(year) - s.from, 0, s.v.length - 1);
+    return s.v[i];
+  }
+  // 年ごとの飛び飛び型 {"1950": x, …}: 直線補間、範囲外は端の値
+  const sortedCache = new WeakMap();
+  function sparseAt(s, year) {
+    let pts = sortedCache.get(s);
+    if (!pts) {
+      pts = Object.keys(s).map(Number).sort((a, b) => a - b).map(y => [y, s[y]]);
+      sortedCache.set(s, pts);
+    }
+    if (year <= pts[0][0]) return pts[0][1];
+    const last = pts[pts.length - 1];
+    if (year >= last[0]) return last[1];
+    let lo = 0, hi = pts.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m][0] <= year) lo = m; else hi = m; }
+    const [y0, v0] = pts[lo], [y1, v1] = pts[hi];
+    return v0 + (v1 - v0) * (year - y0) / (y1 - y0);
+  }
+  const valueAt = (s, year) => (Array.isArray(s.v) ? arrayAt(s, year) : sparseAt(s, year));
+
+  // 国に系列が無いときは、同じ年の全国の中央値
+  const medianCache = {};
+  function worldMedian(field, year) {
+    const k = field + ":" + year;
+    if (k in medianCache) return medianCache[k];
+    initCountries();
+    const vals = [];
+    for (const c of countryList) {
+      const s = seriesOf(c.key, field);
+      if (s) vals.push(valueAt(s, year));
+    }
+    vals.sort((a, b) => a - b);
+    const n = vals.length;
+    const m = n ? (n % 2 ? vals[(n - 1) / 2] : (vals[n / 2 - 1] + vals[n / 2]) / 2) : NaN;
+    return (medianCache[k] = m);
+  }
+  function lookup(countryKey, field, year) {
+    const s = seriesOf(countryKey, field);
+    return s ? valueAt(s, year) : worldMedian(field, year);
+  }
+
+  // ---- 大会 ----
+  let sportEditions = null;
+  function initEditions() {
+    if (sportEditions) return;
+    sportEditions = {};
+    const ev = D().editions.events;
+    for (const e of D().editions.editions) {
+      if (e.year === 1906 || e.cancelled) continue;
+      const sports = new Set(e.events.map(id => ev[id].sport));
+      for (const s of sports) (sportEditions[s] = sportEditions[s] || []).push(e);
+    }
+  }
+
+  MD.data = {
+    regionKey,
+    countries() { initCountries(); return countryList; },
+    country,
+    countryOfNoc(noc) { initCountries(); return nocToKey[noc] || null; },
+
+    // その競技が行われた大会と、行われていた期間の中の同じ季節の中止大会(1906 年は除く)
+    editionsFor(sportKey, season) {
+      initEditions();
+      const held = (sportEditions[sportKey] || []).filter(e => e.season === season);
+      if (!held.length) return [];
+      const first = held[0].year, last = held[held.length - 1].year;
+      const cancelled = D().editions.editions.filter(e =>
+        e.cancelled && e.season === season && e.year > first && e.year < last);
+      return held.concat(cancelled).sort((a, b) => a.year - b.year);
+    },
+    participates(countryKey, edition) {
+      const c = country(countryKey);
+      return !!c && !edition.cancelled && c.nocs.some(n => edition.nocs.includes(n));
+    },
+    womenFrom(sportKey) {
+      const s = D().sports.sports.find(x => x.key === sportKey);
+      return s ? s.womenFrom : null;
+    },
+    sport(sportKey) { return D().sports.sports.find(x => x.key === sportKey) || null; },
+
+    // region 内の NOC の share を足して段階を決める(段階1と同じ区切り)
+    share(sportKey, countryKey) {
+      const c = country(countryKey), t = D().strength[sportKey];
+      if (!c || !t) return 0;
+      return c.nocs.reduce((sum, n) => sum + (t[n] ? t[n][0] : 0), 0);
+    },
+    tier(sportKey, countryKey) {
+      const s = MD.data.share(sportKey, countryKey);
+      return s >= 0.20 ? "S" : s >= 0.10 ? "A" : s >= 0.04 ? "B" : s >= 0.01 ? "C" : "D";
+    },
+
+    // 1896 未満は 1896、1996 より後は 1996 の値(配列の端)
+    heightMean(countryKey, sex, birthYear) {
+      return lookup(countryKey, sex === "M" ? "heightM" : "heightW", birthYear);
+    },
+    bmiMean(countryKey, sex, year) {
+      return lookup(countryKey, sex === "M" ? "bmiM" : "bmiW", year);
+    },
+    gdp(countryKey, year) { return lookup(countryKey, "gdp", year); },
+    life(countryKey, year) { return lookup(countryKey, "life", year); },
+    u5(countryKey, year) { return lookup(countryKey, "u5", year); },
+
+    // 外部効率 E(作る人の判断。仕様は範囲 0.7〜1.3 と材料だけを決めている)
+    efficiency({ countryKey, sportKey, year, coach, camp }) {
+      const g = MD.data.gdp(countryKey, year);
+      const gdpNorm = clamp((Math.log10(g) - 3.0) / 1.3, 0, 1);
+      const e = 0.75 + 0.35 * gdpNorm + TIER_BONUS[MD.data.tier(sportKey, countryKey)]
+        + (coach ? 0.08 : 0) + (camp ? 0.10 : 0);
+      return clamp(e, 0.7, 1.3);
+    },
+
+    // data/game/js/names/<key>.js を読んで done(names) を呼ぶ。base はページから data/ への道筋
+    loadNames(regionKeyArg, done, base) {
+      const have = D().names && D().names[regionKeyArg];
+      if (have) { done(have); return; }
+      const el = document.createElement("script");
+      el.src = (base || "") + "data/game/js/names/" + regionKeyArg + ".js";
+      el.onload = () => done((D().names || {})[regionKeyArg] || null);
+      el.onerror = () => done(null);
+      document.head.appendChild(el);
+    },
+  };
+})(window.MD);

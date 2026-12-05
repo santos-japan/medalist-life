@@ -38,8 +38,12 @@ def build():
     seasons = defaultdict(set)
     colors = defaultdict(set)
     per_entry = Counter()      # (sport, ID, games) -> 出場種目数
+    women_from = {}            # sport -> 女子選手が初めて出た年（混合種目も数える）
     for r in rows:
         seasons[r["Sport"]].add(r["Season"])
+        if r["Sex"] == "F":
+            y = int(r["Year"])
+            women_from[r["Sport"]] = min(women_from.get(r["Sport"], y), y)
         if r["Medal"]:
             colors[r["Sport"]].add(r["Medal"])
         per_entry[(r["Sport"], r["ID"], r["Games"])] += 1
@@ -64,6 +68,7 @@ def build():
         sports.append({
             "key": key, "ja": ja[key]["ja"], "seasons": sorted(seasons[key]),
             "tagGroup": ja[key]["tag_group"] or None,
+            "womenFrom": women_from.get(key),
             "medalColors": [c for c in COLORS if c in colors[key]],
             "maxEventsPerGames": max(1, _p99(entries[key])),
             "body": {sx: body[key].get(sx) for sx in ("M", "W")},
