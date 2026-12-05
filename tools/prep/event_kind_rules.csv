@@ -1,0 +1,20 @@
+sport,pattern,kind
+Athletics,Decathlon|Heptathlon|Pentathlon|All-Around,athletics_combined
+Athletics,Hurdles|Steeplechase|Walk,athletics_hurdles_walk
+Athletics,Jump|Vault,athletics_jump
+Athletics,Throw|Shot Put,athletics_throw
+Athletics,"(?<![\d,])(60|100|200|400) metres(?! Hurdles)|4 \S+ (100|400) metres Relay|1,600 metres Medley",athletics_sprint
+Athletics,.*,athletics_distance
+Swimming,10 kilometres,swimming_open_water
+Cycling,BMX|Mountain,cycling_bmx_mtb
+Cycling,Road|100 kilometres|Individual Time Trial|12-Hours,cycling_road
+Cycling,.*,cycling_track
+Canoeing,Slalom|Kayak Cross,canoe_slalom
+Canoeing,.*,canoe_sprint
+Karate,Kata,karate_kata
+Karate,Kumite,karate_kumite
+Gymnastics,Rhythmic,gymnastics_rhythmic
+Gymnastics,Trampolin,gymnastics_trampoline
+Gymnastics,.*,gymnastics_artistic
+Volleyball,Beach,volleyball_beach
+Volleyball,.*,volleyball
