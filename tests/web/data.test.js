@@ -1,5 +1,7 @@
 const C = k => MD.data.countries().find(c => c.key === k);
-test("国はまとめてある", () => { ok(C("russia").nocs.includes("URS")); ok(C("germany").nocs.includes("GDR")); ok(!C("unknown")); ok(!C("refugee_team")); });
+test("国はまとめてある", () => { ok(C("russia").nocs.includes("URS")); ok(C("germany").nocs.includes("GDR")); ok(!C("unknown")); ok(!C("refugee_team"));
+  for (const c of MD.data.countries()) ok(!c.nocs.some(n => ["", "EOR", "ROT", "IOA", "UNK"].includes(n)), "除く NOC: " + c.key); });
+test("香港は中国と別", () => { ok(C("hong_kong").nocs.includes("HKG")); ok(!C("china").nocs.includes("HKG")); });
 test("ボイコットが見える", () => {
   const e80 = MD.data.editionsFor("Athletics", "Summer").find(e => e.year === 1980);
   ok(!MD.data.participates("usa", e80)); ok(MD.data.participates("russia", e80)); });

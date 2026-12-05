@@ -3,7 +3,8 @@
 // まとめ方は仕様 §17-12 で未決定のため仮決め(段階2の報告で確認する)。
 (function (MD) {
   const D = () => window.MD_DATA;
-  const EXCLUDE_REGIONS = new Set(["Unknown", "Refugee Team", "Individual Olympic Athletes"]);
+  // 国不明・難民選手団・個人参加は、生まれる国にしない
+  const EXCLUDE_NOCS = new Set(["", "EOR", "ROT", "IOA", "UNK"]);
   const TIER_BONUS = { S: 0.12, A: 0.09, B: 0.06, C: 0.03, D: 0 };
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const regionKey = r => r.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -15,7 +16,7 @@
     const groups = {};
     nocToKey = {};
     for (const [noc, v] of Object.entries(D().env)) {
-      if (!noc || !v.region || EXCLUDE_REGIONS.has(v.region)) continue;
+      if (EXCLUDE_NOCS.has(noc) || !v.region) continue;
       const key = regionKey(v.region);
       (groups[key] = groups[key] || { key, region: v.region, nocs: [] }).nocs.push(noc);
       nocToKey[noc] = key;
