@@ -18,6 +18,11 @@ class TestNocMap(unittest.TestCase):
         self.assertEqual(m["GDR"], "DEU")
         self.assertEqual(m["TCH"], "CZE")
 
+    def test_hong_kong_is_separate(self):
+        # 香港は自分の選手団を送るので、中国とは別の国にする(2026-12-06 サトシさん OK)
+        self.assertEqual(noc_map.noc_to_region()["HKG"], "Hong Kong")
+        self.assertEqual(noc_map.noc_to_iso3()["HKG"], "HKG")
+
     def test_region_merge(self):
         r = noc_map.noc_to_region()
         self.assertEqual(r["FRG"], r["GDR"])

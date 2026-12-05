@@ -1,7 +1,11 @@
-test("仕様の確率の例", () => {
-  const p = MD.judge.medalProbs(78, 84); near(p.medal, 0.182, 0.005); near(p.gold, 0.047, 0.003);
-  near(MD.judge.medalProbs(65, 84).medal, 0.0086, 0.001);
-  near(p.silver + p.bronze + p.gold, p.medal, 1e-9); near(p.silver / (p.silver + p.bronze), 0.45, 1e-9); });
+test("仕様の確率の例(金の差 6 のとき)", () => {
+  const keep = MD.tuning.GOLD_GAP; MD.tuning.GOLD_GAP = 6;
+  try {
+    const p = MD.judge.medalProbs(78, 84); near(p.medal, 0.182, 0.005); near(p.gold, 0.047, 0.003);
+    near(MD.judge.medalProbs(65, 84).medal, 0.0086, 0.001);
+    near(p.silver + p.bronze + p.gold, p.medal, 1e-9); near(p.silver / (p.silver + p.bronze), 0.45, 1e-9);
+  } finally { MD.tuning.GOLD_GAP = keep; } });
+test("金のラインは M + 金の差", () => near(MD.judge.medalProbs(84 + MD.tuning.GOLD_GAP, 84).gold, 0.5, 1e-9));
 function grown(seed, cMul) {
   const a = MD.growth.newAthlete(MD.makeRng(seed), { countryKey: "japan", sex: "M", birth: 1990 });
   a.sportKey = "Swimming"; a.kindKey = "Swimming"; a.age = 22; a.finalH = 186;
@@ -37,4 +41,5 @@ test("団体は国の点数が効く", () => {
   const a = grown(1, 1); a.sportKey = "Basketball"; a.kindKey = "Basketball";
   const S = MD.score.total(a);
   a.countryKey = "usa"; near(MD.judge.teamScore(a, S), 0.35 * S + 0.65 * 88, 1e-9);
-  eq(MD.judge.borderFor("Basketball", true), 80); eq(MD.judge.borderFor("Swimming", false), 84); });
+  eq(MD.judge.borderFor("Basketball", true), MD.tuning.M_TEAM); eq(MD.judge.borderFor("Swimming", false), MD.tuning.M_DEFAULT);
+  eq(MD.judge.borderFor("Shooting", false), MD.tuning.M.Shooting); });
