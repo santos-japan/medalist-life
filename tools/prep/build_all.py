@@ -6,7 +6,7 @@ import json
 from collections import Counter
 
 from tools.prep import (build_country_env, build_country_strength, build_editions,
-                        build_names, build_sports, common)
+                        build_js, build_names, build_sports, common)
 
 CORE = ["editions.json", "sports.json", "country_strength.json", "country_env.json"]
 
@@ -43,6 +43,7 @@ def main():
     for k in ("none", "era", "cluster", "cluster_any_era"):
         lines.append(f"{k}\t{fb[k]}")
     (common.GAME / "_report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    build_js.main()
     return core_total
 
 
