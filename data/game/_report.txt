@@ -1,0 +1,24 @@
+# data/game の報告
+
+## ファイルの大きさ（バイト）
+editions.json	189,549
+sports.json	51,414
+country_strength.json	31,380
+country_env.json	1,157,046
+（名前以外の合計）	1,429,389
+names/ 208 files	7,957,425（最大 207,502）
+
+## country_env で系列が無い NOC の数
+heightM	16
+heightW	16
+gdp	47
+life	6
+u5	15
+bmiM	22
+bmiW	22
+
+## 名前プールの fallback 段階ごとの件数
+none	477
+era	285
+cluster	627
+cluster_any_era	275
