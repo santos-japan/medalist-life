@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メダリストの一生 難易度の調整ページ</title>
+<style>
+  body { font-family: sans-serif; margin: 1.2em; line-height: 1.6; color: #222; }
+  fieldset { border: 1px solid #bbb; margin: 0 0 1em; }
+  label { display: inline-block; margin: 0.2em 1em 0.2em 0; }
+  input[type=number] { width: 5.5em; }
+  button { padding: 0.4em 1.2em; margin-right: 0.6em; }
+  table { border-collapse: collapse; margin: 0.6em 0 1.2em; }
+  th, td { border: 1px solid #ccc; padding: 0.2em 0.6em; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .goal { color: #555; font-size: 0.9em; }
+  #progress { color: #555; }
+</style>
+</head>
+<body>
+<h1>難易度の調整ページ</h1>
+<p class="goal">目標: 上手 = メダル1個以上が 45〜55%、適当 = 15% 以下、上手でも金1個以上は 25% 以下、メダル2個以上は 30% 以下(全部の人生で数える)。</p>
+
+<fieldset>
+  <legend>数値</legend>
+  <label>育つ速さ 能力 <input type="number" id="Kp" step="0.05"></label>
+  <label>スキル <input type="number" id="Kt" step="0.05"></label>
+  <label>専門 <input type="number" id="Ks" step="0.05"></label><br>
+  <label>決勝のライン 個人 <input type="number" id="M" step="0.5"></label>
+  <label>団体 <input type="number" id="MT" step="0.5"></label>
+  <label>子どもの死亡の倍率 <input type="number" id="CD" step="0.1"></label>
+</fieldset>
+<fieldset>
+  <legend>回し方</legend>
+  <label>遊び方 <select id="policy"><option value="good">上手</option><option value="random">適当</option></select></label>
+  <label>人生の数 <input type="number" id="lives" value="1000" step="100"></label>
+  <label>種 <input type="number" id="seed" value="1"></label>
+  <br><button id="go">回す</button><button id="spread">種 1〜5 で回す(ばらつき)</button>
+  <span id="progress"></span>
+</fieldset>
+
+<p id="summary"></p>
+<div id="out"></div>
+
+<script src="data/game/js/editions.js"></script>
+<script src="data/game/js/sports.js"></script>
+<script src="data/game/js/strength.js"></script>
+<script src="data/game/js/env.js"></script>
+<script src="src/core/ns.js"></script>
+<script src="src/core/rng.js"></script>
+<script src="src/core/defs.js"></script>
+<script src="src/core/data.js"></script>
+<script src="src/core/tuning.js"></script>
+<script src="src/core/growth.js"></script>
+<script src="src/core/score.js"></script>
+<script src="src/core/judge.js"></script>
+<script src="src/core/transfer.js"></script>
+<script src="src/core/mortality.js"></script>
+<script src="src/core/life.js"></script>
+<script src="src/sim/policies.js"></script>
+<script src="src/sim/simulate.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const T = MD.tuning;
+  const pct = x => (x * 100).toFixed(1) + "%";
+  // アドレスの ?Kp=… などで初期値を変えられる(画面なしで回すとき用)
+  const q = new URLSearchParams(location.search);
+  const num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+  $("Kp").value = num("Kp", T.K.param); $("Kt").value = num("Kt", T.K.tag); $("Ks").value = num("Ks", T.K.spec);
+  $("M").value = num("M", T.M_DEFAULT); $("MT").value = num("MT", T.M_TEAM); $("CD").value = num("CD", T.CHILD_DEATH);
+  if (q.has("policy")) $("policy").value = q.get("policy");
+  $("lives").value = num("lives", 1000); $("seed").value = num("seed", 1);
+
+  function apply() {
+    T.K = { param: +$("Kp").value, tag: +$("Kt").value, spec: +$("Ks").value };
+    T.M_DEFAULT = +$("M").value; T.M_TEAM = +$("MT").value; T.CHILD_DEATH = +$("CD").value;
+  }
+  const opts = seed => ({ policy: $("policy").value, lives: +$("lives").value, seed });
+  const line = r => `メダル1個以上 ${pct(r.medal1)} / 2個以上 ${pct(r.multi)} / 金1個以上 ${pct(r.gold1)} / 平均 ${r.meanMedals.toFixed(2)}個 / 本番に出た ${pct(r.entered)} / 15歳未満で死亡 ${pct(r.childDeath)} / 節目の平均 ${r.meanNodes.toFixed(1)}`;
+
+  function table(title, obj, minN) {
+    const rows = Object.entries(obj).filter(([, v]) => v.n >= (minN || 1)).sort((x, y) => y[1].n - x[1].n);
+    return `<h3>${title}</h3><table><tr><th>区分</th><th>人生</th><th>メダル1個以上</th></tr>` +
+      rows.map(([k, v]) => `<tr><td>${MD.life.kindJa(k)}</td><td>${v.n}</td><td>${pct(v.medal1 / v.n)}</td></tr>`).join("") + "</table>";
+  }
+  async function go() {
+    apply();
+    const r = await MD.sim.runAsync(opts(+$("seed").value), (i, n) => { $("progress").textContent = `${i} / ${n}`; });
+    $("summary").textContent = line(r);
+    $("out").innerHTML = table("生まれた時代ごと", r.byEra) + table("最初に選んだ競技ごと(10人生以上)", r.bySport, 10);
+    return r;
+  }
+  async function spread() {
+    apply();
+    const keys = ["medal1", "multi", "gold1"], rs = [];
+    for (let s = 1; s <= 5; s++) rs.push(await MD.sim.runAsync(opts(s), (i, n) => { $("progress").textContent = `種${s}: ${i} / ${n}`; }));
+    const mm = k => { const v = rs.map(r => r[k]); return `${pct(Math.min(...v))}〜${pct(Math.max(...v))}`; };
+    $("summary").textContent = "種1〜5: " + keys.map(k => ({ medal1: "メダル1個以上", multi: "2個以上", gold1: "金1個以上" })[k] + " " + mm(k)).join(" / ");
+  }
+  $("go").onclick = go;
+  $("spread").onclick = spread;
+  if (q.get("auto") === "1") go();
+  if (q.get("auto") === "spread") spread();
+})();
+</script>
+</body>
+</html>
