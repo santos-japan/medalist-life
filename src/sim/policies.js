@@ -17,18 +17,33 @@
     if (team) S = MD.judge.teamScore(b, S);
     return S + MD.tuning.M_DEFAULT - MD.judge.borderFor(sportKey, team);
   }
-  // 出られる見込みがある区分か(女子の開始年)
-  function feasible(a, sportKey, year) {
-    if (a.sex === "M") return true;
-    const wf = MD.data.womenFrom(sportKey);
-    return wf != null && wf - 4 <= year + 12;
+  // ピークの年齢のころ(W1−3〜W2+3 歳)に、自国が参加し、その区分が行われ、女子も出られる大会の数
+  function chances(a, sportKey, kindKey, fromYear) {
+    const b = { sportKey, kindKey, sex: a.sex, type: a.type, birth: a.birth, countryKey: a.countryKey };
+    const w = MD.growth.peakWindow(b);
+    const wf = a.sex === "M" ? 0 : MD.data.womenFrom(sportKey);
+    if (wf == null) return 0;
+    let n = 0, y = fromYear;
+    for (;;) {
+      const e = MD.life.nextGames(b, y);
+      if (!e) break;
+      y = e.year;
+      const age = e.year - a.birth;
+      if (age > w.W2 + 3) break;
+      if (!e.cancelled && age >= Math.max(14, w.W1 - 3) && e.year >= wf - 4 && MD.data.participates(a.countryKey, e)) n++;
+    }
+    return n;
   }
-  function bestOption(a, opts, year) {
+  // 見込み点 + 機会の多さ(2回目から1回 +1.5、最大 +4.5)。機会が無い区分は選ばない
+  function value(a, o, fromYear) {
+    const n = chances(a, o.sportKey, o.kindKey, fromYear);
+    return n ? prospect(a, o.sportKey, o.kindKey) + Math.min(3, n - 1) * 1.5 : null;
+  }
+  function bestOption(a, opts, fromYear) {
     let best = null;
     for (const o of opts) {
-      if (!feasible(a, o.sportKey, year)) continue;
-      const v = prospect(a, o.sportKey, o.kindKey);
-      if (!best || v > best.v) best = { o, v };
+      const v = value(a, o, fromYear);
+      if (v != null && (!best || v > best.v)) best = { o, v };
     }
     return best;
   }
@@ -44,14 +59,8 @@
         return !best || best.v < 70 ? "reroll" : "live";
       }
       case "sport": {
-        let best = null;
-        for (const c of cs) {
-          const [sk, kk] = c.id.slice(6).split("|");
-          if (!feasible(a, sk, a.year)) continue;
-          const v = prospect(a, sk, kk);
-          if (!best || v > best.v) best = { id: c.id, v };
-        }
-        return best ? best.id : cs[0].id;
+        const best = bestOption(a, cs.map(c => { const [sportKey, kindKey] = c.id.slice(6).split("|"); return { sportKey, kindKey, id: c.id }; }), a.year);
+        return best ? best.o.id : cs[0].id;
       }
       case "train": {
         const ls = ids(cs), pick = (...xs) => xs.find(x => ls.includes(x));
@@ -72,7 +81,7 @@
         const w = MD.growth.peakWindow(a);
         if (a.age <= w.W2 + 2 && has(cs, "continue")) return "continue";
         if (has(cs, "switch")) {
-          const now = prospect(a, a.sportKey, a.kindKey);
+          const now = value(a, { sportKey: a.sportKey, kindKey: a.kindKey }, a.year + 1) || -Infinity;
           const opts = MD.life.sportOptions(a.year + 1).filter(o => o.kindKey !== a.kindKey && !(a.sports || []).includes(o.kindKey)
             && MD.growth.peakWindow({ sportKey: o.sportKey, sex: a.sex, type: a.type }).W2 > a.age + 2);
           const best = bestOption(a, opts, a.year + 1);
@@ -84,5 +93,5 @@
     }
   }
 
-  MD.policies = { random, good, prospect };
+  MD.policies = { random, good, prospect, chances };
 })(window.MD);

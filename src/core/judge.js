@@ -1,6 +1,6 @@
 // 関門とメダル判定(仕様 §9.1・§10.2・§10.3・§10.5)。
 (function (MD) {
-  const Q = 62, S_SCALE = 4, GOLD_GAP = 6;
+  const Q = 62;
   const R_BONUS = { S: 18, A: 12, B: 7, C: 3, D: 0 };
   const TEAM_COUNTRY = { S: 88, A: 82, B: 76, C: 70, D: 62 };
   const sig = x => 1 / (1 + Math.exp(-x));
@@ -29,8 +29,10 @@
     return res(null, S);
   }
 
+  // 金のライン = M + GOLD_GAP、ばらつき S_SCALE(決定値 6・4。tuning で変えられる)
   function medalProbs(S, M) {
-    const medal = sig((S - M) / S_SCALE), gold = sig((S - M - GOLD_GAP) / S_SCALE);
+    const sc = MD.tuning.S_SCALE, gap = MD.tuning.GOLD_GAP;
+    const medal = sig((S - M) / sc), gold = sig((S - M - gap) / sc);
     const rest = Math.max(0, medal - gold);
     return { medal, gold, silver: rest * 0.45, bronze: rest * 0.55 };
   }

@@ -6,6 +6,7 @@
     C_MEAN: 80, C_SD: 10.2,                    // 上限 C(40〜100 に収める)
     M: {},                                     // 競技ごとの決勝のライン(無ければ M_DEFAULT)
     M_DEFAULT: 84, M_TEAM: 80,
+    GOLD_GAP: 6, S_SCALE: 4,                   // 金のライン M + 6、ばらつき 4(決定値)
     CHILD_DEATH: 1,                            // 15 歳未満の死亡率の倍率(試し計算で割合を測って決める)
   };
 })(window.MD);

@@ -25,8 +25,8 @@
     if (a.died && a.deathAge < 15) acc.childDeath++;
     if (a.records.some(r => !["cancelled", "boycott", "notHeld", "noWomen", "tooYoung", "belowQ", "belowR"].includes(r.result))) acc.entered++;
     const k = (a.sports && a.sports[0]) || "(競技前)";
-    const sp = acc.bySport[k] = acc.bySport[k] || { n: 0, medal1: 0 };
-    sp.n++; if (m >= 1) sp.medal1++;
+    const sp = acc.bySport[k] = acc.bySport[k] || { n: 0, medal1: 0, multi: 0, gold1: 0, medals: 0 };
+    sp.n++; sp.medals += m; if (m >= 1) sp.medal1++; if (m >= 2) sp.multi++; if (g >= 1) sp.gold1++;
     const era = ERAS.find(e => a.birth <= e[1])[0];
     const er = acc.byEra[era] = acc.byEra[era] || { n: 0, medal1: 0 };
     er.n++; if (m >= 1) er.medal1++;
