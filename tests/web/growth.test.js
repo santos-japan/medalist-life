@@ -22,7 +22,7 @@ test("スキルと専門が伸びる", () => {
   ok(a.tags["水感覚"] > a.tags["リズム感"]); ok(a.spec > 0 && a.spec < 1); });
 test("年齢係数", () => {
   const a = newA(1); a.type = "標準";
-  a.age = 10; eq(MD.growth.ageCoef(a, PI("筋力")), 0.5); eq(MD.growth.ageCoef(a, PI("柔軟性")), 1.0); eq(MD.growth.ageCoef(a, PI("平衡感覚")), 1.0);
+  a.age = 10; eq(MD.growth.ageCoef(a, PI("筋力")), 0.5); eq(MD.growth.ageCoef(a, PI("柔軟性")), 0.7); eq(MD.growth.ageCoef(a, PI("平衡感覚")), 0.7);
   a.age = 14; eq(MD.growth.ageCoef(a, PI("筋力")), 1.2); a.type = "早熟"; near(MD.growth.ageCoef(a, PI("筋力")), 1.44, 1e-9); });
 test("ピークを過ぎると衰え、頑丈さは衰えない", () => {
   const a = newA(1, { birth: 1960 });

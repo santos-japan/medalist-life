@@ -40,7 +40,8 @@
   function ageCoef(a, i, age) {
     if (age === undefined) age = a.age;
     const name = MD.PARAMS[i];
-    if (age <= 12) return EARLY.has(name) ? 1.0 : 0.5;
+    // 12 歳まで: 柔軟性と感覚系は少しだけ速く伸びる。仕様 §7.6 の下案 1.0 では 12 歳でほかの能力の2倍以上になったため 0.7 にした(2026-12-09 サトシさんの指摘、仮の値)
+    if (age <= 12) return EARLY.has(name) ? MD.tuning.EARLY_COEF : 0.5;
     const w = peakWindow(a), s = SHIFT[name];
     const W1 = w.W1 + s, W2 = w.W2 + s;
     if (age < W1) return 1.2 * (a.type === "早熟" ? 1.2 : a.type === "晩成" ? 0.85 : 1);

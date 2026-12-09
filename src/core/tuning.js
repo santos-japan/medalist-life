@@ -14,6 +14,7 @@
       "Ski Jumping": 87.35, Wrestling: 87.35, Weightlifting: 87.35, Archery: 86.35,
       Boxing: 84.35, Gymnastics: 84.35, "Synchronized Swimming": 77.35, "Hockey/team": 82.35,
     },
+    EARLY_COEF: 0.7,                           // 12 歳までの、柔軟性と感覚系の伸びる速さ(ほかは 0.5。2026-12-09、仮の値)
     FINAL_GAP: 6,                              // 決勝に進むラインは、メダルのラインより 6 低い(2026-12-09、仮の値)
     GOLD_GAP: 8, S_SCALE: 4,                   // 金のライン M + 8、ばらつき 4
     CHILD_DEATH: 1 / 3,                        // 15 歳未満の死亡率の倍率
