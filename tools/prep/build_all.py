@@ -5,7 +5,7 @@
 import json
 from collections import Counter
 
-from tools.prep import (build_climate, build_countries_ja, build_country_env, build_event_ja, build_country_strength, build_editions,
+from tools.prep import (build_climate, build_sport_ages, build_countries_ja, build_country_env, build_event_ja, build_country_strength, build_editions,
                         build_js, build_names, build_sports, common)
 
 CORE = ["editions.json", "sports.json", "country_strength.json", "country_env.json"]
@@ -20,6 +20,7 @@ def main():
     build_countries_ja.main()
     build_event_ja.main()
     build_climate.main()
+    build_sport_ages.main()
 
     lines = ["# data/game の報告", "", "## ファイルの大きさ（バイト）"]
     core_total = 0

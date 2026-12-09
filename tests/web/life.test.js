@@ -278,3 +278,9 @@ test("競技の一覧: 能力に合う競技に「おすすめ」が2つつき�
     eq(recs.length, 2); ok(recs.some(c => fit(c) === best));
   }
 });
+test("競技の一覧: 選手の平均年齢と選手寿命の目安が書いてある", () => {
+  const s = toSport(87000, { birth: 1990, sex: "F" }); ok(s);
+  MD.life.choose(s, "sport:more");
+  const c = MD.life.choices(s).find(x => x.id.startsWith("sport:Gymnastics|gymnastics_artistic"));
+  ok(c && /選手の平均年齢19歳・選手寿命の目安15〜24歳/.test(c.note), c && c.note);
+});

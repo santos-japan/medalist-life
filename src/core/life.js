@@ -189,6 +189,9 @@
       const notes = [];
       const ng = nextGames({ sportKey: o.sportKey, kindKey: o.kindKey }, a.year);
       if (ng) notes.push("次の大会は" + ng.year + "年。");
+      // 世界大会に出た選手の年齢(1960年以降。data/game/sport_ages.json)。2026-12-09 サトシさんの依頼
+      const ag = ((MD_DATA.sportAges || {})[o.sportKey] || {})[a.sex === "M" ? "M" : "W"];
+      if (ag) notes.push("選手の平均年齢" + Math.round(ag.mean) + "歳・選手寿命の目安" + ag.p10 + "〜" + ag.p90 + "歳。");
       if (TIER_WORD[tier]) notes.push("自国は" + TIER_WORD[tier] + "。");
       if (!isSwitch && a.age > startAge(o.sportKey, a.sex) + 3) notes.push("始めるには少し遅い。");
       else if (!isSwitch && a.age < 12 && startAge(o.sportKey, a.sex) <= 9) notes.push("早く始めるほど有利。");

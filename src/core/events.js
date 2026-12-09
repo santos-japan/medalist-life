@@ -2,6 +2,8 @@
 // at は出す節目: child(幼少期・成長期)、train(育成と練習)、after(大会のあと)、retire(引退のとき)。
 // 選択肢の id は "ev:<key>:<選んだもの>"。効果の大きさは段階2の6種にそろえた仮の値(2026-12-09)。
 (function (MD) {
+  // ドーピングの誘いの重み(2026-12-09 サトシさんの指摘で下げた。仮の値): 基本 0.4、国ぐるみの時代は 3 倍、1960 年より前は 0.3 倍
+  const DOPE_W = s => 0.4 * (MD.era.stateDoping(s.a.countryKey, s.a.year) ? 3 : 1) * (s.a.year < 1960 ? 0.3 : 1);
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const NEXT = [{ id: "next", label: "先へ進む", note: "" }];
   const one = (key, note) => [{ id: "ev:" + key + ":ok", label: "先へ進む", note: note || "" }];
@@ -66,7 +68,7 @@
         if (s.rng.next() < 0.3) { s.a.banUntil = h.nextGamesYear(s); s.log.push({ year: s.a.year, text: "資格停止" }); }
       } },
     // ---- 誘惑 ----
-    { key: "dope", at: ["train"], cond: s => s.a.age >= 17 && !s.a.doped, w: s => (MD.era.stateDoping(s.a.countryKey, s.a.year) ? 3 : 1),
+    { key: "dope", at: ["train"], cond: s => s.a.age >= 17 && !s.a.doped, w: s => DOPE_W(s),
       choices: () => ch("dope", [["no", "断る", "何も起きない"], ["yes", "受け取る", "能力が底上げされる。発覚すればメダルは剥奪される"]]),
       apply: (s, o) => { if (o === "yes") s.a.doped = true; } },
     { key: "fixing", at: ["train", "after"], cond: s => s.a.age >= 18 && !s.a.fixed && BETTING.has(s.a.sportKey), w: () => 0.7,
