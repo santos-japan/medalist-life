@@ -59,7 +59,7 @@
   function addTag(a, t, v) { a.tags[t] = clamp(lv(a, t) + v * (1 - lv(a, t) / 5.5), 0, 5); }
 
   // 1回の育成。years 年ぶん、1年ごとに伸ばす(年齢は a.age から1年ずつ進めて計算し、a.age は変えない)
-  function grow(a, { focus, F, years, tagGain = 0, specGain = 0, tagPick = null }, E) {
+  function grow(a, { focus, F, years, tagGain = 0, specGain = 0, tagPick = null, only = false }, E) {
     const K = MD.tuning.K;
     const kind = a.kindKey ? MD.defs.kind(a.kindKey) : null;
     for (let y = 0; y < years; y++) {
@@ -74,12 +74,13 @@
       });
       const learn = 1 + 0.06 * lv(a, "技術習得力");
       if (kind && tagGain) {
-        for (const [t, w] of Object.entries(kind.t)) addTag(a, t, K.tag * (w / 3) * F * learn * tagGain * (tagPick === t ? 3 : 1));
+        // only: 選んだスキル(tagPick)だけを伸ばす
+        for (const [t, w] of Object.entries(kind.t)) if (!only || t === tagPick) addTag(a, t, K.tag * (w / 3) * F * learn * tagGain * (tagPick === t ? 3 : 1));
       }
       if (tagPick && tagGain && !(kind && kind.t[tagPick])) addTag(a, tagPick, K.tag * F * learn * tagGain);
       if (kind && specGain) a.spec = Math.min(a.spec + K.spec * E * F * learn * specGain * (1 - a.spec), 0.995);
     }
-    addTag(a, "技術習得力", 0.05 * years);   // 練習を続けると少しずつ覚えが早くなる
+    if (!only) addTag(a, "技術習得力", 0.05 * years);   // 練習を続けると少しずつ覚えが早くなる(「このスキルだけ」の特訓では伸ばさない)
   }
 
   // 衰え: W2+ずれ を過ぎた能力は1年ごとに r ×= 1 − d。頑丈さは衰えない。スキルと専門は d の半分。

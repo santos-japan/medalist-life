@@ -148,7 +148,10 @@
   }
   function maybeInjury(s, F) {
     const a = s.a, t = a.params[PI("頑丈さ")];
-    const p = 0.04 * F * F * (0.5 + a.fatigue / 60) * (1.2 - t.C * t.r / 100) * (1 - MD.growth.lv(a, "自己管理") / 5 * 0.5);
+    // 疲れの効き方: 疲れが少ないときはほとんど起きず、たまるほど急に増える(2026-12-09 サトシさん「疲れていないのに故障が多い」。
+    // 前は 0.5 + 疲れ/60 で、ケガの9割が疲れ30未満から起きていた)。0→0.1、30→0.4、60→1.1、90→2.1
+    const tired = 0.1 + Math.pow(a.fatigue / 60, 1.7);
+    const p = 0.04 * F * F * tired * (1.2 - t.C * t.r / 100) * (1 - MD.growth.lv(a, "自己管理") / 5 * 0.5);
     if (s.rng.next() < p) { a.injured = true; a.spec *= 0.93; return true; }
     return false;
   }
@@ -183,6 +186,9 @@
     opts = opts || {};
     let list = isSwitch ? switchOptions(a, a.year) : sportOptions(a.year);
     if (opts.maxStart != null) list = list.filter(o => startAge(o.sportKey, a.sex) <= opts.maxStart);
+    // 選手として出られる年のあいだに、自国が一度も選手を送らない競技(例: 冬の大会に出ない国の冬の競技)は出さない
+    // (2026-12-09 サトシさん「コロンビアで全く出られないのはおかしい」)
+    list = list.filter(o => sends(a, o.sportKey, isSwitch));
     const full = list.length;
     // 能力に合う競技(今の能力で見たおすすめ)を上から REC 個。自分の性別の種目が無い区分は除く(2026-12-09 サトシさんの依頼)
     const sexOk = o => a.sex === "M" ? menSoon(o, a.year) : womenSoon(o, a.year);
@@ -239,7 +245,14 @@
   }
   // 幼少期・成長期の「競技を始める」で選べる区分(始める目安が今の年齢 + 3 以下)
   const earlyMax = a => a.age + 3;
-  function earlyList(a) { return sportOptions(a.year).filter(o => startAge(o.sportKey, a.sex) <= earlyMax(a)); }
+  function earlyList(a) { return sportOptions(a.year).filter(o => startAge(o.sportKey, a.sex) <= earlyMax(a) && sends(a, o.sportKey, false)); }
+  // 選手として出られる年(14歳〜)のあいだに、自国がその競技の大会に選手を送るか。
+  // データの先(まだ無い大会)しか残っていないときは、送るものとして扱う
+  function sends(a, sportKey, isSwitch) {
+    const from = a.year + Math.max(1, 14 - a.age), to = a.year + (isSwitch ? 12 : 26);
+    const eds = editionsOfSport(sportKey).filter(e => e.year >= from && e.year <= to && !e.cancelled);
+    return !eds.length || eds.some(e => MD.data.participates(a.countryKey, e));
+  }
 
   // 親が競技をすすめる出来事(2026-12-09、仮の値は MD.tuning.PARENT)
   const TIER_W = { S: 4, A: 3, B: 2, C: 1.5, D: 1 };
@@ -331,7 +344,12 @@
       out.push(bag.splice(Math.min(i, bag.length - 1), 1)[0].c);
     }
     if (a.kindKey && rng.next() < 0.25) {
-      const t = rng.pick(Object.keys(MD.defs.kind(a.kindKey).t));
+      // 特訓のスキルは、その競技で大事なもの(重み2以上)から、重みが大きく Lv がまだ低いものほど出やすく(2026-12-09 サトシさん「ランダムすぎる」)
+      const kt = MD.defs.kind(a.kindKey).t, top = Object.keys(kt).filter(k => kt[k] >= 2), cand = top.length ? top : Object.keys(kt);
+      const wt = cand.map(k => kt[k] * kt[k] * (5.2 - MD.growth.lv(a, k)));
+      let r = rng.next() * wt.reduce((x, y) => x + y, 0), j = 0;
+      for (; j < cand.length - 1; j++) { r -= wt[j]; if (r <= 0) break; }
+      const t = cand[j];
       out[3] = { id: "tag:" + t, label: "特訓：" + t, note: "このスキルだけを集中して伸ばす" };
     }
     if (out.every(c => c.disabled)) out[0] = pool[1].c;
@@ -368,7 +386,8 @@
         if (s.rng.next() < 0.7) a.injured = false; break;
       default: {
         const t = id.slice(4);
-        grow(s, { focus: {}, F: 1, years: st, tagGain: 1, tagPick: t }); MD.growth.addTag(a, t, 0.5); a.fatigue += 12;
+        // 「このスキルだけ」: ほかのスキルは伸ばさない(2026-12-09 サトシさんの指摘)
+        grow(s, { focus: {}, F: 1, years: st, tagGain: 1, tagPick: t, only: true }); MD.growth.addTag(a, t, 0.5); a.fatigue += 12;
       }
     }
     a.fatigue = clamp(a.fatigue, 0, 100);
@@ -510,7 +529,8 @@
     setNode(s, "decide", [
       { id: "continue", label: "現役を続ける", note: nxt ? "同じ競技で" + nxt.year + "年の大会を目指す" : s.kindEnded ? "この種目の世界大会は、もう行われない" : "これより先の大会はまだない", disabled: !nxt || tooOld },
       // 今の競技の大会が終わっても、ほかの競技へは移れる(前は今の競技の次の大会が無いと選べなかった)
-      { id: "switch", label: "別の競技に転向する", note: "体の力は残る。専門技術はほぼ一から", disabled: !canSwitch },
+      // データの終わり(この先の大会がまだ無い)のときは、転向しても出る大会が無いので選ばせない
+      { id: "switch", label: "別の競技に転向する", note: "体の力は残る。専門技術はほぼ一から", disabled: !canSwitch || (!nxt && !s.kindEnded) },
       { id: "retire", label: "引退する", note: "引き際も、選択の一部" },
     ]);
   }
@@ -762,5 +782,5 @@
     const x = KID_X[id]; if (!x) return null;
     return { params: Object.entries(x.f).sort((p, q) => q[1] - p[1]).slice(0, 2).map(e => e[0]), tag: x.tag ? x.tag[0] : null };
   }
-  MD.life = { kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
+  MD.life = { sends, kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
 })(window.MD);

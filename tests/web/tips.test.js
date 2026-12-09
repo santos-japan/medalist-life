@@ -4,9 +4,9 @@
   const event = (countryKey, evKey, year) => ({ node: "event", evKey, a: { countryKey, year } });
   const idOf = s => { const t = MD.tips.pick(s); const x = MD.tips.list.find(e => e.text === t); return x ? x.id : null; };
 
-  test("豆知識: 22個あり、番号が重ならない", () => {
-    eq(MD.tips.list.length, 22);
-    eq(new Set(MD.tips.list.map(t => t.id)).size, 22);
+  test("豆知識: 24個あり、番号が重ならない", () => {
+    eq(MD.tips.list.length, 24);
+    eq(new Set(MD.tips.list.map(t => t.id)).size, 24);
   });
   test("豆知識: 禁止の言葉・感嘆符が無い", () => {
     MD.tips.list.forEach(t => ok(!/オリンピ|Olympic|IOC|[!！]/.test(t.text), t.id + " " + t.text));

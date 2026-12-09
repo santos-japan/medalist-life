@@ -161,7 +161,8 @@ test("小学校低学年: 「競技を始める」で、その時代の全競技
     MD.life.choose(s, "lower:start");
     if (MD.life.choices(s).some(c => c.id === "sport:more")) MD.life.choose(s, "sport:more");
     const cs = MD.life.choices(s).filter(c => c.id !== "back");
-    eq(s.node, "sport"); eq(cs.length, MD.life.sportOptions(s.a.year).length);
+    // 自国が選手を送らない競技は出さない(2026-12-09)
+    eq(s.node, "sport"); eq(cs.length, MD.life.sportOptions(s.a.year).filter(o => MD.life.sends(s.a, o.sportKey, false)).length);
     cs.forEach(c => { const [sk] = c.id.slice(6).split("|");
       if (MD.life.startAge(sk, s.a.sex) <= 9) ok(/早く始めるほど有利/.test(c.note), c.id + " " + c.note); });
     return; }

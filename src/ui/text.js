@@ -306,10 +306,17 @@
   function obituary(state, ctx) {
     const a = state.a, y = a.birth + a.deathAge;
     const war = (y >= 1914 && y <= 1918) || (y >= 1939 && y <= 1945);
-    return out("訃報", ctx.name.full + "、" + a.deathAge + "歳で死去", [
+    const t = out("訃報", ctx.name.full + "、" + a.deathAge + "歳で死去", [
       war ? y + "年、戦争の時代のことだった。" : y + "年、突然の病だった。",
       a.sportKey ? kindJa(a.kindKey) + "の道の途中だった。" : "",
       "運命の星は、ここで光を閉じた。"], true);
+    // 突然の死には、その国・時代の死亡の多さを「実は…」で添える(2026-12-09 サトシさんの依頼)。
+    // 値はゲームの死亡率の計算に使っている表(平均寿命・5歳未満の死亡率。Our World in Data の系列)
+    const life = MD.data.life(a.countryKey, y), u5 = MD.data.u5(a.countryKey, y);
+    if (life) t.tip = y + "年ごろの" + cname(a, y) + "の平均寿命は、約" + Math.round(life) + "歳でした。" +
+      (a.deathAge < 5 && u5 ? "5歳になる前に亡くなる子どもが、100人に約" + Math.round(u5) + "人いた時代です。" : "") +
+      (war && a.deathAge >= 18 ? "世界大戦の時代は、戦争に行く年代の人がとくに多く亡くなりました。" : "") + "(Our World in Data の統計より)";
+    return t;
   }
 
   MD.text = { screen, yearLine, obituary, EVENTS };
