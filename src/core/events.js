@@ -12,6 +12,9 @@
   const wonGold = s => s.gamesResult && s.gamesResult.results.some(r => r.color === "g");
   const gdpNorm = s => clamp((Math.log10(MD.data.gdp(s.a.countryKey, s.a.year)) - 3.0) / 1.3, 0, 1);
   const tierW = s => ({ S: 2, A: 1.6, B: 1.3, C: 1.1, D: 1 })[s.a.sportKey ? MD.data.tier(s.a.sportKey, s.a.countryKey) : "D"];
+  // 世界大会に実際に出たことがあるか(出られなかった大会は数えない)
+  const NOT_RAN = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"];
+  const competed = s => s.a.records.some(r => !NOT_RAN.includes(r.result));
   const BETTING = new Set(["Boxing", "Football", "Tennis", "Wrestling", "Cycling", "Equestrianism"]);
   const boost = (a, k) => { a.effBonus = clamp((a.effBonus || 1) * k, 0.8, 1.3); };
 
@@ -31,14 +34,14 @@
         h.grow(s, { focus: h.sportFocus(a, 1), F: 1.2, years: 1, tagGain: 1, specGain: 1 }, true);
         if (a.year < 1950) { a.fatigue = clamp(a.fatigue + 15, 0, 100); MD.growth.addTag(a, "適応力", 0.4); }
       } },
-    { key: "facility", at: ["train"], cond: s => gdpNorm(s) >= 0.6 || gdpNorm(s) <= 0.3, w: () => 0.6,
+    { key: "facility", once: true, at: ["train"], cond: s => gdpNorm(s) >= 0.6 || gdpNorm(s) <= 0.3, w: () => 0.6,
       choices: s => one("facility", gdpNorm(s) >= 0.6 ? "よい環境で練習できる" : "練習の環境に恵まれない"),
       apply: s => { s.a.facility = gdpNorm(s) >= 0.6 ? "good" : "poor"; boost(s.a, s.a.facility === "good" ? 1.05 : 0.95); } },
     // ---- 身体 ----
-    { key: "injury", at: ["train"], cond: s => !s.a.injured && (s.a.fatigue > 55 || MD.growth.lv(s.a, "自己管理") < 1), w: () => 0.6,
+    { key: "injury", at: ["train"], cond: s => !s.a.injured && s.a.fatigue > 55, w: () => 0.6,   // 疲れがたまったときだけ(2026-12-10 疲れ0でも「疲れがたまっていた」と出ていた)
       choices: () => one("injury", "次の節目は、治療を考えた方がよさそうだ"),
       apply: s => { s.a.injured = true; s.a.spec *= 0.93; } },
-    { key: "spurt", at: ["child"], cond: s => s.a.age <= 12, w: () => 1,
+    { key: "spurt", once: true, at: ["child"], cond: s => s.a.age <= 12, w: () => 1,
       choices: () => one("spurt", "背がぐんと伸びた"),
       apply: s => { s.a.finalH = Math.round((s.a.finalH + 2 + s.rng.next() * 4) * 10) / 10; } },
     { key: "ill", at: ["train", "child"], cond: () => true, w: s => (s.a.year < 1950 ? 1.2 : 0.6),
@@ -54,7 +57,7 @@
     { key: "state", at: ["train"], cond: s => !s.a.stateSupport && s.a.age >= 12 && s.a.age <= 24 && MD.era.statePrograms(s.a.countryKey, s.a.year), w: () => 1.2,
       choices: () => ch("state", [["yes", "受け入れる", "資金の心配が減り、練習に打ち込める"], ["no", "断る", "何も変わらない"]]),
       apply: (s, o) => { if (o === "yes") { s.a.stateSupport = true; s.a.funds += 30; boost(s.a, 1.08); } } },
-    { key: "funds", at: ["train"], cond: s => s.a.funds < 15, w: s => 1 + (1 - gdpNorm(s)),
+    { key: "funds", at: ["train"], cond: s => s.a.funds < 15 && s.a.age >= 15, w: s => 1 + (1 - gdpNorm(s)),
       choices: () => ch("funds", [["borrow", "借りてでも続ける", "資金＋20。気持ちが重くなる"], ["work", "働いて貯める", "資金＋30。練習の時間が減る"], ["skip", "今回は見送る", "何もしない"]]),
       apply: (s, o) => {
         if (o === "borrow") { s.a.funds += 20; s.a.cond = clamp(s.a.cond - 1, -2, 2); }
@@ -71,7 +74,7 @@
     { key: "dope", at: ["train"], cond: s => s.a.age >= 17 && !s.a.doped, w: s => DOPE_W(s),
       choices: () => ch("dope", [["no", "断る", "何も起きない"], ["yes", "受け取る", "能力が底上げされる。発覚すればメダルは剥奪される"]]),
       apply: (s, o) => { if (o === "yes") s.a.doped = true; } },
-    { key: "fixing", at: ["train", "after"], cond: s => s.a.age >= 18 && !s.a.fixed && BETTING.has(s.a.sportKey), w: () => 0.7,
+    { key: "fixing", at: ["train", "after"], cond: s => s.a.age >= 18 && !s.a.fixed && BETTING.has(s.a.sportKey) && competed(s), w: () => 0.7,   // 世界大会に出た選手だけ(2026-12-10)
       choices: () => ch("fixing", [["no", "断る", "何も起きない"], ["yes", "受け取る", "資金＋30。発覚すれば次の大会に出られない"]]),
       apply: (s, o, h) => {
         if (o !== "yes") return;
@@ -82,7 +85,7 @@
       choices: () => ch("media", [["no", "断って練習に集中する", "何も変わらない"], ["yes", "出る", "資金＋30。練習の時間が減る"]]),
       apply: (s, o) => { if (o === "yes") { s.a.funds += 30; s.a.popular += 1; s.a.spec *= 0.97; } } },
     // ---- 社会・歴史 ----
-    { key: "war", at: ["train", "child"], cond: s => MD.era.inWar(s.a.year + 1) || MD.era.inWar(s.a.year), w: () => 4,
+    { key: "war", at: ["train", "child"], cond: s => MD.era.inWar(s.a.year), w: () => 4,   // 開戦の前の年には出さない(2026-12-10)
       choices: () => [{ id: "ev:war:ok", label: "それでも、できることを続ける", note: "" }],
       apply: s => { s.a.params.forEach(p => { p.r *= 0.97; }); s.a.funds -= 10; } },
     { key: "regime", at: ["train", "after", "child"], cond: s => MD.era.regimeChange(s.a.countryKey, s.a.year), w: () => 5,
@@ -92,7 +95,7 @@
       choices: () => one("dropped", "次の大会のあと、この種目は行われないらしい"),
       apply: s => { s.a.droppedSeen = true; } },
     // ---- メディア・人気 ----
-    { key: "star", at: ["after"], cond: s => wonGold(s), w: () => 3,
+    { key: "star", once: true, at: ["after"], cond: s => wonGold(s), w: () => 3,
       choices: () => one("star", "一躍、時の人になった"),
       apply: s => { s.a.popular = (s.a.popular || 0) + 2; } },
     { key: "scandal", at: ["after", "train"], cond: s => (s.a.popular || 0) >= 2, w: s => s.a.popular * 0.4,
@@ -106,7 +109,7 @@
         if (o === "both") s.a.funds += 15;
         if (o === "job") { s.a.funds += 30; boost(s.a, 0.95); }
       } },
-    { key: "family", at: ["child", "train"], cond: () => true, w: () => 0.8,
+    { key: "family", at: ["train"], once: true, cond: s => !!s.a.sportKey && s.a.age >= 12, w: () => 0.8,   // 競技を始めてから(2026-12-10)
       choices: s => {
         // 3回に1回は反対される(温かい出来事を多めにする)。出す時点で決める
         s.a.familyNo = s.rng.next() < 1 / 3;
@@ -114,25 +117,25 @@
       },
       apply: s => { s.a.cond = clamp(s.a.cond + (s.a.familyNo ? -1 : 1), -2, 2); } },
     // ---- 子ども時代(2026-12-09 サトシさんの「子供の時の出来事を増やして」で6種追加。効果は小さめの仮の値) ----
-    { key: "kidHero", at: ["child"], cond: s => s.a.year >= 1900, w: () => 1,
+    { key: "kidHero", at: ["child"], once: true, cond: s => s.a.year >= 1900 && MD.era.participatedBetween(s.a.countryKey, s.a.year - 8, s.a.year), w: () => 1,
       choices: () => ch("kidHero", [["copy", "まねをして体を動かす", "精神力が少し伸び、気持ちが前を向く"], ["keep", "胸にしまっておく", "何も変わらない"]]),
       apply: (s, o, h) => { if (o === "copy") { h.grow(s, { focus: h.focusOf({ 精神力: 1, 瞬発力: 0.5 }), F: 0.4, years: 1 }); s.a.cond = clamp(s.a.cond + 1, -2, 2); } } },
-    { key: "kidRace", at: ["child"], cond: () => true, w: () => 1,
+    { key: "kidRace", once: true, at: ["child"], cond: () => true, w: () => 1,
       choices: () => ch("kidRace", [["run", "悔しくて走り込む", "スピード・瞬発力が少し伸びる"], ["laugh", "笑って次を楽しみにする", "気持ちが軽くなる"]]),
       apply: (s, o, h) => {
         if (o === "run") h.grow(s, { focus: h.focusOf({ スピード: 1, 瞬発力: 1 }), F: 0.4, years: 1 });
         if (o === "laugh") s.a.cond = clamp(s.a.cond + 1, -2, 2);
       } },
-    { key: "kidMentor", at: ["child"], cond: () => true, w: () => 0.8,
+    { key: "kidMentor", once: true, at: ["child"], cond: () => true, w: () => 0.8,
       choices: () => one("kidMentor", "体の使い方のこつを教わった"),
       apply: s => { MD.growth.addTag(s.a, "技術習得力", 0.5); } },
-    { key: "kidMove", at: ["child"], cond: () => true, w: () => 0.6,
+    { key: "kidMove", once: true, at: ["child"], cond: () => true, w: () => 0.6,
       choices: () => one("kidMove", "知らない土地で、新しい友だちができた"),
       apply: s => { MD.growth.addTag(s.a, "適応力", 0.6); } },
     { key: "kidChores", at: ["child"], cond: s => s.a.year < 1950 || (MD.data.gdp(s.a.countryKey, s.a.year) || 0) < 3000, w: () => 1,
       choices: () => one("kidChores", "遊ぶ時間は減ったが、体は丈夫になった"),
       apply: (s, o, h) => { h.grow(s, { focus: h.focusOf({ 筋持久力: 1, 頑丈さ: 0.8 }), F: 0.4, years: 1 }); s.a.fatigue = clamp(s.a.fatigue + 5, 0, 100); } },
-    { key: "kidRival", at: ["child"], cond: s => s.a.age >= 7, w: () => 1,
+    { key: "kidRival", once: true, at: ["child"], cond: s => s.a.age >= 7, w: () => 1,
       choices: () => ch("kidRival", [["chase", "負けたくないと追いかける", "勝負勘が伸びる"], ["friend", "一緒に遊ぶ仲間になる", "チーム連携が伸びる"]]),
       apply: (s, o) => { MD.growth.addTag(s.a, o === "chase" ? "勝負勘" : "チーム連携", 0.5); } },
     { key: "career", at: ["retire"], cond: () => true, w: () => 1,
@@ -143,10 +146,10 @@
   ];
   const byKey = Object.fromEntries(list.map(e => [e.key, e]));
 
-  // その節目で出せる出来事から、重みで1つ選ぶ。同じ出来事は1人生に2回まで
+  // その節目で出せる出来事から、重みで1つ選ぶ。同じ出来事は1人生に2回まで(once のものは1回。2026-12-10 同じ横断幕が2回出ていた)
   function pick(s, at) {
     const seen = s.evHistory || [];
-    const pool = list.filter(e => e.at.includes(at) && seen.filter(k => k === e.key).length < 2 && e.cond(s));
+    const pool = list.filter(e => e.at.includes(at) && seen.filter(k => k === e.key).length < (e.once ? 1 : 2) && e.cond(s));
     if (!pool.length) return null;
     const w = pool.map(e => Math.max(0, e.w(s)));
     let r = s.rng.next() * w.reduce((x, y) => x + y, 0), i = 0;

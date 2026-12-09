@@ -7,12 +7,12 @@
   MD.tuning = {
     K: { param: 0.6, tag: 0.9, spec: 0.45 },  // 育つ速さ
     C_MEAN: 80, C_SD: 10.2,                    // 上限 C(40〜100 に収める)
-    M_DEFAULT: 81.35, M_TEAM: 77.35,                 // 決勝のライン(全体・団体)
+    M_DEFAULT: 83.45, M_TEAM: 79.45,                 // 決勝のライン(全体・団体)
     // 競技ごとの決勝のライン(上手な遊び方のメダル率が全体から大きく外れる競技だけ)。団体は "競技/team"
     M: {
-      Shooting: 86.35, Equestrianism: 85.35, "Art Competitions": 85.35, Sailing: 84.35,
-      "Ski Jumping": 83.35, Wrestling: 83.35, Weightlifting: 83.35, Archery: 82.35,
-      Boxing: 80.35, Gymnastics: 80.35, "Synchronized Swimming": 73.35, "Hockey/team": 78.35,
+      Shooting: 88.45, Equestrianism: 87.45, "Art Competitions": 87.45, Sailing: 86.45,
+      "Ski Jumping": 85.45, Wrestling: 85.45, Weightlifting: 85.45, Archery: 84.45,
+      Boxing: 82.45, Gymnastics: 82.45, "Synchronized Swimming": 75.45, "Hockey/team": 80.45,
     },
     EARLY_COEF: 0.7,                           // 12 歳までの、柔軟性と感覚系の伸びる速さ(ほかは 0.5。2026-12-09、仮の値)
     FINAL_GAP: 6,                              // 決勝に進むラインは、メダルのラインより 6 低い(2026-12-09、仮の値)
@@ -25,6 +25,7 @@
     PARAM_CAP: 0.3,   // 1年で埋まる伸びしろの割合の頭打ち(2026-12-09、仮の値)
     NODE_SOFT: 38,   // 2026-12-09: 1人生の上限を 40 → 50 にした(サトシさん)ので 28 → 38
     ENTRY_SOFT: 34,  // 種目数の選択を省く節目の数(前は 24 を直書き)
+    MAX_NODES: 44,   // 大会のあとに続ける・転向を選べる節目の上限(1人生50回の安全弁。2026-12-10 に 34 → 44)
     // 出来事(段階4、2026-12-09、仮の値): 節目ごとに出す確率、1人生の上限、これ以上の節目では出さない
     EVENTS: { p: { child: 0.5, train: 0.65, after: 0.7, retire: 0.9 }, max: 10, nodeCap: 36 },
   };

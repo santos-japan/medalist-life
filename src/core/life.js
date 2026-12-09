@@ -54,9 +54,8 @@
     }
     return (optCache[year] = out);
   }
-  // 年を取りすぎた(ピークの終わり + 10 歳を過ぎた)区分。節目の数を収めるための上限(作る人の判断)
+  // 年を取りすぎた(ピークの終わり + 10 歳を過ぎた)区分(作る人の判断)。節目の上限は MD.tuning.MAX_NODES
   const AGE_LIMIT = 10;
-  const MAX_NODES = 34;
   function tooOldFor(a, sportKey) {
     return a.age > MD.growth.peakWindow({ sportKey, sex: a.sex, type: a.type }).W2 + AGE_LIMIT;
   }
@@ -324,6 +323,15 @@
     const mine = new Set(((s.gamesResult && s.gamesResult.year === ed.year && s.gamesResult.results) || []).map(x => x.color).filter(Boolean));
     while (i < 3 && mine.has(RIVAL_RANK[i])) i++;
     const res = { year: ed.year, age, res: RIVAL_RANK[i] };
+    // 自分が出た大会では、どちらが上だったかも決めておく(2026-12-10「ついに越えた」が何度も出ていた)
+    const gr = s.gamesResult;
+    if (!skipped && gr && gr.year === ed.year && gr.gate === "ok" && gr.results.length) {
+      const RK = { g: 0, s: 1, b: 2 };
+      const me = Math.min(...gr.results.map(x => (x.color in RK ? RK[x.color] : x.finalist ? 3 : 4)));
+      res.cmp = me < i ? 1 : me > i ? -1 : 0;
+      res.first = res.cmp === 1 && !r.beaten;
+      if (res.cmp === 1) r.beaten = true;
+    }
     if (i < 3) r.medals.push(res);
     // 自分が大会に出ない年(子どものうちに通り過ぎるなど)は、年の流れの行に書く
     if (skipped && i < 3) { const e = s.timeline[s.timeline.length - 1]; if (e) e.notes.push({ t: "rival", res: res.res }); }
@@ -361,7 +369,8 @@
     if (a.age >= 15) pool.push({ w: gamesSoon ? 3 : 2, c: { id: "match", label: "実戦形式の練習", note: "専門とスキルが大きく伸びる。資金を使う", disabled: a.funds < 10 } });
     pool.push({ w: a.fatigue > 50 ? 5 : 1.5, c: { id: "rest", label: "しっかり休む", note: "疲れが抜け、ケガをしにくくなる" } });
     if (gamesSoon) pool.push({ w: 3, c: { id: "adjust", label: "コンディション調整", note: "大会に向けて調子を整える" } });
-    pool.push({ w: a.funds < 20 ? 4 : 1.5, c: { id: "work", label: "働く・学業", note: "資金が増える。練習の時間は減る" } });
+    pool.push({ w: a.funds < 20 ? 4 : 1.5, c: a.age < 15 ? { id: "work", label: "学業に力を入れる", note: "練習の時間は減る。家の人が遠征費を出してくれる" }
+      : { id: "work", label: "働く・学業", note: "資金が増える。練習の時間は減る" } });   // 子どもは働かない(2026-12-10)
     if (a.funds >= 25) pool.push({ w: gamesSoon ? 2.5 : 1.5, c: { id: "camp", label: "合宿・海外遠征", note: "よい環境で集中して伸ばす。資金を多く使う" } });
     // 大会のあいだにできることを増やす(2026-12-09 サトシさん OK、案B)。重みは仮の値
     pool.push({ w: gamesSoon ? 2 : 1.5, c: { id: "mental", label: "心を鍛える練習", note: "本番集中力と度胸が伸びる" } });
@@ -554,18 +563,25 @@
   function enterDecide(s) {
     const a = s.a;
     const nxt = nextGames(a, s.games.year);
-    // 体が言うことを聞かない。節目が 34 を超えた人生も、ここで区切る(仕様 §5.1 の節目の目安に収める安全弁)
-    const tooOld = tooOldFor(a, a.sportKey) || (s.nodes || 0) >= MAX_NODES;
-    const canSwitch = (s.nodes || 0) < MAX_NODES && switchOptions(Object.assign({}, a, { age: a.age + 1 }), a.year + 1).length > 0;
+    // 体が言うことを聞かない(年齢)か、1人生の節目の上限(仕様 §5.1 の安全弁)に届いた。
+    // 上限は 1人生50回に合わせて 44(2026-12-10。前は 40回のころの 34 のままで、メダルの直後でも続けられなかった)
+    const old = tooOldFor(a, a.sportKey), full = (s.nodes || 0) >= MD.tuning.MAX_NODES;
+    const tooOld = old || full;
+    const canSwitch = !full && switchOptions(Object.assign({}, a, { age: a.age + 1 }), a.year + 1).length > 0;
+    // ピークを過ぎた自覚は、最初の1回だけ書く(2026-12-10 大会のたびに同じ文が出ていた)
+    s.peakNote = a.age > MD.growth.peakWindow(a).W2 && !a.peakFelt;
+    if (s.peakNote) a.peakFelt = true;
+    // 選べないときは、その理由を書く(2026-12-10 理由なしで「目指す」と書いたまま選べなかった)
+    const why = full ? "この一生で選べる回数の上限に届いた" : old ? "体が、もう世界の舞台の戦いについていけない" : null;
     s.nextGames = nxt;
     // この区分の大会が終わった(データの先にはまだ大会がある)か。例: 芸術競技は1948年が最後(2026-12-09 12歳で「データがない」と出ていた)
     const sp = MD.data.sport(a.sportKey), season = sp && sp.seasons[0];
     s.kindEnded = !nxt && MD_DATA.editions.editions.some(e => e.year > s.games.year && (!season || e.season === season));
     setNode(s, "decide", [
-      { id: "continue", label: "現役を続ける", note: nxt ? "同じ競技で" + nxt.year + "年の大会を目指す" : s.kindEnded ? "この種目の世界大会は、もう行われない" : "これより先の大会はまだない", disabled: !nxt || tooOld },
+      { id: "continue", label: "現役を続ける", note: nxt && why ? why : nxt ? "同じ競技で" + nxt.year + "年の大会を目指す" : s.kindEnded ? "この種目の世界大会は、もう行われない" : "これより先の大会はまだない", disabled: !nxt || tooOld },
       // 今の競技の大会が終わっても、ほかの競技へは移れる(前は今の競技の次の大会が無いと選べなかった)
       // データの終わり(この先の大会がまだ無い)のときは、転向しても出る大会が無いので選ばせない
-      { id: "switch", label: "別の競技に転向する", note: "体の力は残る。専門技術はほぼ一から", disabled: !canSwitch || (!nxt && !s.kindEnded) },
+      { id: "switch", label: "別の競技に転向する", note: full ? why : "体の力は残る。専門技術はほぼ一から", disabled: !canSwitch || (!nxt && !s.kindEnded) },
       { id: "retire", label: "引退する", note: "引き際も、選択の一部" },
     ]);
   }
@@ -722,7 +738,7 @@
     return s;
   }
   function chooseMain(s, id) {
-    if (s.node === "train") s.rivalNew = false;   // ライバルの紹介は、競技を決めたあとの最初の練習の画面だけ
+    if (s.node === "train" && s.a.age >= 13) s.rivalNew = false;   // ライバルの紹介は、13歳からの最初の練習の画面だけ(2026-12-10)
     const a = s.a;
     if (s.done) return s;
     const c = choices(s).find(x => x.id === id);

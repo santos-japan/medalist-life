@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>点検: 人生の文をまとめて書き出す</title></head>
+<body>
+<!-- 話のつじつまの点検用(2026-12-10)。人生を自動で回し、全部の画面の文と年の流れを JSON で書き出す。
+     使い方: run.sh と同じく画面なしの Edge で開き、#out の中身を読む。?n=人生の数&seed=種 -->
+<pre id="out"></pre>
+<script src="../../data/game/js/editions.js"></script>
+<script src="../../data/game/js/sports.js"></script>
+<script src="../../data/game/js/strength.js"></script>
+<script src="../../data/game/js/env.js"></script>
+<script src="../../data/game/js/climate.js"></script>
+<script src="../../data/game/js/sportAges.js"></script>
+<script src="../../data/game/js/countriesJa.js"></script>
+<script src="../../data/game/js/eventJa.js"></script>
+<script src="../../src/core/ns.js"></script>
+<script src="../../src/core/rng.js"></script>
+<script src="../../src/core/defs.js"></script>
+<script src="../../src/core/data.js"></script>
+<script src="../../src/core/tuning.js"></script>
+<script src="../../src/core/era.js"></script>
+<script src="../../src/core/growth.js"></script>
+<script src="../../src/core/talent.js"></script>
+<script src="../../src/core/score.js"></script>
+<script src="../../src/core/judge.js"></script>
+<script src="../../src/core/transfer.js"></script>
+<script src="../../src/core/mortality.js"></script>
+<script src="../../src/core/events.js"></script>
+<script src="../../src/core/life.js"></script>
+<script src="../../src/ui/names.js"></script>
+<script src="../../src/ui/tips.js"></script>
+<script src="../../src/ui/text.js"></script>
+<script src="../../src/sim/policies.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +(q.get("n") || 100), SEED = +(q.get("seed") || 7);
+  const ctx = { name: { first: "太郎", last: "山田", full: "山田太郎" }, rng: MD.makeRng(1) };
+  const lives = [], seedR = MD.makeRng(SEED);
+  for (let i = 0; i < N; i++) {
+    const policy = i % 2 ? "random" : "good", ls = Math.floor(seedR.next() * 4294967296);
+    const rng = MD.makeRng(ls), prng = MD.makeRng(ls ^ 0x5bd1e995);
+    const s = MD.life.start(rng), steps = [];
+    let tl = 0, n = 0, err = null;
+    try {
+      while (n++ < 300) {
+        if (s.rival && !s.rival.name) s.rival.name = "ライバル";
+        const t = MD.text.screen(s, ctx);
+        const lines = [];
+        for (; tl < s.timeline.length; tl++) lines.push(s.timeline[tl].year + "(" + s.timeline[tl].age + ")" + MD.text.yearLine(s.timeline[tl], s.timeline[tl - 1], s, ctx));
+        const cs = MD.life.choices(s);
+        steps.push({ node: s.node, year: s.a.year, age: s.a.age, years: lines, label: t.label, title: t.title, body: t.body, tip: t.tip || null,
+          ch: cs.map(c => (c.disabled ? "[x]" : "") + c.label + "|" + (c.note || "")), nodes: s.nodes || 0, W2: s.a.sportKey ? Math.round(MD.growth.peakWindow(s.a).W2) : null, funds: Math.round(s.a.funds), fat: Math.round(s.a.fatigue), inj: !!s.a.injured });
+        if (s.done) break;
+        const ok = cs.filter(c => !c.disabled && c.id !== "back");
+        const id = MD.policies[policy](ok, s, prng);
+        steps[steps.length - 1].pick = id;
+        MD.life.choose(s, id);
+      }
+      if (s.done && s.a.died) steps.push({ node: "obit", ...MD.text.obituary(s, ctx) });
+    } catch (e) { err = String(e && e.stack || e); }
+    const a = s.a;
+    lives.push({ i, policy, seed: ls, birth: a.birth, country: a.countryKey, sex: a.sex, sports: a.sports, medals: a.medals.map(m => m.year + m.color),
+      deathAge: a.deathAge, retireAge: a.retireAge, err, steps });
+  }
+  document.getElementById("out").textContent = JSON.stringify(lives);
+})();
+</script>
+</body></html>

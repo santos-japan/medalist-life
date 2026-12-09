@@ -69,10 +69,18 @@
       case "noWomen": return ["女子の" + sp + "は、まだ行われていない", ["この時代、女子の" + sp + "は世界大会で行われていない。", "別の道を考えるか、時代が追いつくのを待つことになる。"]];
       case "tooYoung": return ["まだ出場できる年齢ではなかった", [age + "歳。世界大会は、もう少し先の目標だ。"]];
       case "banned": return [ctx.name.last + "、資格停止で出場できず", [y + "年の世界大会。" + ctx.name.last + "は資格停止の処分中で、出場が認められなかった。", "仲間たちの戦いを、外から見届けるしかない。"]];
-      case "belowQ": return ["出場資格に届かず", [y + "年の世界大会。" + ctx.name.last + "の記録は、出場資格の基準にあと一歩届かなかった。", "まだ力が足りない。けれど、届かない距離ではない。"]];
+      case "belowQ": {
+        const gap = g.S == null ? 0 : MD.judge.Q - g.S;
+        return ["出場資格に届かず", gap <= 4
+          ? [y + "年の世界大会。" + ctx.name.last + "の記録は、出場資格の基準にあと一歩届かなかった。", "まだ力が足りない。けれど、届かない距離ではない。"]
+          : gap <= 12 ? [y + "年の世界大会。" + ctx.name.last + "の記録は、出場資格の基準に届かなかった。", "世界との差は、まだはっきりある。"]
+          : [y + "年の世界大会。" + ctx.name.last + "は、出場資格の基準に遠く及ばなかった。", "世界の舞台は、まだずっと先にある。"]];
+      }
       case "belowR": {
         const w = TIER_WORD[MD.data.tier(a.sportKey, a.countryKey)];
-        return ["代表選考で落選", ["出場資格は満たした。", "けれど" + c + "の代表争いは厳しかった。" + (w ? w + "の層は厚い。" : "")]];
+        const R = MD.judge.Q + ({ S: 18, A: 12, B: 7, C: 3, D: 0 })[MD.data.tier(a.sportKey, a.countryKey)], near = g.S != null && R - g.S <= 4;
+        return ["代表選考で落選", ["出場資格は満たした。", "けれど" + c + "の代表争いは厳しかった。" + (w ? w + "の層は厚い。" : ""),
+          near ? "代表の座まで、あと少しだった。" : "代表の座までは、まだ距離がある。"]];
       }
       default: return ["世界大会", [y + "年の世界大会が終わった。"]];
     }
@@ -126,7 +134,10 @@
     dope: s => ["知らない男が近づいてきた。", [MD.era.stateDoping(s.a.countryKey, s.a.year) ? "「国のためだ。みんな使っている」" : "「これを使えば、誰にも負けない体になれる」", "手のひらに、小さな薬の包みがある。"]],
     fixing: () => ["試合でわざと負けてほしい、という話が来た。", ["賭けを仕切る男らしい。", "受け取れば大金が手に入る。知られれば、次の大会には出られない。"]],
     media: s => [old(s) ? "新聞社から、連載の依頼が来た。" : "テレビ番組から、出演の依頼が来た。", ["名前が知られるほど、こうした依頼は増える。", "練習の時間を、どこまで削るか。"]],
-    war: () => ["国じゅうが戦時の空気に包まれた。", ["練習場は閉ざされ、仲間の何人かは戦地へ向かった。", "それでも、できることはある。"]],
+    // 国ごとの参戦は分からないので、中立の国でも合う文にする。競技を始める前の子どもには子どもの文(2026-12-10)
+    war: s => (s.a.sportKey
+      ? ["世界が戦争の時代に入った。", ["物も人も足りない日々が続く。練習場を使えない日も多い。", "それでも、できることはある。"]]
+      : ["世界が戦争の時代に入った。", ["大人たちの顔から、笑顔が減った。", "それでも、子どもたちは遊ぶ場所を見つける。"]]),
     regime: (s, ctx) => [cname(s.a, s.a.year) + "、新しい国の形へ", [s.a.year + "年、" + cname(s.a, s.a.year) + "の体制が大きく変わった。",
       "代表の仕組みも、選手を支える制度も、これから作り直される。", ctx.name.last + "(" + s.a.age + ")は「競技は続けます」と話した。"], true],
     dropped: () => ["次の大会のあと、この種目は行われないらしい。", ["発表は突然だった。", "次の大会が、最後の舞台になるかもしれない。"]],
@@ -154,8 +165,8 @@
   function eventLabel(state) {
     const a = state.a;
     if (state.evNext === "lower") return "小学校低学年(" + a.age + "歳)";
-    if (state.evNext === "growthA") return "幼少期(" + a.age + "歳)";
-    if (state.evNext === "growthB") return "成長期(" + a.age + "歳)";
+    if (state.evNext === "growthA") return "成長期・前半(" + a.age + "歳)";
+    if (state.evNext === "growthB") return "成長期・後半(" + a.age + "歳)";
     if (state.evNext && state.evNext.startsWith("decide")) return state.gamesResult.year + "年の世界大会のあと";
     if (state.evNext === "retired") return "引退(" + a.age + "歳)";
     return null;
@@ -174,7 +185,8 @@
     if (g.gate !== "ok") return who;
     const mine = Math.min(...g.results.map(y => (y.color in RANK ? RANK[y.color] : y.finalist ? 3 : 4)));
     const theirs = x.res in RANK ? RANK[x.res] : x.res === "final" ? 3 : 4;
-    return who + (mine < theirs ? "ついに、その背中を越えた。" : mine > theirs ? "その背中は、まだ遠い。" : "互角の勝負だった。");
+    if (x.cmp != null) return who + (x.first ? "ついに、その背中を越えた。" : x.cmp > 0 ? "今回も、その前を行った。" : x.cmp < 0 ? "その背中は、まだ遠い。" : "互角の勝負だった。");
+    return who + (mine < theirs ? "その前を行った。" : mine > theirs ? "その背中は、まだ遠い。" : "互角の勝負だった。");
   }
   function trainLabel(state) {
     const left = state.games ? state.games.year - state.a.year : 0;
@@ -248,10 +260,11 @@
         if (state.cycle === 0) { const i = Math.min(state.trainInCycle || 0, TRAIN_B.length - 1); title = TRAIN_B[i === 2 && !near ? 1 : i]; }
         else title = left >= 2 ? ctx.rng.pick(TRAIN_OFF) : near ? ctx.rng.pick(TRAIN_PRE) : TRAIN_PRE[0];
         const body = [state.games ? "次の世界大会は" + state.games.year + "年。あと" + left + "年です。" : ""];
-        if (state.games && state.games.cancelled) body.push("報せ:" + state.games.year + "年の世界大会は、戦争のため中止になるらしい。");
-        else if (state.games && !MD.data.participates(a.countryKey, state.games)) body.push("報せ:" + cname(a, state.games.year) + "は、" + state.games.year + "年の世界大会に選手を送らない見込みだ。");
+        // 戦争で中止の報せは、戦争が始まってから(1916年は1914年、1940・1944年は1939年から。2026-12-10)
+        if (state.games && state.games.cancelled && a.year >= (state.games.year < 1930 ? 1914 : 1939)) body.push("報せ:" + state.games.year + "年の世界大会は、戦争のため中止になるらしい。");
+        else if (state.games && !state.games.cancelled && !MD.data.participates(a.countryKey, state.games)) body.push("報せ:" + cname(a, state.games.year) + "は、" + state.games.year + "年の世界大会に選手を送らない見込みだ。");
         const rv0 = state.rival;
-        if (state.rivalNew && rv0 && rv0.name) body.push("同じ年ごろの" + rv0.name + "(" + MD.names.countryName(rv0.countryKey, a.year) + ")が、" + kindJa(a.kindKey) + "で頭角を現しているらしい。いつか、同じ舞台で戦う相手だ。");
+        if (state.rivalNew && a.age >= 13 && rv0 && rv0.name) body.push("同じ年ごろの" + rv0.name + "(" + MD.names.countryName(rv0.countryKey, a.year) + ")が、" + kindJa(a.kindKey) + "で頭角を現しているらしい。いつか、同じ舞台で戦う相手だ。");
         body.push("この" + (state.step === 1 ? "1年" : state.step + "年間") + "、何に力を入れよう。");
         return out(trainLabel(state), title, body);
       }
@@ -262,7 +275,7 @@
         // 出られない理由ごとの文(代表に届かないのに「積み重ねを試すとき」と書いていた。2026-12-09 サトシさんの指摘)
         const why = state.eveGate || "ok", sp = kindJa(a.kindKey);
         const NOT = {
-          tooYoung: [a.age + "歳。世界大会に出るには、まだ若すぎる。", "今回は、テレビや新聞で大会を追いかけることになる。"],
+          tooYoung: [a.age + "歳。世界大会に出るには、まだ若すぎる。", "今回は、" + (y < 1925 ? "新聞" : y < 1955 ? "新聞やラジオ" : "テレビや新聞") + "で大会を追いかけることになる。"],
           belowQ: [a.age + "歳。" + sp + "の出場資格には、まだ届いていない。", "今回は、遠くから大会を見守ることになる。"],
           belowR: [a.age + "歳。" + cname(a, y) + "の代表の座には、あと一歩届かなかった。", "選ばれた仲間たちを、見送ることになる。"],
           notHeld: ["この大会では、" + sp + "の種目が行われない。", "次の大会を待つしかない。"],
@@ -278,6 +291,8 @@
             "個人として出る道もない。" + a.age + "歳の夏(冬)は、遠くの大会を見守ることになる。"].map(t => t.replace("夏(冬)", state.games.season === "Winter" ? "冬" : "夏")));
         return out(y + "年の世界大会", y + "年、世界大会の年が来た。", [
           a.age + "歳。" + kindJa(a.kindKey) + "で、これまでの積み重ねを試すときだ。",
+          // ケガと強い疲れは本番の点を下げるので、ここで知らせる(2026-12-10)
+          a.injured ? "ケガを抱えたまま、本番を迎えることになる。" : a.fatigue > 70 ? "疲れが抜けきらないまま、本番を迎えることになる。" : "",
           "世界じゅうから、選手たちが集まってくる。"]);
       }
       case "entries":
@@ -285,11 +300,11 @@
           "種目を増やすほどメダルの機会は増えます。", "そのぶん疲れがたまり、後の種目ほど不利になります。"]);
       case "decide": {
         const art = gamesArticle(state, ctx);
-        const w = g.peakWindow(a), nxt = state.nextGames;
+        const nxt = state.nextGames;
         const body = art ? art[1].slice(0, 3) : [];
         const rv = rivalLine(state);
         if (rv) body.push(rv);
-        if (a.age > w.W2) body.push("ピークの自覚:体の切れが、少しずつ落ちてきた気がする。");
+        if (state.peakNote) body.push("ピークの自覚:体の切れが、少しずつ落ちてきた気がする。");
         body.push(nxt ? "次の" + kindJa(a.kindKey) + "の世界大会は" + nxt.year + "年。これから、どうする。"
           : state.kindEnded ? kindJa(a.kindKey) + "は、" + state.gamesResult.year + "年を最後に世界大会から外れた。続けるなら、別の競技に移るしかない。"
           : "これより先の世界大会のデータは、まだありません。これから、どうする。");
@@ -311,7 +326,7 @@
       }
       case "result":
       default: {
-        const last = ctx.name.last, best = a.medals.find(m => m.color === "g") || a.medals[0];
+        const last = ctx.name.last, best = a.medals.find(m => m.color === "g") || a.medals.find(m => m.color === "s") || a.medals[0];
         const year = a.lastGamesYear || Math.min(a.birth + 20, a.birth + (a.deathAge || 20));
         const sports = (a.sports || []).map(kindJa).join(" → ") || "競技なし";
         const head = best ? last + "、" + best.year + "年に" + COLOR[best.color] : a.records.length ? "挑戦、終わる ―― " + last + "の" + a.deathAge + "年" : last + "の" + a.deathAge + "年";
