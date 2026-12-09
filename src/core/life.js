@@ -168,6 +168,7 @@
       const notes = [];
       if (TIER_WORD[tier]) notes.push("自国は" + TIER_WORD[tier] + "。");
       if (!isSwitch && a.age > startAge(o.sportKey, a.sex) + 3) notes.push("始めるには少し遅い。");
+      else if (!isSwitch && a.age < 12 && startAge(o.sportKey, a.sex) <= 9) notes.push("早く始めるほど有利。");
       if (a.sex !== "M" && (wf == null || wf > a.year + 8)) notes.push("女子種目がまだない時代。");
       return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join("") };
     });
@@ -451,6 +452,9 @@
     child: [{ id: "child:play", label: "外で思いきり遊ばせる", note: "体全体がまんべんなく育つ" },
       { id: "child:music", label: "音楽や踊りに親しむ", note: "リズム感覚・美的感覚・柔軟性" },
       { id: "child:school", label: "水泳教室やスケート教室に通う", note: "心肺持久力・平衡感覚。水や氷に慣れる" }],
+    lower: [{ id: "lower:start", label: "競技を始める", note: "この時代の競技から1つ選ぶ。早く始めるほど有利な競技には印がつく" },
+      { id: "lower:play", label: "友だちと外で遊ぶ", note: "体全体がまんべんなく育つ" },
+      { id: "lower:club", label: "地域のクラブで、いろいろな競技を試す", note: "技術習得力が伸びる" }],
     growthA: [{ id: "ga:run", label: "走る・跳ぶを中心に鍛える", note: "瞬発力・スピード・敏捷性" },
       { id: "ga:mat", label: "マット運動や器械で遊ぶ", note: "柔軟性・体幹・平衡感覚" },
       { id: "ga:ball", label: "ボールや的あてで遊ぶ", note: "器用さ・動体視力・敏捷性" }],
@@ -515,7 +519,13 @@
           g(focusOf({ 心肺持久力: 1, 平衡感覚: 1, 筋持久力: 0.6 }), 1, 2); MD.growth.addTag(a, "水感覚", 0.6);
           if (MD.data.snowy(a.countryKey)) MD.growth.addTag(a, "雪氷感覚", 0.6);
         }
-        if (advance(s, 5)) {
+        if (advance(s, 2)) setNode(s, "lower");
+        return s;
+      case "lower":   // 小学校低学年(7歳)。その時代の全競技から始められる(2026-12-09 サトシさん OK)
+        if (id === "lower:start") { enterSport(s, false); return s; }
+        if (id === "lower:play") g(allFocus(0.5), 1, 1);
+        if (id === "lower:club") { g(allFocus(0.3), 1, 1); MD.growth.addTag(a, "技術習得力", 0.6); }
+        if (advance(s, 3)) {
           if (s.rng.next() < 0.25) {   // 急に背が伸びる
             a.finalH = Math.round((a.finalH + 3 + s.rng.next() * 4) * 10) / 10;
             s.timeline[s.timeline.length - 1].notes.push({ t: "spurt" });

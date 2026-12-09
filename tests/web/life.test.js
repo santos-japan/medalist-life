@@ -129,3 +129,32 @@ test("5歳の教室: 雪のある国はスケートも入り、雪氷感覚が�
   }
   ok(n >= 1, "5歳まで進んだ人生 " + n);
 });
+// 7歳の「小学校低学年」の節目まで進める
+function toLower(seed) {
+  const s = toChild(seed); if (!s) return null;
+  MD.life.choose(s, "child:play");
+  return s.node === "lower" ? s : null;
+}
+test("小学校低学年: 5歳のあと7歳で節目が来る", () => {
+  let n = 0;
+  for (let i = 0; i < 30; i++) { const s = toChild(72000 + i); if (!s) continue;
+    MD.life.choose(s, "child:play"); if (s.a.died) continue; eq(s.node, "lower"); eq(s.a.age, 7); n++; }
+  ok(n >= 10, "7歳まで進んだ人生 " + n);
+});
+test("小学校低学年: 「競技を始める」で、その時代の全競技から選べる", () => {
+  for (let i = 0; i < 30; i++) { const s = toLower(73000 + i); if (!s) continue;
+    ok(MD.life.choices(s).some(c => c.id === "lower:start"));
+    MD.life.choose(s, "lower:start");
+    if (MD.life.choices(s).some(c => c.id === "sport:more")) MD.life.choose(s, "sport:more");
+    eq(s.node, "sport"); eq(MD.life.choices(s).length, MD.life.sportOptions(s.a.year).length);
+    MD.life.choices(s).forEach(c => { const [sk] = c.id.slice(6).split("|");
+      if (MD.life.startAge(sk, s.a.sex) <= 9) ok(/早く始めるほど有利/.test(c.note), c.id + " " + c.note); });
+    return; }
+  ok(false, "7歳に着かなかった");
+});
+test("小学校低学年: 始めなければ10歳へ進む", () => {
+  for (let i = 0; i < 30; i++) { const s = toLower(74000 + i); if (!s) continue;
+    MD.life.choose(s, "lower:play"); if (s.a.died) continue;
+    eq(s.a.age, 10); ok(s.node === "growthA" || s.node === "event", s.node); return; }
+  ok(false, "7歳に着かなかった");
+});

@@ -72,6 +72,12 @@
         }
         return cs[0].id;
       }
+      case "lower": {
+        // 今すぐ選べる競技に、12 歳で選べる区分と同じくらい良いものがあれば始める
+        const now = bestOption(a, MD.life.sportOptions(a.year), a.year);
+        const later = bestOption(a, MD.life.sportOptions(a.birth + 12), a.birth + 12);
+        return now && (!later || now.v >= later.v) ? "lower:start" : "lower:play";
+      }
       case "sport": {
         if (has(cs, "sport:more")) return "sport:more";   // 上手な遊び方は全部を見てから選ぶ
         const best = bestOption(a, cs.map(c => { const [sportKey, kindKey] = c.id.slice(6).split("|"); return { sportKey, kindKey, id: c.id }; }), a.year);
