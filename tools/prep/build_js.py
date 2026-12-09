@@ -9,7 +9,8 @@ import json
 from tools.prep.common import GAME
 
 CORE = {"editions": "editions.json", "sports": "sports.json",
-        "strength": "country_strength.json", "env": "country_env.json"}
+        "strength": "country_strength.json", "env": "country_env.json",
+        "countriesJa": "countries_ja.json"}
 HEAD = "window.MD_DATA=window.MD_DATA||{};"
 
 
