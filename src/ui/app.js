@@ -457,6 +457,9 @@
       if (s.done) app.lives.push({ name: app.name ? app.name.full : "", country: MD.names.countryName(s.a.countryKey, s.a.year), medals: s.a.medals.length,
         list: s.a.medals.map(m => ({ color: m.color, kind: MD.life.kindJa(m.kindKey), year: m.year })),
         kind: s.a.kindKey ? MD.life.kindJa(s.a.kindKey) : "", birth: s.a.birth });
+      // 選ぶたびに画面をいちばん上へ(2026-12-09 サトシさんの依頼)。3段のときは右の段も上へ
+      if (!instant && typeof window.scrollTo === "function") window.scrollTo(0, 0);
+      $(".md-side").scrollTop = 0;
       const steps = [];
       // 前の年の行は消さずに「old」にする(3段のとき左の段に一生の年表として残す。狭い画面では隠す)
       const flow = $(".flow"); flow.querySelectorAll("li:not(.old)").forEach(li => li.classList.add("old"));
