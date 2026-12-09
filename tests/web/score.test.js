@@ -27,10 +27,10 @@ test("関門の順番", () => {
   a.countryKey = "usa"; eq(MD.judge.gates(a, ed(1980)).reason, "boycott");
   a.countryKey = "japan"; a.age = 12; eq(MD.judge.gates(a, ed(2000)).reason, "tooYoung");
   a.age = 22; a.params.forEach(p => p.r = 0.3); eq(MD.judge.gates(a, ed(2000)).reason, "belowQ"); });
-test("女子は開始年の4年前から", () => {
+test("性別の差はなし: 女子の種目が始まる前の年でも出られる(2026-12-09)", () => {
   const a = grown(2, 1); a.sex = "F"; a.sportKey = "Judo"; a.kindKey = "Judo";
   const ed = y => MD.data.editionsFor("Judo", "Summer").find(e => e.year === y);
-  eq(MD.judge.gates(a, ed(1984)).reason, "noWomen"); ok(MD.judge.gates(a, ed(1988)).reason !== "noWomen"); });
+  ok(MD.judge.gates(a, ed(1984)).reason !== "noWomen"); ok(MD.judge.gates(a, ed(1988)).reason !== "noWomen"); });
 test("強い国は代表のラインが高い", () => { const a = grown(1, 1); a.countryKey = "usa";
   const e = MD.data.editionsFor("Swimming", "Summer").find(x => x.year === 2000); eq(MD.judge.gates(a, e).R, 80); });
 test("決勝は種で決まり、強いほど取りやすい", () => {

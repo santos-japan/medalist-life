@@ -216,13 +216,12 @@ test("大会のあいだ: 2回目以降も「オフの年」と「大会前年�
   }
   ok(groups >= 20, "数えた周期 " + groups);
 });
-test("男子は女子だけの種目に出ない(女子の先取り出場は女子だけ)", () => {
+test("性別の差はなし: 自分の性別の種目が無い大会では、もう一方の種目で出る(2026-12-09)", () => {
   const ed = MD_DATA.editions.editions.find(e => e.year === 2008 && e.season === "Summer");
   const kind = Object.keys(MD_DATA.sports.eventKinds).map(id => MD_DATA.sports.eventKinds[id]).find(k => /Synchronized/.test(k));
   const a = { sex: "M", sportKey: "Synchronized Swimming", kindKey: kind };
-  eq(MD.life.eventsFor(a, ed).length, 0);
-  const g = MD.judge.gates(Object.assign({ countryKey: "usa", age: 25, birth: 1983 }, a), ed);
-  eq(g.reason, "noMen");
+  ok(MD.life.eventsFor(a, ed).length > 0);
+
 });
 // 練習の節目(ケガなし・指定の年齢以上)まで進める
 function toTrain(seed, minAge, opts) {
@@ -275,11 +274,11 @@ test("競技の一覧: 次の大会の年が書いてある", () => {
   const s = toSport(84000, { birth: 1990 }); ok(s);
   MD.life.choices(s).filter(c => c.id.startsWith("sport:") && c.id !== "sport:more").forEach(c => ok(/次の大会は\d{4}年/.test(c.note), c.id + " " + c.note));
 });
-test("競技の一覧: 女子のノルディック複合は「まだ一度も行われていない」と書く", () => {
+test("性別の差はなし: 競技の一覧に、男子・女子の種目の注意書きを出さない(2026-12-09)", () => {
   for (let i = 0; i < 40; i++) { const s = toSport(85000 + i, { birth: 2000, sex: "F" }); if (!s) continue;
     MD.life.choose(s, "sport:more");
     const c = MD.life.choices(s).find(x => x.id.startsWith("sport:Nordic Combined")); if (!c) continue;
-    ok(/女子種目は、まだ一度も行われていない/.test(c.note), c.note); return; }
+    ok(!/女子種目|男子種目/.test(c.note), c.note); return; }
   ok(false, "ノルディック複合が候補に出なかった");
 });
 test("競技の一覧: 能力に合う競技に「おすすめ」が2つつき、絞った候補にも入る", () => {

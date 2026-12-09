@@ -175,7 +175,7 @@
     switch (state.node) {
       case "birth": {
         const avg = MD.data.heightMean(a.countryKey, a.sex, a.birth);
-        return out("誕生", a.birth + "年、" + cname(a, a.birth) + "に" + sexWord(a) + "が生まれた。", [
+        return out("誕生", a.birth + "年、" + cname(a, a.birth) + "に新しい命が生まれた。", [
           "名前は " + ctx.name.full + "。メダルを目指す運命の星のもとに生まれた、あなたの新しい一生です。",
           "この国・この時代の大人の平均身長は、" + avg.toFixed(1) + "cmくらいです。あなたがどこまで伸びるかは、まだ分かりません。",
           "引き直しは、あと" + state.rerolls + "回できます。前の候補には戻れません。"]);
@@ -296,7 +296,7 @@
         const sports = (a.sports || []).map(kindJa).join(" → ") || "競技なし";
         const head = best ? last + "、" + best.year + "年に" + COLOR[best.color] : a.records.length ? "挑戦、終わる ―― " + last + "の" + a.deathAge + "年" : last + "の" + a.deathAge + "年";
         return out("特別記録面", head, [
-          ctx.name.full + "。" + cname(a, year) + "・" + (a.sex === "M" ? "男子" : "女子") + "・" + a.birth + "年生まれ(" + a.deathAge + "歳没)。",
+          ctx.name.full + "。" + cname(a, year) + "・" + a.birth + "年生まれ(" + a.deathAge + "歳没)。",
           "競技:" + sports + "。", "メダル " + a.medals.length + "個。"], true);
       }
     }

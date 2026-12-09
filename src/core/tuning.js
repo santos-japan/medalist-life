@@ -7,12 +7,12 @@
   MD.tuning = {
     K: { param: 0.6, tag: 0.9, spec: 0.45 },  // 育つ速さ
     C_MEAN: 80, C_SD: 10.2,                    // 上限 C(40〜100 に収める)
-    M_DEFAULT: 82.15, M_TEAM: 78.15,                 // 決勝のライン(全体・団体)
+    M_DEFAULT: 81.35, M_TEAM: 77.35,                 // 決勝のライン(全体・団体)
     // 競技ごとの決勝のライン(上手な遊び方のメダル率が全体から大きく外れる競技だけ)。団体は "競技/team"
     M: {
-      Shooting: 87.15, Equestrianism: 86.15, "Art Competitions": 86.15, Sailing: 85.15,
-      "Ski Jumping": 84.15, Wrestling: 84.15, Weightlifting: 84.15, Archery: 83.15,
-      Boxing: 81.15, Gymnastics: 81.15, "Synchronized Swimming": 74.15, "Hockey/team": 79.15,
+      Shooting: 86.35, Equestrianism: 85.35, "Art Competitions": 85.35, Sailing: 84.35,
+      "Ski Jumping": 83.35, Wrestling: 83.35, Weightlifting: 83.35, Archery: 82.35,
+      Boxing: 80.35, Gymnastics: 80.35, "Synchronized Swimming": 73.35, "Hockey/team": 78.35,
     },
     EARLY_COEF: 0.7,                           // 12 歳までの、柔軟性と感覚系の伸びる速さ(ほかは 0.5。2026-12-09、仮の値)
     FINAL_GAP: 6,                              // 決勝に進むラインは、メダルのラインより 6 低い(2026-12-09、仮の値)

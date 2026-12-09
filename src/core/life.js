@@ -85,7 +85,9 @@
     const mine = ed.events.filter(id => ev[id].sport === a.sportKey && kinds[id] === a.kindKey);
     const want = a.sex === "M" ? ["M", "X"] : ["W", "X"];
     let list = mine.filter(id => want.includes(ev[id].sex));
-    if (!list.length && a.sex !== "M") list = mine;   // 女子の先取り出場(§3.4)。種目は男子の種目で代用する(男子には無い)
+    // 性別による出場の差はなくす(2026-12-09 サトシさん「女性が参加できないのが多すぎて、ゲームの障害になる」)。
+    // 自分の性別の種目が無い大会では、もう一方の種目で出る
+    if (!list.length) list = mine;
     return list.map(id => ev[id]).sort((x, y) => (x.team === y.team ? x.id - y.id : x.team ? 1 : -1));
   }
 
@@ -191,7 +193,7 @@
     list = list.filter(o => sends(a, o.sportKey, isSwitch));
     const full = list.length;
     // 能力に合う競技(今の能力で見たおすすめ)を上から REC 個。自分の性別の種目が無い区分は除く(2026-12-09 サトシさんの依頼)
-    const sexOk = o => a.sex === "M" ? menSoon(o, a.year) : womenSoon(o, a.year);
+    const sexOk = () => true;   // 性別の差はなし(2026-12-09)
     // 12歳までの競技選びでは、コーチがまだ見つかっていない素質を見抜くことがある(隠れた素質、2026-12-09)
     s.coachSaw = null;
     if (!isSwitch && !opts.all && a.age <= 12 && MD.talent.hidden(a).length && s.rng.next() < MD.talent.T.coachP) {
@@ -221,17 +223,14 @@
       if (TIER_WORD[tier]) notes.push("自国は" + TIER_WORD[tier] + "。");
       if (!isSwitch && a.age > startAge(o.sportKey, a.sex) + 3) notes.push("始めるには少し遅い。");
       else if (!isSwitch && a.age < 12 && startAge(o.sportKey, a.sex) <= 9) notes.push("早く始めるほど有利。");
-      if (a.sex !== "M" && wf == null) notes.push("女子種目は、まだ一度も行われていない。");
-      else if (a.sex !== "M" && wf > a.year + 8) notes.push("女子種目は" + wf + "年から。");
-      if (a.sex === "M" && !menSoon(o, a.year)) notes.push("男子種目がまだない時代。");
+
       // 画面で札(アイコンと短い言葉)にするための中身。文の note と同じことを、形を分けて持つ(2026-12-09 サトシさんの依頼)
       const facts = {
         next: ng ? ng.year : null,
         age: ag ? { mean: Math.round(ag.mean), p10: ag.p10, p90: ag.p90 } : null,
         tier: TIER_WORD[tier] ? tier : null,
         start: isSwitch ? null : a.age > startAge(o.sportKey, a.sex) + 3 ? "late" : a.age < 12 && startAge(o.sportKey, a.sex) <= 9 ? "early" : null,
-        women: a.sex === "M" ? null : wf == null ? "never" : wf > a.year + 8 ? wf : null,
-        noMen: a.sex === "M" && !menSoon(o, a.year),
+        women: null, noMen: false,   // 性別の差はなし(2026-12-09)
         // 次の大会に自国が選手を送らない(ボイコットなど)。2026-12-09 サトシさん「不参加の年を分かりやすく」
         absent: !!ng && !ng.cancelled && !MD.data.participates(a.countryKey, ng),
       };
@@ -261,7 +260,7 @@
     // 男子は、男子の種目が近く行われる区分だけ(2026-12-09 男の子にソフトボールを勧めていたため)
     // 子どもが14歳を過ぎても大会がある競技だけ(芸術競技のように、育つ前に大会が終わる競技は勧めない)
     const later = o => editionsOfSport(o.sportKey).some(e => e.year >= a.year + 10 && !e.cancelled && editionKinds(e).has(o.kindKey));
-    const okSex = o => { if (!later(o)) return false; if (a.sex === "M") return menSoon(o, a.year + 10); const wf = MD.data.womenFrom(o.sportKey); return wf != null && wf <= a.year + 15; };
+    const okSex = o => later(o);   // 性別の差はなし(2026-12-09)
     const all = sportOptions(a.year).filter(okSex);
     // 始める目安が 9 歳以下の区分。その時代に無ければ 12 歳以下まで広げる
     let pool = all.filter(o => startAge(o.sportKey, a.sex) <= 9);

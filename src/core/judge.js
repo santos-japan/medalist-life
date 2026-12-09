@@ -18,11 +18,7 @@
     if (edition.cancelled) return res("cancelled");
     if (!MD.data.participates(a.countryKey, edition)) return res("boycott");
     if (!heldFor(a, edition)) return res("notHeld");
-    if (a.sex === "M" && !MD.life.eventsFor(a, edition).length) return res("noMen");   // 男子の種目が無い区分(例: 2020年までのアーティスティックスイミング)
-    if (a.sex !== "M") {
-      const wf = MD.data.womenFrom(a.sportKey);
-      if (wf == null || edition.year < wf - 4) return res("noWomen");   // 女子は開始年の4年前から(§3.4 の緩和)
-    }
+    // 性別による出場の差はなし(2026-12-09 サトシさん)。種目は MD.life.eventsFor が、無ければもう一方の性別の種目で代用する
     if (a.age < 14) return res("tooYoung");
     const S = MD.score.total(a);
     if (S < Q) return res("belowQ", S);
