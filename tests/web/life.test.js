@@ -1,5 +1,5 @@
 function play(seed, pickFn, opts) { const s = MD.life.start(MD.makeRng(seed), opts); let n = 0;
-  while (!s.done && n++ < 500) { const cs = MD.life.choices(s).filter(c => !c.disabled);
+  while (!s.done && n++ < 500) { const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
     if (!cs.length) throw new Error("選択肢が0: " + s.node); MD.life.choose(s, pickFn(cs, s, n).id); }
   return { s, n }; }
 test("200人生が最後まで進み、選択肢が0にならない", () => {
@@ -66,7 +66,7 @@ test("競技の候補は8つ+「ほかの競技を見る」、自国の強い競
   for (let i = 0; i < 40; i++) {
     const s = MD.life.start(MD.makeRng(7000 + i), { countryKey: "usa", birth: 1980 });
     let k = 0;
-    while (s.node !== "sport" && !s.done && k++ < 20) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && !c.id.startsWith("parent:yes"))[0].id);
+    while (s.node !== "sport" && !s.done && k++ < 20) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && c.id !== "lower:start" && !c.id.startsWith("parent:yes"))[0].id);
     if (s.node !== "sport") continue;
     const cs = MD.life.choices(s);
     ok(cs.length <= 9, "候補 " + cs.length);
@@ -75,7 +75,7 @@ test("競技の候補は8つ+「ほかの競技を見る」、自国の強い競
     ok("SAB".includes(MD.data.tier(sk, "usa")), "先頭 " + cs[0].id);
     const all = MD.life.sportOptions(s.a.year).length;
     MD.life.choose(s, "sport:more");
-    eq(s.node, "sport"); eq(MD.life.choices(s).length, all, "全部");
+    eq(s.node, "sport"); eq(MD.life.choices(s).filter(c => c.id !== "back").length, all, "全部");
     return;
   }
   ok(false, "競技選びに着かなかった");
@@ -87,7 +87,7 @@ test("幼少期に「競技を始める」を押すと、早く始める競技�
     if (s.node !== "child" || !MD.life.choices(s).some(c => c.id === "early")) continue;
     MD.life.choose(s, "early"); if (MD.life.choices(s).some(c => c.id === "sport:more")) MD.life.choose(s, "sport:more");
     eq(s.node, "sport");
-    MD.life.choices(s).forEach(c => { const [sk] = c.id.slice(6).split("|"); ok(MD.life.startAge(sk, s.a.sex) <= s.a.age + 3, c.id); });
+    MD.life.choices(s).filter(c => c.id !== "back").forEach(c => { const [sk] = c.id.slice(6).split("|"); ok(MD.life.startAge(sk, s.a.sex) <= s.a.age + 3, c.id); });
     return;
   }
   ok(false, "幼少期に「競技を始める」が出なかった");
@@ -146,8 +146,9 @@ test("小学校低学年: 「競技を始める」で、その時代の全競技
     ok(MD.life.choices(s).some(c => c.id === "lower:start"));
     MD.life.choose(s, "lower:start");
     if (MD.life.choices(s).some(c => c.id === "sport:more")) MD.life.choose(s, "sport:more");
-    eq(s.node, "sport"); eq(MD.life.choices(s).length, MD.life.sportOptions(s.a.year).length);
-    MD.life.choices(s).forEach(c => { const [sk] = c.id.slice(6).split("|");
+    const cs = MD.life.choices(s).filter(c => c.id !== "back");
+    eq(s.node, "sport"); eq(cs.length, MD.life.sportOptions(s.a.year).length);
+    cs.forEach(c => { const [sk] = c.id.slice(6).split("|");
       if (MD.life.startAge(sk, s.a.sex) <= 9) ok(/早く始めるほど有利/.test(c.note), c.id + " " + c.note); });
     return; }
   ok(false, "7歳に着かなかった");
@@ -157,4 +158,28 @@ test("小学校低学年: 始めなければ10歳へ進む", () => {
     MD.life.choose(s, "lower:play"); if (s.a.died) continue;
     eq(s.a.age, 10); ok(s.node === "growthA" || s.node === "event", s.node); return; }
   ok(false, "7歳に着かなかった");
+});
+test("戻る: 7歳で「競技を始める」を押しても、一覧から戻れる(年齢も節目の数も変わらない)", () => {
+  for (let i = 0; i < 30; i++) { const s = toLower(75000 + i); if (!s) continue;
+    const age = s.a.age, nodes = s.nodes;
+    MD.life.choose(s, "lower:start"); ok(MD.life.choices(s).some(c => c.id === "back"));
+    MD.life.choose(s, "back"); eq(s.node, "lower"); eq(s.a.age, age); eq(s.nodes, nodes); return; }
+  ok(false, "7歳に着かなかった");
+});
+test("戻る: 「ほかの競技を見る」から、絞った一覧に戻れる", () => {
+  for (let i = 0; i < 30; i++) { const s = toLower(76000 + i); if (!s) continue;
+    MD.life.choose(s, "lower:start"); if (!MD.life.choices(s).some(c => c.id === "sport:more")) continue;
+    const short = MD.life.choices(s).map(c => c.id).join(",");
+    MD.life.choose(s, "sport:more"); MD.life.choose(s, "back");
+    eq(MD.life.choices(s).map(c => c.id).join(","), short);
+    MD.life.choose(s, "back"); eq(s.node, "lower"); return; }
+  ok(false, "「ほかの競技を見る」が出なかった");
+});
+test("戻る: 12歳で必ず選ぶ一覧には出ない", () => {
+  for (let i = 0; i < 30; i++) { const s = toLower(77000 + i); if (!s) continue;
+    MD.life.choose(s, "lower:play"); if (s.node !== "growthA") continue;
+    MD.life.choose(s, "ga:run"); if (s.node !== "growthB") continue;
+    MD.life.choose(s, "gb:fit"); if (s.node !== "sport") continue;
+    ok(!MD.life.choices(s).some(c => c.id === "back")); return; }
+  ok(false, "12歳の一覧に着かなかった");
 });

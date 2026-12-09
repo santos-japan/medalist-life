@@ -8,7 +8,7 @@
       const s = MD.life.start(MD.makeRng(20000 + i)), prng = MD.makeRng(i);
       let k = 0;
       while (!s.done && k++ < 400) {
-        const cs = MD.life.choices(s).filter(c => !c.disabled);
+        const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
         MD.life.choose(s, i % 2 ? MD.policies.good(cs, s, prng) : prng.pick(cs).id);
       }
       cache.push(s);
@@ -50,7 +50,7 @@ test("出来事: 大会のあとの出来事は、記事と判断の画面のあ
     while (!s.done && k++ < 400) {
       if (s.node === "event" && s.evNext && s.evNext.startsWith("decide")) { n++; eq(prev, "decide"); }
       prev = s.node;
-      const cs = MD.life.choices(s).filter(c => !c.disabled);
+      const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
       MD.life.choose(s, MD.policies.good(cs, s, prng));
     }
   }

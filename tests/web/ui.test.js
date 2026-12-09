@@ -81,7 +81,7 @@
       while (!s.done && k++ < 200) {
         out.push(MD.text.screen(s, ctx));
         const before = s.timeline.length;
-        const cs = MD.life.choices(s).filter(c => !c.disabled);
+        const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
         MD.life.choose(s, cs[(i + k) % cs.length].id);
         for (let j = before; j < s.timeline.length; j++) out.push({ label: "年", title: MD.text.yearLine(s.timeline[j], s.timeline[j - 1] || null, s, ctx), body: ["-"] });
       }
@@ -110,7 +110,7 @@
       let k = 0;
       while (!s.done && k++ < 400) {
         if (s.node === "event" && !seen[s.evKey]) seen[s.evKey] = MD.text.screen(s, ctx);
-        const cs = MD.life.choices(s).filter(c => !c.disabled);
+        const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
         MD.life.choose(s, i % 2 ? MD.policies.good(cs, s, prng) : prng.pick(cs).id);
       }
     }

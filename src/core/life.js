@@ -173,9 +173,10 @@
       return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join("") };
     });
     if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る(全部で" + full + ")" });
+    if (s.backStack && s.backStack.length) offer.push({ id: "back", label: "戻る", note: "ひとつ前の選択肢に戻る" });
     setNode(s, "sport", offer);
     s.isSwitch = isSwitch; s.sportOpts = opts;
-    if (!s.offer.length) retire(s, "選べる競技がもうない");
+    if (!full) retire(s, "選べる競技がもうない");
   }
   // 幼少期・成長期の「競技を始める」で選べる区分(始める目安が今の年齢 + 3 以下)
   const earlyMax = a => a.age + 3;
@@ -197,8 +198,14 @@
     return pool[i];
   }
 
+  // 「戻る」で帰る先を積む。nodes は戻ったときの節目の数(押した選択の分を数えない)
+  function pushBack(s, nodes) {
+    (s.backStack = s.backStack || []).push({ node: s.node, offer: s.offer, isSwitch: s.isSwitch, sportOpts: s.sportOpts,
+      nodes: nodes != null ? nodes : s.nodes - 1 });
+  }
   function setSport(s, sportKey, kindKey) {
     const a = s.a;
+    s.backStack = [];
     if (s.isSwitch && a.kindKey) {
       MD.transfer.apply(a, sportKey, kindKey);
       s.log.push({ year: a.year, text: "転向: " + kindJa(kindKey) });
@@ -403,6 +410,7 @@
   function afterDecide(s, id) {
     if (!advance(s, 1)) return;
     if (id === "continue") { s.games = s.nextGames; s.trainInCycle = 0; return enterTrain(s); }
+    s.backStack = [];   // 転向は大会のあとの出来事をはさむので、戻れない
     enterSport(s, true);
   }
 
@@ -468,6 +476,7 @@
       { id: "live", label: "この人生を生きる", note: "幼少期へ進む" },
       { id: "reroll", label: "引き直す（あと" + s.rerolls + "回）", note: "国・時代・性別・体格がまとめて変わる", disabled: s.rerolls <= 0 },
     ];
+    if (s.node === "lower" && !sportOptions(s.a.year).length) return FIXED.lower.slice(1);   // 始められる競技が無い時代
     if (FIXED[s.node]) {
       // 5歳の教室は、生まれた国に雪があるかで中身が変わる(2026-12-09 サトシさん OK)
       if (s.node === "child" && !MD.data.snowy(s.a.countryKey)) {
@@ -512,7 +521,7 @@
         if (advance(s, 5 - a.age)) setNode(s, "child");
         return s;
       case "child":
-        if (id === "early") { enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
+        if (id === "early") { pushBack(s); enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
         if (id === "child:play") g(allFocus(0.6), 1, 2);
         if (id === "child:music") g(focusOf({ リズム感覚: 1, 美的感覚: 1, 柔軟性: 0.8 }), 1, 2);
         if (id === "child:school") {
@@ -522,7 +531,7 @@
         if (advance(s, 2)) setNode(s, "lower");
         return s;
       case "lower":   // 小学校低学年(7歳)。その時代の全競技から始められる(2026-12-09 サトシさん OK)
-        if (id === "lower:start") { enterSport(s, false); return s; }
+        if (id === "lower:start") { pushBack(s); enterSport(s, false); return s; }
         if (id === "lower:play") g(allFocus(0.5), 1, 1);
         if (id === "lower:club") { g(allFocus(0.3), 1, 1); MD.growth.addTag(a, "技術習得力", 0.6); }
         if (advance(s, 3)) {
@@ -534,7 +543,7 @@
         }
         return s;
       case "growthA":
-        if (id === "early") { enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
+        if (id === "early") { pushBack(s); enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
         if (id === "ga:run") g(focusOf({ 瞬発力: 1, スピード: 1, 敏捷性: 0.8 }), 1.1, 2);
         if (id === "ga:mat") g(focusOf({ 柔軟性: 1, 体幹: 1, 平衡感覚: 0.8 }), 1.1, 2);
         if (id === "ga:ball") g(focusOf({ 器用さ: 1, 動体視力: 1, 敏捷性: 0.7 }), 1.1, 2);
@@ -544,11 +553,17 @@
         if (id === "gb:fit") g(focusOf({ 心肺持久力: 1, 筋持久力: 1, 筋力: 0.7 }), 1.1, 1);
         if (id === "gb:try") { g(allFocus(0.4), 1, 1); MD.growth.addTag(a, "技術習得力", 0.8); }
         if (id === "gb:rest") { g(allFocus(0.25), 0.6, 1); MD.growth.addTag(a, "自己管理", 0.8); }
+        s.backStack = [];   // 12歳では必ず選ぶ(育ち方の選択はもう済んでいる)
         enterSport(s, false);
         return s;
       case "sport": {
         // 「ほかの競技を見る」は節目に数えない
-        if (id === "sport:more") { s.nodes--; enterSport(s, s.isSwitch, Object.assign({}, s.sportOpts, { all: true })); return s; }
+        if (id === "sport:more") { s.nodes--; pushBack(s, s.nodes); enterSport(s, s.isSwitch, Object.assign({}, s.sportOpts, { all: true })); return s; }
+        if (id === "back") {   // 戻る: 節目の数も、戻った先の時点に戻す(時間は進んでいない)
+          const e = s.backStack.pop();
+          s.node = e.node; s.offer = e.offer; s.isSwitch = e.isSwitch; s.sportOpts = e.sportOpts; s.nodes = e.nodes;
+          return s;
+        }
         const [sk, kk] = id.slice(6).split("|");
         setSport(s, sk, kk);
         return s;

@@ -7,7 +7,7 @@
     const s = MD.life.start(rng);
     let n = 0;
     while (!s.done && n++ < 500) {
-      const cs = MD.life.choices(s).filter(c => !c.disabled);
+      const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
       MD.life.choose(s, MD.policies[policy](cs, s, prng));
     }
     return { s, n };
