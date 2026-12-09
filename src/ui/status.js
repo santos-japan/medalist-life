@@ -1,0 +1,38 @@
+// 自分の状態の表示(仕様 §7.4)。上限 C・重み・成長の型は見せない。
+(function (MD) {
+  const TIER_WORD = { S: "自国は世界最強クラス", A: "自国は強豪国", B: "自国は中堅国", C: "自国はたまにメダルが出る国", D: "" };
+  const COND_WORD = { 2: "とても良い", 1: "良い", 0: "ふつう", "-1": "悪い", "-2": "とても悪い" };
+
+  // 自己管理 Lv が 2 未満なら、実際の値から ±5 の中にある 5 刻みの数を1つ選んだ概数(§7.4)
+  function fatigueText(a, rng) {
+    const f = Math.round(a.fatigue);
+    if (MD.growth.lv(a, "自己管理") >= 2) return String(f);
+    const cand = [];
+    for (let v = Math.ceil((f - 5) / 5) * 5; v <= f + 5; v += 5) if (v >= 0 && v <= 100) cand.push(v);
+    return "およそ " + rng.pick(cand);
+  }
+
+  function view(state, rng) {
+    const a = state.a, g = MD.growth;
+    const params = MD.PARAMS.map((name, i) => ({
+      name,
+      value: g.display(a.params[i].r),
+      rank: a.kindKey ? g.rank(a, i) : null,
+      word: g.growthWord(a.params[i].r),
+    }));
+    const tags = Object.entries(a.tags)
+      .filter(([, v]) => v >= 0.5)
+      .sort((x, y) => y[1] - x[1])
+      .map(([name, v]) => ({ name, lv: Math.round(v * 10) / 10 }));
+    return {
+      body: "身長 " + g.height(a).toFixed(1) + "cm・体重 " + g.weight(a) + "kg",
+      params, tags,
+      fatigue: fatigueText(a, rng),
+      cond: COND_WORD[Math.max(-2, Math.min(2, Math.round(a.cond)))],
+      funds: String(Math.round(a.funds)),
+      country: a.sportKey ? TIER_WORD[MD.data.tier(a.sportKey, a.countryKey)] : "",
+    };
+  }
+
+  MD.status = { view };
+})(window.MD);
