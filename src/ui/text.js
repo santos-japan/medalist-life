@@ -257,7 +257,9 @@
         const w = g.peakWindow(a), nxt = state.nextGames;
         const body = art ? art[1].slice(0, 4) : [];
         if (a.age > w.W2) body.push("ピークの自覚:体の切れが、少しずつ落ちてきた気がする。");
-        body.push(nxt ? "次の" + kindJa(a.kindKey) + "の世界大会は" + nxt.year + "年。これから、どうする。" : "これより先の世界大会のデータは、まだありません。これから、どうする。");
+        body.push(nxt ? "次の" + kindJa(a.kindKey) + "の世界大会は" + nxt.year + "年。これから、どうする。"
+          : state.kindEnded ? kindJa(a.kindKey) + "は、" + state.gamesResult.year + "年を最後に世界大会から外れた。続けるなら、別の競技に移るしかない。"
+          : "これより先の世界大会のデータは、まだありません。これから、どうする。");
         return out(state.gamesResult.year + "年の世界大会", art ? art[0] : "これから、どうする。", body, !!art);
       }
       case "retired": {

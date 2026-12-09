@@ -34,7 +34,10 @@
 
   function peakWindow(a) {
     const s = a.sportKey && MD.data.sport(a.sportKey);
-    const pk = (s && s.peak && (s.peak[a.sex === "M" ? "M" : "W"] || s.peak.M)) || DEFAULT_PEAK;
+    // データの無い性別(例: 男子のソフトボール)は年齢が空になるので、もう一方の性別、なければ既定の年齢を使う(2026-12-09 0歳がピーク扱いになっていた)
+    const ok = x => x && x.med != null && x.p25 != null && x.p75 != null;
+    const own = s && s.peak && s.peak[a.sex === "M" ? "M" : "W"], other = s && s.peak && s.peak[a.sex === "M" ? "W" : "M"];
+    const pk = ok(own) ? own : ok(other) ? other : DEFAULT_PEAK;
     const sh = a.type === "早熟" ? -3 : a.type === "晩成" ? 3 : 0;
     return { W1: pk.p25 + sh, P: pk.med + sh, W2: pk.p75 + sh };
   }

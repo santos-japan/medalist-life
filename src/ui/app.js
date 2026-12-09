@@ -138,8 +138,11 @@
       '<div class="md-main"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div>' +
       // パソコンの広い画面では、年の流れ(md-log)・記事(md-story)・選択肢と状態(md-side)を段組みにする(2026-12-09 サトシさんの依頼)。
       // 幅1200px以上は3段で1画面に収め、それぞれの段の中だけを動かす
-      '<div class="md-log"><ol class="flow"></ol><div class="md-stages"></div></div><div class="md-story"><article class="md-screen"></article></div>' +
-      '<div class="md-side"><div class="md-choices"></div>' +
+      // 2026-12-09 組み直し(サトシさん「いつも見たいのは年齢・状態・スキル」): 要点の帯(md-dash)をいつも見せる。
+      // 選択肢は記事のすぐ下に置き、自分の状態は別の段(パソコン)か、帯を押して開く(スマホ)
+      '<button type="button" class="md-dash" aria-label="自分の状態をくわしく見る"></button>' +
+      '<div class="md-log"><ol class="flow"></ol><div class="md-stages"></div></div><div class="md-story"><article class="md-screen"></article><div class="md-choices"></div></div>' +
+      '<div class="md-side">' +
       '<details class="md-status"><summary>自分の状態</summary><div class="md-status-body"></div></details>' +
       '<section class="md-lives"></section></div></div>' +
       '<section class="md-help" hidden><h2>遊び方</h2>' + HELP.map(g => '<h3 class="md-help-h">' + g.h + "</h3><ul>" + g.items.map(x => "<li>" + x + "</li>").join("") + "</ul>").join("") +
@@ -167,6 +170,7 @@
     $(".md-help-close").addEventListener("click", toggleHelp);
     $(".md-open-start").addEventListener("click", start);
     $(".md-open-help").addEventListener("click", toggleHelp);
+    $(".md-dash").addEventListener("click", () => { const st = $(".md-status"); st.open = true; st.scrollIntoView({ block: "start" }); });
     if (!started) { open.hidden = false; main.hidden = true; head.hidden = true; }   // 題名はオープニングの大きな文字で見せる
     $(".md-choices").addEventListener("click", e => {
       const b = e.target.closest("button[data-id]");
@@ -358,6 +362,21 @@
           return '<span class="md-label">この競技で大事な能力</span><div class="md-params">' + key.map(row).join("") + "</div>" +
             '<details class="md-more"><summary>ほかの能力(' + rest.length + ")</summary><div class=\"md-params\">" + rest.map(row).join("") + "</div></details>"; })();
     }
+    // 要点の帯: 年齢・疲れ・調子・資金と、大事な能力の上位3つ・スキル。押すと自分の状態をくわしく開く
+    function dashHtml() {
+      const s = app.state, a = s.a, v = MD.status.view(s, MD.makeRng((s.nodes || 0) + seed0));
+      const f = Number(String(v.fatigue).replace(/[^0-9]/g, "")) || 0;
+      const wts = a.kindKey ? MD.defs.kind(a.kindKey).p : null;
+      const num = p => p.shown === "限界" ? Infinity : Number(p.shown) || 0;
+      const top = (wts ? v.params.filter(p => wts[p.name]).sort((x, y) => wts[y.name] - wts[x.name] || num(y) - num(x))
+        : v.params.slice().sort((x, y) => num(y) - num(x))).slice(0, 3);
+      return '<span class="md-dash-row"><b class="md-dash-age">' + a.age + "歳</b>" +
+        '<span class="md-dash-v">' + ico(ICON.fatigue) + "疲れ" + esc(v.fatigue) + '<span class="md-meter" aria-hidden="true"><i style="width:' + Math.min(100, f) + '%"></i></span></span>' +
+        '<span class="md-dash-v">' + ico(ICON.cond(v.condN)) + esc(v.cond) + "</span>" +
+        '<span class="md-dash-v">' + ico(ICON.funds) + esc(v.funds) + '</span><span class="md-dash-more">くわしく ▾</span></span>' +
+        '<span class="md-dash-row md-dash-sk">' + top.map(p => '<i class="md-dash-p">' + esc(p.name) + " " + esc(p.shown) + "</i>").join("") +
+        (v.tags.length ? v.tags.slice().sort((x, y) => y.lv - x.lv).slice(0, 3).map(t => '<i class="md-dash-t">' + esc(t.name) + " Lv" + t.lv + "</i>").join("") : '<i class="md-dash-none">スキルはまだない</i>') + (v.tags.length > 3 ? '<i class="md-dash-none">ほか' + (v.tags.length - 3) + "</i>" : "") + "</span>";
+    }
     function render() {
       const s = app.state, c = ctx();
       $(".md-date").innerHTML = dateHtml(s.a.year, s.a.age);
@@ -390,6 +409,7 @@
         (o.facts ? factsHtml(o.facts, o.note) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + fxHtml(o.id) + "</button>").join("");
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
+      $(".md-dash").innerHTML = dashHtml();
       if (s.node === "birth") st.open = true;
       $(".md-lives").innerHTML = livesHtml();
     }
@@ -511,6 +531,7 @@
             flow.appendChild(li);
             const lg = $(".md-log"); lg.scrollTop = lg.scrollHeight;   // 3段のとき、年の流れの段は新しい年を見せる
             $(".md-date").innerHTML = dateHtml(e.year, e.age);
+            const da = $(".md-dash-age"); if (da) da.textContent = e.age + "歳";
           } });
         }
       }

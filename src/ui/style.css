@@ -114,12 +114,13 @@
 .md-app .md-tip p { margin: 0; font-size: 14px; color: var(--sub); }
 
 /* オープニング。文を1行ずつ出す(動きを減らす設定のときは、すぐ全部出す) */
-.md-app .md-open { padding: 32px 0; }
-.md-app .md-open-photo { margin: 0 0 32px; }
-.md-app .md-open-title { margin: 0 0 32px; font-size: 28px; line-height: 1.35; }
-.md-app .md-open-line { margin: 0 0 16px; font-size: 18px; line-height: 1.4; }
-.md-app .md-open-sub { margin: 32px 0 0; font-size: 14px; color: var(--sub); }
-.md-app .md-open-btns { display: grid; gap: 8px; margin-top: 32px; }
+/* オープニングは1画面に収める(2026-12-09 サトシさん「1画面に収まっていない」): 写真の高さを画面の3割ほどに抑える */
+.md-app .md-open { max-width: 640px; margin: 0 auto; padding: 16px 0; }
+.md-app .md-open-photo { display: block; width: 100%; height: 30vh; min-height: 140px; object-fit: cover; margin: 0 0 16px; }
+.md-app .md-open-title { margin: 0 0 16px; font-size: 26px; line-height: 1.35; }
+.md-app .md-open-line { margin: 0 0 8px; font-size: 17px; line-height: 1.4; }
+.md-app .md-open-sub { margin: 16px 0 0; font-size: 13px; color: var(--sub); }
+.md-app .md-open-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .md-app .md-open-btns button { min-height: 48px; font: inherit; border-radius: 4px; cursor: pointer; }
 .md-app .md-open-start { font-weight: 700; color: #fff; background: var(--ink); border: 0; }
 .md-app .md-open-help { color: var(--ink); background: transparent; border: 1px solid var(--ink); }
@@ -174,7 +175,7 @@
 .md-app .md-meter { display: block; height: 4px; margin: 2px 0 4px; background: rgba(29, 28, 26, .12); }
 .md-app .md-meter i { display: block; height: 100%; background: var(--ink); }
 /* パソコンの広い画面: 2段組みで、なるべく1画面に収める(2026-12-09 サトシさんの依頼)。
-   左は年の流れと記事、右は選択肢と自分の状態。右の段は画面に貼りつき、長いときは右の段の中だけを動かす */
+   左は年の流れと記事と選択肢、右は自分の状態。右の段は画面に貼りつき、長いときは右の段の中だけを動かす */
 @media (min-width: 960px) {
   .md-app { max-width: 1160px; padding: 0 32px 32px; }
   .md-app .md-head { padding: 8px 0 4px; }
@@ -183,12 +184,12 @@
   .md-app .md-date, .md-app .md-band { grid-column: 1 / -1; }
   .md-app .md-log, .md-app .md-story { grid-column: 1; min-width: 0; }
   .md-app .md-side { grid-column: 2; grid-row: 3 / span 2; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 16px 8px 16px 0; }
-  .md-app .md-side .md-choices { margin-top: 0; }
+  .md-app .md-side .md-status { margin-top: 0; }
+  .md-app .md-dash { display: none; }
   .md-app .md-choice { padding: 8px 16px; min-height: 44px; }
   .md-app .md-choice b { font-size: 16px; }
   /* 大きな写真は高さを抑える */
   .md-app .md-figure .md-photo { max-height: 300px; }
-  .md-app .md-status { margin-top: 16px; }
 }
 /* 自国が不参加の大会(2026-12-09 サトシさんの依頼): 帯の×と、競技の札の強い印 */
 .md-app .md-x { position: absolute; top: 5px; margin-left: -7px; width: 14px; font-size: 12px; overflow: hidden; line-height: 1; text-align: center; color: var(--ink); font-weight: 700; }
@@ -264,7 +265,7 @@
   .md-app .md-delta { margin: 4px 0; padding: 4px 0; }
   .md-app .md-goal { margin: 8px 0 4px; }
 }
-/* 幅1200px以上: 3段組みで1画面に収める。左=年の流れと大会の途中経過、中=記事、右=選択肢と自分の状態。
+/* 幅1200px以上: 3段組みで1画面に収める。左=自分の状態(いつも見える)、中=記事と選択肢、右=年の流れと大会の途中経過。
    ページ全体は動かさず、それぞれの段の中だけを動かす */
 @media (min-width: 1200px) {
   .md-app { max-width: 1680px; height: 100vh; display: flex; flex-direction: column; padding: 0 24px; }
@@ -272,9 +273,10 @@
   .md-app > .md-main, .md-app > .md-help, .md-app > .md-open { flex: 1; min-height: 0; overflow-y: auto; }
   .md-app .md-main { display: grid; grid-template-columns: minmax(240px, .75fr) minmax(0, 1.35fr) minmax(340px, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr); column-gap: 32px; overflow: hidden; }
-  .md-app .md-log { grid-column: 1; grid-row: 3; overflow-y: auto; padding: 8px 16px 16px 0; border-right: 1px solid rgba(29, 28, 26, .25); }
+  .md-app .md-main { grid-template-columns: minmax(330px, .95fr) minmax(0, 1.35fr) minmax(240px, .7fr); }
+  .md-app .md-side { grid-column: 1; grid-row: 3; position: static; max-height: none; overflow-y: auto; padding: 8px 16px 16px 0; border-right: 1px solid rgba(29, 28, 26, .25); }
   .md-app .md-story { grid-column: 2; grid-row: 3; overflow-y: auto; padding: 0 8px 16px 0; }
-  .md-app .md-side { grid-column: 3; grid-row: 3; position: static; max-height: none; overflow-y: auto; padding: 8px 8px 16px 0; }
+  .md-app .md-log { grid-column: 3; grid-row: 3; overflow-y: auto; padding: 8px 0 16px 16px; border-left: 1px solid rgba(29, 28, 26, .25); }
   .md-app .md-figure .md-photo { max-height: 260px; }
   .md-app .md-stage-end { font-size: 22px; }
 }
@@ -287,21 +289,32 @@
   .md-app .flow li.md-stage-old svg { width: 18px; height: auto; vertical-align: -4px; margin-right: 4px; }
   .md-app .flow li:not(.old) { color: var(--ink); font-weight: 700; }
 }
-/* スマホ(幅960px未満): 上の帯(題字・日付)と、下の選択肢をいつも見せる(2026-12-09 サトシさんの案)。
-   記事はそのあいだで動く。選択肢が多いときは、下の帯の中だけを動かす */
+/* スマホ(幅960px未満): 要点の帯(年齢・状態・大事な能力・スキル)を上に貼りつけて、いつも見せる(2026-12-09 サトシさんの依頼)。
+   選択肢は記事のすぐ下。選ぶと画面の一番上に戻る */
 @media (max-width: 959px) {
-  .md-app { padding-bottom: calc(46vh + 16px); }
-  .md-app > .md-head { position: sticky; top: 0; z-index: 3; background: var(--paper); padding: 4px 0; }
-  .md-app .md-title { font-size: 18px; }
+  .md-app > .md-head { padding: 8px 0 4px; }
+  .md-app .md-title { font-size: 20px; }
   .md-app .md-ear { padding: 2px 4px; }
   .md-app .md-ear b { font-size: 13px; }
-  .md-app .md-date { position: sticky; top: 52px; z-index: 3; background: var(--paper); }
-  .md-app .md-choices { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; max-height: 46vh; overflow-y: auto; margin: 0;
-    padding: 8px 12px 12px; gap: 8px; background: var(--paper); border-top: 4px solid var(--ink); box-shadow: 0 -4px 12px rgba(29, 28, 26, .15); }
+  .md-app .md-main .md-dash { position: sticky; top: 0; z-index: 3; width: 100%; margin: 0; padding: 4px 0 6px; border-bottom: 2px solid var(--ink); box-shadow: -16px 0 var(--paper), 16px 0 var(--paper), 0 8px 8px -6px rgba(29, 28, 26, .2); }
   .md-app .md-choice { padding: 6px 12px; min-height: 44px; box-shadow: 3px 3px 0 var(--ink); }
   .md-app .md-choice b { font-size: 15px; }
   .md-app .md-choice small { margin-top: 2px; font-size: 12px; }
+  .md-app .md-choices { margin-top: 16px; }
 }
+/* 要点の帯 */
+.md-app .md-dash { display: grid; gap: 4px; width: 100%; padding: 4px 0; font: inherit; font-size: 13px; line-height: 1.4; text-align: left; color: var(--ink); background: var(--paper); border: 0; border-bottom: 1px solid var(--ink); cursor: pointer; }
+.md-app .md-dash-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.md-app .md-dash-age { font-family: var(--mincho); font-size: 18px; }
+.md-app .md-dash-v { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.md-app .md-dash-v .md-meter { width: 32px; margin: 0 0 0 4px; }
+.md-app .md-dash-sk { gap: 4px; }
+.md-app .md-dash-sk i { font-style: normal; font-size: 12px; padding: 0 6px; border: 1px solid rgba(29, 28, 26, .4); }
+.md-app .md-dash-sk i.md-dash-t { border-color: var(--gold); }
+.md-app .md-dash-sk i.md-dash-none { border: 0; color: var(--sub); }
+.md-app .md-dash-more { margin-left: auto; font-size: 11px; color: var(--sub); white-space: nowrap; }
+/* パソコンでは自分の状態の段がいつも見えるので、要点の帯は出さない */
+@media (min-width: 960px) { .md-app .md-dash { display: none; } }
 /* 選ぶ前の予告(2026-12-09) */
 .md-app .md-fx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
 .md-app .md-fx i { font-style: normal; font-size: 11px; line-height: 1.5; padding: 0 6px; white-space: nowrap; }

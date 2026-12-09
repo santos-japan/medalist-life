@@ -239,7 +239,10 @@
   const TIER_W = { S: 4, A: 3, B: 2, C: 1.5, D: 1 };
   function parentPick(s) {
     const a = s.a;
-    const okSex = o => { const wf = MD.data.womenFrom(o.sportKey); return a.sex === "M" || (wf != null && wf <= a.year + 15); };
+    // 男子は、男子の種目が近く行われる区分だけ(2026-12-09 男の子にソフトボールを勧めていたため)
+    // 子どもが14歳を過ぎても大会がある競技だけ(芸術競技のように、育つ前に大会が終わる競技は勧めない)
+    const later = o => editionsOfSport(o.sportKey).some(e => e.year >= a.year + 10 && !e.cancelled && editionKinds(e).has(o.kindKey));
+    const okSex = o => { if (!later(o)) return false; if (a.sex === "M") return menSoon(o, a.year + 10); const wf = MD.data.womenFrom(o.sportKey); return wf != null && wf <= a.year + 15; };
     const all = sportOptions(a.year).filter(okSex);
     // 始める目安が 9 歳以下の区分。その時代に無ければ 12 歳以下まで広げる
     let pool = all.filter(o => startAge(o.sportKey, a.sex) <= 9);
@@ -483,9 +486,13 @@
     const tooOld = tooOldFor(a, a.sportKey) || (s.nodes || 0) >= MAX_NODES;
     const canSwitch = (s.nodes || 0) < MAX_NODES && switchOptions(Object.assign({}, a, { age: a.age + 1 }), a.year + 1).length > 0;
     s.nextGames = nxt;
+    // この区分の大会が終わった(データの先にはまだ大会がある)か。例: 芸術競技は1948年が最後(2026-12-09 12歳で「データがない」と出ていた)
+    const sp = MD.data.sport(a.sportKey), season = sp && sp.seasons[0];
+    s.kindEnded = !nxt && MD_DATA.editions.editions.some(e => e.year > s.games.year && (!season || e.season === season));
     setNode(s, "decide", [
-      { id: "continue", label: "現役を続ける", note: nxt ? "同じ競技で" + nxt.year + "年の大会を目指す" : "これより先の大会はまだない", disabled: !nxt || tooOld },
-      { id: "switch", label: "別の競技に転向する", note: "体の力は残る。専門技術はほぼ一から", disabled: !canSwitch || !nxt },
+      { id: "continue", label: "現役を続ける", note: nxt ? "同じ競技で" + nxt.year + "年の大会を目指す" : s.kindEnded ? "この種目の世界大会は、もう行われない" : "これより先の大会はまだない", disabled: !nxt || tooOld },
+      // 今の競技の大会が終わっても、ほかの競技へは移れる(前は今の競技の次の大会が無いと選べなかった)
+      { id: "switch", label: "別の競技に転向する", note: "体の力は残る。専門技術はほぼ一から", disabled: !canSwitch },
       { id: "retire", label: "引退する", note: "引き際も、選択の一部" },
     ]);
   }

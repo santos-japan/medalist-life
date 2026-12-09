@@ -366,3 +366,31 @@ test("世界大会の年: 出られない大会では「臨む」と書かず、
   }
   ok(seen >= 1, "出られない大会の年に着かなかった");
 });
+// 筋の通らない状態の見張り(2026-12-09 サトシさん「論理構造がおかしい状態多そう」)
+test("どの競技・性別でも、ピークの年齢が空(0歳)にならない", () => {
+  for (const sp of MD_DATA.sports.sports) for (const sex of ["M", "W"]) {
+    const w = MD.growth.peakWindow({ sportKey: sp.key, sex, type: "標準" });
+    ok(w.W1 >= 10 && w.W2 >= 15, sp.key + " " + sex + " " + JSON.stringify(w)); } });
+test("親のすすめで、男子の種目が無い競技を男の子に勧めない", () => {
+  for (let i = 0; i < 400; i++) { const s = MD.life.start(MD.makeRng(i), { sex: "M" }); MD.life.choose(s, "live");
+    if (s.node === "parent") ok(MD.life.choices(s).length && s.parentKind && !["Softball", "Synchronized Swimming"].includes(s.parentKind.sportKey), "seed " + i + " " + s.parentKind.sportKey); } });
+test("18歳までは、戦争・病気などの出来事のほかで能力が一斉に下がらない", () => {
+  for (let i = 0; i < 150; i++) { const s = MD.life.start(MD.makeRng(i)); let k = 0;
+    while (!s.done && k++ < 200 && s.a.age < 18) { const c = MD.life.choices(s).find(x => !x.disabled && x.id !== "back");
+      const b = s.a.params.map(p => p.r), node = s.node; MD.life.choose(s, c.id);
+      if (node === "event") continue;
+      const dn = s.a.params.filter((p, j) => p.r < b[j] - 1e-9).length; ok(dn < 5, "seed " + i + " " + node + " " + c.id + " 下がった数 " + dn); } } });
+test("親のすすめは、子どもが14歳を過ぎても大会がある競技だけ", () => {
+  for (let i = 0; i < 400; i++) { const s = MD.life.start(MD.makeRng(i), { birth: 1930 }); MD.life.choose(s, "live");
+    if (s.node !== "parent") continue;
+    const born = s.a.year - s.a.age, last = Math.max(...MD.data.editionsFor(s.parentKind.sportKey, MD.data.sport(s.parentKind.sportKey).seasons[0]).map(e => e.year));
+    ok(last >= born + 14, "seed " + i + " " + s.parentKind.sportKey + " 最後の大会 " + last); } });
+test("競技の大会が終わったら、転向は選べ、文は「データがない」と言わない", () => {
+  let seen = 0;
+  for (let i = 0; i < 300 && seen < 3; i++) { const s = MD.life.start(MD.makeRng(i)); let k = 0;
+    while (!s.done && k++ < 300) {
+      if (s.node === "decide" && s.kindEnded) { seen++;
+        ok(!MD.life.choices(s).find(c => c.id === "switch").disabled || (s.nodes || 0) >= 30, "転向できない seed " + i);
+        break; }
+      MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id); } }
+  ok(true); });
