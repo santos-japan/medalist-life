@@ -78,7 +78,7 @@ def test_no_banned_words(self):
     for w in ("オリンピック", "オリンピアン", "Olympic"): self.assertNotIn(w, text)
 ```
 - [ ] **Step 2: 失敗を確認** — `python -m unittest tests.prep.test_countries_ja` が ImportError
-- [ ] **Step 3: 実装** — csv の 209 行を書き、`build_countries_ja.main() -> int` で json を書く。`build_js.py` の CORE に `"countriesJa": "countries_ja.json"` を足す
+- [ ] **Step 3: 実装** — csv の 207 行を書き(実行時に数えると、まとめた国は 207 だった)、`build_countries_ja.main() -> int` で json を書く。`build_js.py` の CORE に `"countriesJa": "countries_ja.json"` を足す
 - [ ] **Step 4: 合格を確認** — Python の全テスト OK
 - [ ] **Step 5: コミット** — `git commit -m "feat: 国名の日本語(時代ごとの名前つき)"`
 
@@ -165,7 +165,7 @@ test("大会データの先が無いときの引退文", () => { const s = MD.li
 function athleteState(lvSelf) { const s = MD.life.start(MD.makeRng(5)); s.a.age = 20; s.a.sportKey = "Swimming"; s.a.kindKey = "Swimming";
   s.a.tags["自己管理"] = lvSelf; s.a.fatigue = 42; return s; }
 test("自己管理が低いと疲れは概数", () => { for (let i = 0; i < 20; i++) { const v = MD.status.view(athleteState(1), MD.makeRng(i));
-  ok(/^およそ \d+$/.test(v.fatigue)); const n = +v.fatigue.split(" ")[1]; ok(n % 5 === 0 && Math.abs(n - 42) <= 8, v.fatigue); } });   // 5 刻みの丸め(最大 2.5)+ ずらし(最大 5)
+  ok(/^およそ \d+$/.test(v.fatigue)); const n = +v.fatigue.split(" ")[1]; ok(n % 5 === 0 && Math.abs(n - 42) <= 5, v.fatigue); } });   // 実際の値から ±5 の中の 5 刻み(§7.4 の「最大 5 ずれる」)
 test("自己管理が高いと正確", () => eq(MD.status.view(athleteState(3), MD.makeRng(1)).fatigue, "42"));
 test("16能力が出て、上限は出ない", () => { const v = MD.status.view(athleteState(3), MD.makeRng(1)); eq(v.params.length, 16);
   ok(v.params.every(p => "SABCDE".includes(p.rank) && Number.isInteger(p.value))); ok(v.params.every(p => !("C" in p) && !("r" in p))); });
