@@ -286,14 +286,15 @@ test("遊び方: 見出しで分かれ、最後はシェアの話", () => {
   const lis = root.querySelectorAll(".md-help li");
   ok(/SNSでシェア/.test(lis[lis.length - 1].textContent), lis[lis.length - 1].textContent); root.remove();
 });
-test("紙面: 誕生の画面に、時代に合った画風の画像と縦書きの年が出る", () => {
+test("紙面: 誕生の画面に、時代に合った画風の画像と日付の欄が出る", () => {
   const root = document.createElement("div"); document.body.appendChild(root);
   const app = MD.app.mount(root, { seed: 5, instant: true, base: "../../" });
   const y = app.state.a.year, era = y <= 1968 ? "e1" : y <= 1999 ? "e2" : "e3";
   const img = root.querySelector(".md-screen img.md-photo");
   ok(img && img.getAttribute("src").endsWith("images/scenes/birth-" + era + ".webp"), img && img.getAttribute("src"));
   ok(img.alt.length > 0);
-  ok(/^[〇一二三四五六七八九]{4}年$/.test(root.querySelector(".md-tate").textContent), root.querySelector(".md-tate").textContent);
+  ok(/^[〇一二三四五六七八九]{4}年$/.test(root.querySelector(".md-date span").textContent), root.querySelector(".md-date").textContent);
+  eq(root.querySelector(".md-no").textContent, "1");
   root.remove();
 });
 test("紙面: 同じ場面が続くときは画像を出さず、場面が変わると出す", () => {
@@ -345,4 +346,47 @@ test("競技の一覧: おすすめの印が画面に出る", () => {
     root.remove();
   }
   ok(false, "競技の一覧に着かなかった");
+});
+
+test("紙面その3: 年表の帯、能力の横棒、号外とメダルの印", () => {
+  for (let seed = 1; seed < 80; seed++) {
+    const root = document.createElement("div"); document.body.appendChild(root);
+    const app = MD.app.mount(root, { seed, instant: true, base: "../../" }), prng = MD.makeRng(seed); let k = 0;
+    eq(root.querySelectorAll(".md-params .md-bar").length, MD.PARAMS.length);
+    while (!app.state.done && k++ < 400) {
+      const cs = MD.life.choices(app.state).filter(c => !c.disabled && c.id !== "back");
+      app.click(MD.policies.good(cs, app.state, prng));
+      if (app.state.node === "decide" && app.state.gamesResult.results.some(r => r.color)) {
+        ok(root.querySelector(".md-extra"), "号外の帯"); ok(root.querySelector(".md-medal svg"), "メダルの印");
+        const dots = root.querySelectorAll(".md-band .md-dot");
+        ok(dots.length >= 2, "年表の点 " + dots.length); ok(root.querySelector(".md-band .md-dot.g, .md-band .md-dot.s, .md-band .md-dot.b"), "メダルの色の点");
+        root.remove(); return;
+      }
+      if (app.state.node === "decide") ok(!root.querySelector(".md-extra"), "メダルなしで号外");
+    }
+    root.remove();
+  }
+  ok(false, "メダルの大会に着かなかった");
+});
+test("紙面その3: 2人目の人生は第2号", () => {
+  const root = document.createElement("div"); document.body.appendChild(root);
+  const app = MD.app.mount(root, { seed: 2, instant: true, base: "../../" }); let k = 0;
+  while (!app.state.done && k++ < 400) { const bs = [...root.querySelectorAll("button[data-id]:not(:disabled)")].filter(b => b.dataset.id !== "back"); app.click(bs[bs.length - 1].dataset.id); }
+  app.click("ui:again"); eq(root.querySelector(".md-no").textContent, "2"); root.remove();
+});
+test("絵と文: 出られなかった大会は画像なし、10・12歳は子どもの画像、代わりの画像は説明も合わせる", () => {
+  const S = MD.app.sceneOf;
+  eq(S({ node: "decide", gamesResult: { gate: "boycott", results: [] } }), null);
+  eq(S({ node: "decide", gamesResult: { gate: "ok", results: [{ color: null }] } }), "games");
+  eq(S({ node: "decide", gamesResult: { gate: "ok", results: [{ color: "g" }] } }), "podium");
+  eq(S({ node: "growthA" }), "child"); eq(S({ node: "growthB" }), "child");
+  const p = MD.app.photoOf("podium", 1985, "");
+  ok(p.src.endsWith("games-e2.webp"), p.src); eq(p.alt, "世界大会の観客席"); eq(p.scene, "games");
+});
+test("年の流れ: フィギュアスケートの選手に、1972年の夏の大会は書かない", () => {
+  const s = MD.life.start(MD.makeRng(1), { birth: 1945, countryKey: "usa" });
+  s.a.sportKey = "Figure Skating"; s.a.kindKey = MD.life.sportOptions(1960).find(o => o.sportKey === "Figure Skating").kindKey;
+  const e = { year: 1972, age: 27, notes: [{ t: "games", season: "Summer", cancelled: false, absent: false, mine: false, held: false }] };
+  const line = MD.text.yearLine(e, null, s, { name: { first: "", last: "A", full: "A" }, rng: MD.makeRng(2) });
+  ok(!/夏の世界大会/.test(line), line);
 });

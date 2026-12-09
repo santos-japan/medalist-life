@@ -40,17 +40,25 @@
     switch (s.node) {
       case "birth": return "birth";
       case "parent": case "child": case "lower": return "child";
-      case "growthA": case "growthB": case "sport": case "train": case "injury": return "train";
+      case "growthA": case "growthB": return "child";   // 10・12歳は子どもの画像(大人の選手の画像だと文と合わない)
+      case "sport": case "train": case "injury": return "train";
       case "entries": return "games";
-      case "decide": return s.gamesResult && s.gamesResult.results.some(r => r.color) ? "podium" : "games";
+      case "decide": {   // 出られなかった大会(ボイコット・中止・落選など)は、観客の画像だと文と合わないので出さない
+        const g = s.gamesResult;
+        if (!g || g.gate !== "ok") return null;
+        return g.results.some(r => r.color) ? "podium" : "games";
+      }
       case "retired": return "retire";
       default: return null;   // 出来事などは画像なし
     }
   }
-  function sceneFile(scene, year, base) {
+  function sceneFile(scene, year, base) { return photoOf(scene, year, base).src; }
+  // 画像のファイルと説明。まだ無い画像を代わりの画像にしたときは、説明も代わりの画像のものにする
+  function photoOf(scene, year, base) {
     let f = scene === "opening" ? "opening" : scene + "-" + eraOf(year);
     f = MISSING[f] || f;
-    return (base || "") + "images/scenes/" + f + ".webp";
+    const real = f === "opening" ? "opening" : f.replace(/-e\d$/, "");
+    return { src: (base || "") + "images/scenes/" + f + ".webp", alt: SCENE_ALT[real], scene: real };
   }
   // 年を漢数字で(縦書きの年の欄)
   const KAN = "〇一二三四五六七八九";
@@ -65,9 +73,10 @@
 
     root.classList.add("md-app");
     root.innerHTML =
-      '<header class="md-head"><span class="md-title">メダリストの一生</span><small class="md-head-sub">特別記録面</small>' +
-      '<button type="button" class="md-help-btn" aria-label="遊び方">?</button></header>' +
-      '<div class="md-main"><p class="md-now"></p><ol class="flow"></ol><div class="md-stages"></div>' +
+      // 題字(紙面その3、2026-12-09 サトシさん採用): 左の耳に「第○号」(このページで何人目の人生か)、右の耳は遊び方のボタン
+      '<header class="md-head"><div class="md-ear">第<b class="md-no">1</b>号</div><span class="md-title">メダリストの一生</span>' +
+      '<button type="button" class="md-ear md-help-btn" aria-label="遊び方">遊び<b>方</b></button></header>' +
+      '<div class="md-main"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div><ol class="flow"></ol><div class="md-stages"></div>' +
       '<article class="md-screen"></article><div class="md-choices"></div>' +
       '<details class="md-status"><summary>自分の状態</summary><div class="md-status-body"></div></details>' +
       '<section class="md-lives"></section></div>' +
@@ -131,18 +140,44 @@
     }
 
     // ---- 描く ----
-    function nowLine() {
+    // 日付の欄: 年(漢数字)・国と競技・年齢の3つ。長い国名や英語でも折り返せるように、真ん中だけ伸び縮みさせる
+    function dateHtml(year, age) {
       const a = app.state.a;
-      const parts = [a.year + "年", a.age + "歳", MD.names.countryName(a.countryKey, a.year)];
-      if (a.kindKey) parts.push(MD.life.kindJa(a.kindKey));
-      return parts.join("・");
+      const mid = MD.names.countryName(a.countryKey, year) + (a.kindKey ? "・" + MD.life.kindJa(a.kindKey) : "");
+      return "<span>" + kanYear(year) + "</span><span>" + esc(mid) + "</span><span>" + age + "歳</span>";
     }
-    function articleHtml(t, photo) {
-      return '<span class="md-label">' + esc(t.label) + "</span>" +
-        '<div class="md-lead"><h2' + (t.article ? ' class="md-article"' : "") + ">" + esc(t.title) + "</h2>" +
-        '<span class="md-tate">' + kanYear(app.state.a.year) + "</span></div>" +
-        (photo ? '<img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '">' : "") +
-        t.body.map(b => "<p>" + esc(b) + "</p>").join("") +
+    // 年表の帯: 生まれた年から(今の年 + 4)まで。出た大会の年に点(メダルは色)、今の年は黒い点
+    function bandHtml() {
+      const a = app.state.a, y0 = a.birth, y1 = Math.max(a.year + 4, y0 + 20);
+      const x = y => (4 + 92 * (y - y0) / (y1 - y0)).toFixed(1) + "%";
+      const best = {};
+      const RANK = { g: 3, s: 2, b: 1 };
+      a.records.forEach(r => { const c = RANK[r.result] ? r.result : ""; if (!(r.year in best) || (RANK[c] || 0) > (RANK[best[r.year]] || 0)) best[r.year] = c; });
+      let h = '<div class="md-band-line"></div>';
+      for (const y in best) h += '<span class="md-dot ' + best[y] + '" style="left:' + x(+y) + '"></span>';
+      h += '<span class="md-dot now" style="left:' + x(a.year) + '"></span>';
+      h += '<em style="left:' + x(y0) + '">' + y0 + "</em>" + (a.year - y0 >= 8 ? '<em style="left:' + x(a.year) + '">' + a.year + "</em>" : "");
+      return h;
+    }
+    // メダルの印(金銀銅の色だけ、3色の決まりの例外。2026-12-09 サトシさん OK)
+    const MEDAL_FILL = { g: "#b8902f", s: "#9b9a95", b: "#9c6a3c" };
+    const medalSvg = c => '<svg width="44" height="58" viewBox="0 0 56 72" role="img" aria-label="' + COLOR[c] + '"><path d="M14 0h10l6 22H20zM42 0H32l-6 22h10z" fill="#1d1c1a"/>' +
+      '<circle cx="28" cy="46" r="24" fill="' + MEDAL_FILL[c] + '"/><circle cx="28" cy="46" r="18" fill="none" stroke="#ebe8e1" stroke-width="1.5"/></svg>';
+    // 最初の字を大きくするのは、日本語の字で始まる段落だけ(数字や英字の名前で始まると形が崩れるため)
+    const dropOk = t => /^[\u3040-\u30ff\u4e00-\u9fff]/.test(t);
+    function articleHtml(t, photo, extra) {
+      const s = app.state, won = extra ? s.gamesResult.results.filter(r => r.color) : [];
+      const img = !photo ? "" : photo.scene === "train"
+        // 練習の写真は小さく右に置き、文を回り込ませる
+        ? '<figure class="md-float"><img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '"><figcaption>▲ ' + esc(photo.alt) + "</figcaption></figure>"
+        : '<figure class="md-figure"><img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '"><figcaption>▲ ' + esc(photo.alt) + "。" + s.a.year + "年</figcaption></figure>";
+      return (extra ? '<div class="md-extra"><strong>号外</strong><small>' + kanYear(s.gamesResult.year) + "の世界大会</small></div>" : '<span class="md-label">' + esc(t.label) + "</span>") +
+        "<h2" + (extra ? ' class="md-huge"' : t.article ? ' class="md-article"' : "") + ">" + esc(t.title) + "</h2>" +
+        (extra ? '<div class="md-medal">' + won.map(r => medalSvg(r.color)).join("") + "<p>" + esc(won.map(r => COLOR[r.color]).join("・")) + "<br>" +
+          esc(MD.names.countryName(s.a.countryKey, s.a.year) + "・" + s.a.age + "歳") + "</p></div>" : "") +
+        img +
+        t.body.map((b, i) => "<p" + (i === 0 && photo && photo.scene !== "train" && dropOk(b) ? ' class="md-drop"' : "") + ">" + esc(b) + "</p>").join("") +
+        (photo && photo.scene === "train" ? '<div class="md-clear"></div>' : "") +
         (t.tip ? '<aside class="md-tip"><span class="md-tip-label">実は…</span><p>' + esc(t.tip) + "</p></aside>" : "");
     }
     function resultHtml() {
@@ -164,12 +199,18 @@
         (v.country ? "・" + esc(v.country) : "") + "</p>" +
         // スキルを能力(パラメータ)より上に出す(2026-12-09 サトシさんの依頼)
         (v.tags.length ? '<p class="md-sub md-tags">スキル:' + v.tags.map(t => esc(t.name) + " Lv" + t.lv).join("・") + "</p>" : "") +
-        '<table class="md-params">' + v.params.map(p => "<tr><td>" + p.name + "</td><td>" + p.shown + "</td><td>" + (p.rank || "") +
-          '</td><td class="md-sub">' + p.word + "</td></tr>").join("") + "</table>";
+        // 能力は横棒(紙面その3)。棒の長さは、自分の能力の一番高い値を 100% にした割合。限界は 100%
+        (() => { const num = p => p.shown === "限界" ? null : Number(p.shown);
+          const max = Math.max(1, ...v.params.map(num).filter(x => x != null));
+          return '<div class="md-params">' + v.params.map(p => { const w = num(p) == null ? 100 : Math.round(100 * num(p) / max);
+            return '<span class="md-pn">' + p.name + '</span><span class="md-bar"><i style="width:' + w + '%"></i></span><span class="md-pv">' + p.shown +
+              (p.rank ? " " + p.rank : "") + '</span><span class="md-pw">' + p.word + "</span>"; }).join("") + "</div>"; })();
     }
     function render() {
       const s = app.state, c = ctx();
-      $(".md-now").textContent = nowLine();
+      $(".md-date").innerHTML = dateHtml(s.a.year, s.a.age);
+      $(".md-band").innerHTML = bandHtml();
+      $(".md-no").textContent = lifeNo + 1;
       let html = "";
       // 画像は場面が変わったときだけ(同じ節目を描き直すときは前と同じにする)
       const scene = sceneOf(s);
@@ -178,9 +219,11 @@
         if (scene) app.lastScene = scene;
         app.sceneNodes = s.nodes || 0; app.sceneLife = lifeNo;
       }
-      let photo = app.showPhoto ? { src: sceneFile(scene, s.a.year, opts.base), alt: SCENE_ALT[scene], scene } : null;
+      let photo = app.showPhoto ? photoOf(scene, s.a.year, opts.base) : null;
       if (s.done && s.a.died) { html += articleHtml(MD.text.obituary(s, c), photo); photo = null; }
-      html += articleHtml(MD.text.screen(s, c), photo);
+      // メダルを取った大会のあとは「号外」の紙面にする
+      const extra = s.node === "decide" && s.gamesResult && s.gamesResult.results.some(r => r.color);
+      html += articleHtml(MD.text.screen(s, c), photo, extra);
       if (s.done) html += resultHtml();
       $(".md-screen").innerHTML = html;
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
@@ -238,7 +281,7 @@
             const li = document.createElement("li");
             li.innerHTML = '<span class="md-yr">' + e.year + "年(" + e.age + "歳)</span>" + esc(MD.text.yearLine(e, prev, s, ctx()));
             flow.appendChild(li);
-            $(".md-now").textContent = e.year + "年・" + e.age + "歳";
+            $(".md-date").innerHTML = dateHtml(e.year, e.age);
           } });
         }
       }
@@ -256,5 +299,5 @@
     return app;
   }
 
-  MD.app = { mount };
+  MD.app = { mount, sceneOf, photoOf };
 })(window.MD);

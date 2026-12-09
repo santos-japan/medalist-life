@@ -110,7 +110,9 @@
     for (const e of gamesIn(a.year)) {
       notes.push({ t: "games", season: e.season, cancelled: !!e.cancelled,
         absent: !e.cancelled && !MD.data.participates(a.countryKey, e),
-        mine: !e.cancelled && !!a.kindKey && editionKinds(e).has(a.kindKey) });
+        mine: !e.cancelled && !!a.kindKey && editionKinds(e).has(a.kindKey),
+        // その大会で自分の競技が行われたか(フィギュアのように夏と冬の両方で行われた競技の季節を、年ごとに正しく出すため)
+        held: !!a.sportKey && [...editionKinds(e)].some(k => MD.defs.sportOf(k) === a.sportKey) });
     }
     return notes;
   }

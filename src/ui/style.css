@@ -3,6 +3,7 @@
    記事と選択肢は明朝体、状態の表や遊び方はゴシック体。 */
 .md-app {
   --ink: #1d1c1a; --sub: #5d5952; --label: #77705f; --paper: #ebe8e1;
+  --gold: #b8902f; --silver: #9b9a95; --bronze: #9c6a3c;   /* 金銀銅だけ、3色の決まりの例外(2026-12-09 サトシさん OK) */
   --mincho: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
   box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 0 16px 48px;
   color: var(--ink); background: var(--paper);
@@ -14,16 +15,44 @@
 .md-app [hidden] { display: none !important; }
 /* 日本語を言葉の切れ目で折り返す(対応しないブラウザでは今までどおり) */
 .md-app h2, .md-app .md-open-line, .md-app .md-open-title { word-break: auto-phrase; }
-.md-app .md-head { display: flex; align-items: baseline; gap: 16px; margin-top: 16px; padding: 8px 0; border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); }
-.md-app .md-title { font-family: var(--mincho); font-size: 22px; font-weight: 700; letter-spacing: .08em; }
-.md-app .md-head-sub { flex: 1; font-size: 12px; color: var(--sub); }
+/* 題字(紙面その3): 左右の耳と、下の太い線。耳の幅は中身に合わせる(英語でも崩れないように固定しない) */
+.md-app .md-head { display: grid; grid-template-columns: minmax(48px, auto) 1fr minmax(48px, auto); align-items: center; gap: 8px; padding: 16px 0 8px; border-bottom: 4px solid var(--ink); }
+.md-app .md-title { font-family: var(--mincho); font-size: 24px; font-weight: 800; letter-spacing: .1em; text-align: center; line-height: 1.2; }
+.md-app .md-ear { padding: 4px; font-family: var(--mincho); font-size: 10px; line-height: 1.3; text-align: center; color: var(--sub); background: transparent; border: 1px solid var(--ink); }
+.md-app .md-ear b { display: block; font-size: 15px; color: var(--ink); }
+.md-app button.md-ear { cursor: pointer; font-weight: 400; }
+.md-app .md-date { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin: 0; padding: 4px 0; font-family: var(--mincho); font-size: 11px; color: var(--sub); border-bottom: 1px solid var(--ink); }
+.md-app .md-date span:nth-child(2) { flex: 1; text-align: center; }
+/* 年表の帯 */
+.md-app .md-band { position: relative; height: 32px; margin: 8px 0 0; border-bottom: 1px solid var(--ink); }
+.md-app .md-band-line { position: absolute; left: 0; right: 0; top: 14px; border-top: 1px dashed var(--sub); }
+.md-app .md-dot { position: absolute; top: 9px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--paper); border: 1px solid var(--ink); }
+.md-app .md-dot.now { background: var(--ink); }
+.md-app .md-dot.g { background: var(--gold); border-color: var(--gold); }
+.md-app .md-dot.s { background: var(--silver); border-color: var(--silver); }
+.md-app .md-dot.b { background: var(--bronze); border-color: var(--bronze); }
+.md-app .md-band em { position: absolute; top: 20px; font-style: normal; font-size: 9px; color: var(--sub); transform: translateX(-50%); }
 .md-app .md-screen, .md-app .md-choices, .md-app .flow, .md-app .md-stages, .md-app .md-open { font-family: var(--mincho); line-height: 1.4; }
-/* 見出しと縦書きの年 */
-.md-app .md-lead { display: grid; grid-template-columns: 1fr 32px; gap: 8px; align-items: start; }
-.md-app .md-tate { writing-mode: vertical-rl; font-size: 14px; letter-spacing: .12em; padding-left: 8px; border-left: 1px solid var(--ink); color: var(--label); }
-/* 場面の画像。紙に刷った写真のように、細い墨の枠で囲む */
-.md-app .md-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 16px 0; border: 1px solid var(--ink); background: var(--sub); }
-.md-app .md-help-btn { width: 32px; height: 32px; border: 1px solid var(--sub); border-radius: 50%; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+/* 場面の画像。大きい写真は紙面の端から端まで、練習の写真は小さく右に置いて文を回り込ませる */
+.md-app figure { margin: 0; }
+.md-app .md-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--sub); }
+.md-app .md-figure { margin: 8px 0 4px; }
+.md-app .md-figure .md-photo { border: 1px solid var(--ink); }
+.md-app figcaption { margin: 4px 0 12px; font-size: 11px; line-height: 1.35; color: var(--sub); }
+.md-app .md-float { float: right; width: 42%; margin: 4px 0 4px 12px; }
+.md-app .md-float .md-photo { border: 1px solid var(--ink); }
+.md-app .md-float figcaption { margin: 2px 0 0; font-size: 10px; text-align: right; }
+.md-app .md-clear { clear: both; }
+/* 本文の最初の1文字を大きく(日本語の字で始まる段落だけ) */
+.md-app .md-drop::first-letter { float: left; font-size: 46px; line-height: 1; margin: 2px 6px 0 0; font-weight: 800; }
+/* 号外: 黒地に白抜きの帯、特大の見出し、メダルの印 */
+.md-app .md-extra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 8px; margin: 12px 0 0; padding: 6px 12px; background: var(--ink); color: var(--paper); font-family: var(--mincho); }
+.md-app .md-extra strong { font-size: 30px; letter-spacing: .3em; font-weight: 800; }
+.md-app .md-extra small { font-size: 11px; color: var(--paper); }
+.md-app h2.md-huge { margin: 12px 0 4px; font-size: 34px; line-height: 1.2; font-weight: 800; }
+.md-app .md-medal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
+.md-app .md-medal svg { flex: none; }
+.md-app .md-medal p { margin: 0; font-size: 14px; color: var(--sub); }
 .md-app .md-now { margin: 8px 0; font-size: 13px; color: var(--sub); }
 .md-app .flow { list-style: none; margin: 0 0 8px; padding: 0; font-size: 15px; }
 .md-app .flow li { margin: 0 0 8px; color: var(--ink); }
@@ -37,9 +66,14 @@
 .md-app .md-sub, .md-app small { color: var(--sub); font-size: 14px; }
 .md-app .md-medals { font-size: 18px; font-weight: 700; }
 .md-app .md-choices { display: grid; gap: 8px; margin: 16px 0; }
+/* 選択肢: 押せる札に見えるように、墨の枠と、右下にずらした影(押すと影が消えて沈む)。2026-12-09 サトシさんの依頼 */
+.md-app .md-choices { gap: 12px; padding-top: 12px; border-top: 4px solid var(--ink); }
 .md-app .md-choice { display: block; width: 100%; min-height: 48px; padding: 12px 16px; text-align: left; font: inherit;
-  color: var(--ink); background: transparent; border: 0; border-top: 1px solid var(--ink); border-radius: 0; cursor: pointer; }
-.md-app .md-choice:hover:not(:disabled) { background: rgba(29, 28, 26, .06); }
+  color: var(--ink); background: #f7f5f0; border: 2px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); cursor: pointer;
+  transition: transform .08s, box-shadow .08s; }
+.md-app .md-choice:hover:not(:disabled) { background: #fffdf8; }
+.md-app .md-choice:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.md-app .md-choice:disabled { box-shadow: none; border-style: dashed; }
 .md-app button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .md-app .md-choice b { display: block; font-size: 17px; }
 .md-app .md-choice small { display: block; margin-top: 4px; }
@@ -49,10 +83,16 @@
 .md-app table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; table-layout: fixed; }
 .md-app th, .md-app td { padding: 4px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(29, 28, 26, .15); }
 .md-app th { font-weight: 400; font-size: 13px; color: var(--label); }
-.md-app .md-params td:nth-child(1) { width: 34%; }
-.md-app .md-params td:nth-child(2) { width: 14%; }
-.md-app .md-params td:nth-child(3) { width: 10%; }
-.md-app .md-params td:nth-child(4) { width: 42%; font-size: 13px; }
+/* 能力の横棒: 名前・棒・値・伸びしろ。名前の列は中身に合わせて伸びる(英語の長い名前は折り返す) */
+.md-app .md-params { display: grid; grid-template-columns: minmax(0, max-content) minmax(48px, 1fr) auto; gap: 2px 8px; align-items: center; margin: 8px 0; font-size: 12px; }
+.md-app .md-pn { max-width: 9em; }
+.md-app .md-bar { display: block; height: 8px; }
+.md-app .md-bar i { display: block; height: 100%; background: var(--ink); }
+.md-app .md-pv { text-align: right; color: var(--sub); white-space: nowrap; }
+.md-app .md-pw { grid-column: 1 / -1; margin: -2px 0 4px; font-size: 11px; color: var(--sub); }
+.md-app .md-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+/* 状態の欄は、囲み記事(二重線の枠) */
+.md-app details.md-status { padding: 8px 12px 12px; border: 3px double var(--ink); }
 .md-app .md-records td:nth-child(1), .md-app .md-records th:nth-child(1) { width: 18%; }
 .md-app .md-records td:nth-child(2), .md-app .md-records th:nth-child(2) { width: 46%; }
 .md-app .md-lives ul, .md-app .md-help ul { padding-left: 24px; }
@@ -68,7 +108,7 @@
 .md-app .md-gate-err { min-height: 1.35em; color: var(--label); font-size: 14px; }
 
 /* 「実は…」の豆知識 */
-.md-app .md-tip { margin: 16px 0 8px; padding: 8px 16px; border: 3px double var(--ink); }
+.md-app .md-tip { margin: 16px 0 8px; padding: 8px 12px; border-top: 4px solid var(--ink); border-bottom: 1px solid var(--ink); }
 .md-app .md-tip-label { display: block; font-size: 13px; font-weight: 700; color: var(--label); }
 .md-app .md-tip p { margin: 0; font-size: 14px; color: var(--sub); }
 
@@ -96,3 +136,13 @@
 
 /* 競技の一覧の「おすすめ」(今の能力に合う競技)。墨の枠の小さな札 */
 .md-app .md-rec { display: inline-block; margin-left: 8px; padding: 0 8px; font-size: 12px; font-weight: 400; line-height: 1.6; vertical-align: 2px; border: 1px solid var(--ink); }
+
+/* 英語版(段階のあと)で崩れないための指定。lang="en" のときだけ効く(2026-12-09 サトシさんの依頼)
+   - 書体: 見出しと本文は英語の明朝に近い書体、部品は Metropolis(入れるまでは似たゴシック)
+   - 字間: 日本語用に広げた字間を戻す。長い単語はハイフンで切る */
+.md-app:lang(en) { --mincho: Georgia, "Times New Roman", serif; font-family: Metropolis, "Segoe UI", "Helvetica Neue", Arial, sans-serif; hyphens: auto; }
+.md-app:lang(en) .md-title { letter-spacing: .02em; font-size: 22px; }
+.md-app:lang(en) .md-extra strong { letter-spacing: .08em; font-size: 26px; text-transform: none; }
+.md-app:lang(en) h2.md-huge { font-size: 30px; }
+.md-app:lang(en) .md-drop::first-letter { font-size: 40px; }
+.md-app:lang(en) .md-pn { max-width: 11em; }

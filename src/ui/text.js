@@ -32,7 +32,9 @@
     for (const n of entry.notes) {
       if (n.t === "war") lines.push("戦争が始まった。");
       if (n.t === "spurt") lines.push("背がぐんと伸びた。服がすぐに小さくなる。");
-      if (n.t === "games" && seasons.includes(n.season) && !n.mine) {
+      // 競技を選んだあとは、その大会で自分の競技が行われたとき(中止の大会は競技の季節)だけ書く
+      const mySeason = !a.sportKey ? seasons.includes(n.season) : n.cancelled ? seasons.includes(n.season) : n.held;
+      if (n.t === "games" && mySeason && !n.mine) {
         const season = n.season === "Winter" ? "冬の" : "夏の";
         if (n.cancelled) lines.push(season + "世界大会は、戦争で中止になった。");
         else if (n.absent) lines.push(cname(a, entry.year) + "は、" + season + "世界大会に選手を送らなかった。");
