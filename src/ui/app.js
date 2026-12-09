@@ -155,8 +155,10 @@
       '<button type="button" class="md-open-help">遊び方を見る</button></div></section>';
     const $ = sel => root.querySelector(sel);
     const help = $(".md-help"), main = $(".md-main");
-    // 広い画面では、自分の状態を最初から開いておく(右の段に収まるため)
-    if (window.matchMedia && window.matchMedia("(min-width: 960px)").matches) $(".md-status").open = true;
+    // パソコン(幅960px以上)では、自分の状態と全部の能力をいつも開いておく(閉じるボタンも出さない。2026-12-09 サトシさんの依頼)
+    const wideMq = window.matchMedia ? window.matchMedia("(min-width: 960px)") : null;
+    const openWide = () => { if (wideMq && wideMq.matches) root.querySelectorAll("details.md-status, details.md-more").forEach(d => { d.open = true; }); };
+    if (wideMq && wideMq.addEventListener) wideMq.addEventListener("change", openWide);
     const open = $(".md-open"), head = $(".md-head");
     let started = !opts.opening;
     // 遊び方を閉じたら、始まる前ならゲームを始める
@@ -411,6 +413,7 @@
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
       $(".md-dash").innerHTML = dashHtml();
+      openWide();
       if (s.node === "birth") st.open = true;
       $(".md-lives").innerHTML = livesHtml();
     }

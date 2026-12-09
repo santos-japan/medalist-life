@@ -326,3 +326,25 @@
 .md-app details.md-more summary { font-size: 13px; }
 .md-app .md-dash-sk i.md-dash-tl { border-color: var(--red); color: var(--red); }
 .md-app .md-talent { color: var(--red); font-weight: 700; }
+/* パソコン(幅960px以上): 自分の状態の段は、いつも全部を開いて見せる。閉じる見出しは出さない。
+   文字の大きさ・行の高さは画面の高さに合わせて縮み、能力16個まで1画面に収まるようにする(2026-12-09 サトシさんの依頼) */
+@media (min-width: 960px) {
+  .md-app details.md-status > summary, .md-app details.md-more > summary { display: none; }
+  .md-app details.md-status { padding: 1vh 12px; }
+  .md-app details.md-more { margin-top: .5vh; padding-top: .5vh; }
+  .md-app .md-status .md-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8vh 8px; margin: .5vh 0 1vh; }
+  .md-app .md-status .md-vital { padding: .3vh 8px; }
+  .md-app .md-status .md-vital-k { font-size: clamp(10px, 1.35vh, 12px); }
+  .md-app .md-status .md-vital-v { font-size: clamp(12px, 1.8vh, 16px); line-height: 1.3; }
+  .md-app .md-status .md-label { margin-top: 1vh; font-size: clamp(11px, 1.4vh, 13px); }
+  .md-app .md-status .md-sub { margin: .5vh 0; font-size: clamp(11px, 1.45vh, 13px); }
+  /* 能力は1行に: 名前・棒・値・伸び方 */
+  .md-app .md-status .md-params { grid-template-columns: minmax(0, max-content) minmax(40px, 1fr) auto minmax(0, max-content); gap: .25vh 8px; margin: .5vh 0;
+    font-size: clamp(10px, 1.4vh, 12px); line-height: 1.3; }
+  .md-app .md-status .md-pw { grid-column: auto; margin: 0; font-size: clamp(9px, 1.25vh, 11px); white-space: nowrap; }
+  .md-app .md-status .md-bar { height: clamp(5px, .8vh, 8px); }
+}
+@media (min-width: 1200px) {
+  /* 段の幅は画面の幅に対する割合で決める(左=状態 27%、右=年の流れ 20%、残りが記事) */
+  .md-app .md-main { grid-template-columns: minmax(300px, 27%) minmax(0, 1fr) minmax(220px, 20%); column-gap: 2%; }
+}
