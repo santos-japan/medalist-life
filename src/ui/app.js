@@ -299,7 +299,7 @@
       if (Math.abs(d.fatigue) >= 3) out.push(chip("疲れ " + sign(d.fatigue), d.fatigue > 0 ? "down" : "up"));
       if (d.funds) out.push(chip("資金 " + sign(d.funds), d.funds > 0 ? "up" : "down"));
       if (!out.length) return "";
-      return '<div class="md-delta"><span class="md-delta-k">前の選択で変わったこと</span>' + out.join("") + "</div>";
+      return '<div class="md-delta"><span class="md-delta-k">前の選択のあと、変わったこと</span>' + out.join("") + "</div>";
     }
     // 目標との距離: 代表・決勝・メダル・金の区切りの帯に、今の自分の位置(朱の三角)
     function goalHtml(a) {
@@ -312,7 +312,9 @@
         .map(([v, t]) => '<b style="left:' + x(v) + '%">' + t + "</b>").join("");
       const next = L.S < L.R ? ["代表", L.R] : L.S < L.F ? ["決勝", L.F] : L.S < L.M ? ["メダル圏", L.M] : L.S < L.G ? ["金メダル圏", L.G] : null;
       const word = d => (d <= 2 ? "あと一歩" : d <= 6 ? "あと少し" : "まだ遠い");
-      const msg = next ? next[0] + "まで、" + word(next[1] - L.S) : "金メダルを狙える力";
+      // 次の大会の年に14歳未満なら、力より先に年齢が足りない(世界大会は14歳から)
+      const gy = app.state.games ? app.state.games.year : a.year;
+      const msg = gy - a.birth < 14 ? "次の大会は年齢が足りない(14歳から)" : next ? next[0] + "まで、" + word(next[1] - L.S) : "金メダルを狙える力";
       return '<div class="md-goal"><span class="md-goal-k">目標との距離</span><strong class="md-goal-msg">' + esc(msg) + "</strong>" +
         '<div class="md-goal-bar" aria-hidden="true">' + zones + marks + '<em style="left:' + x(L.S) + '%"></em></div></div>';
     }
@@ -480,12 +482,13 @@
       const finish = () => { render(); app.busy = app.busyHold; };
       if (id === "ui:again") { lifeNo++; newLife(); app.busy = app.busyHold; return; }
       const s = app.state, before = s.timeline.length;
-      const snap = snapshot(s.a), aBefore = s.a; app.delta = null;
+      const snap = snapshot(s.a), aBefore = s.a, prevNode = s.node; app.delta = null;
       const prevGames = s.gamesResult, prevN = prevGames ? prevGames.results.length : 0;
       if (s.node === "birth" && id === "live") nameFixed = true;
       MD.life.choose(s, id);
       if (s.node === "birth") { makeName(); finish(); return; }   // 引き直し
-      if (s.a === aBefore) app.delta = deltaOf(snap, snapshot(s.a));
+      // 誕生の「この人生を生きる」・大会の年の一呼吸は選択ではないので、変化の札を出さない(2026-12-09 サトシさんの指摘)
+      if (s.a === aBefore && prevNode !== "birth" && prevNode !== "eve") app.delta = deltaOf(snap, snapshot(s.a));
       if (s.done) app.lives.push({ name: app.name ? app.name.full : "", country: MD.names.countryName(s.a.countryKey, s.a.year), medals: s.a.medals.length,
         list: s.a.medals.map(m => ({ color: m.color, kind: MD.life.kindJa(m.kindKey), year: m.year })),
         kind: s.a.kindKey ? MD.life.kindJa(s.a.kindKey) : "", birth: s.a.birth });

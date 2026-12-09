@@ -7,12 +7,12 @@
   MD.tuning = {
     K: { param: 0.6, tag: 0.9, spec: 0.45 },  // 育つ速さ
     C_MEAN: 80, C_SD: 10.2,                    // 上限 C(40〜100 に収める)
-    M_DEFAULT: 84.95, M_TEAM: 80.95,                 // 決勝のライン(全体・団体)
+    M_DEFAULT: 82.45, M_TEAM: 78.45,                 // 決勝のライン(全体・団体)
     // 競技ごとの決勝のライン(上手な遊び方のメダル率が全体から大きく外れる競技だけ)。団体は "競技/team"
     M: {
-      Shooting: 89.95, Equestrianism: 88.95, "Art Competitions": 88.95, Sailing: 87.95,
-      "Ski Jumping": 86.95, Wrestling: 86.95, Weightlifting: 86.95, Archery: 85.95,
-      Boxing: 83.95, Gymnastics: 83.95, "Synchronized Swimming": 76.95, "Hockey/team": 81.95,
+      Shooting: 87.45, Equestrianism: 86.45, "Art Competitions": 86.45, Sailing: 85.45,
+      "Ski Jumping": 84.45, Wrestling: 84.45, Weightlifting: 84.45, Archery: 83.45,
+      Boxing: 81.45, Gymnastics: 81.45, "Synchronized Swimming": 74.45, "Hockey/team": 79.45,
     },
     EARLY_COEF: 0.7,                           // 12 歳までの、柔軟性と感覚系の伸びる速さ(ほかは 0.5。2026-12-09、仮の値)
     FINAL_GAP: 6,                              // 決勝に進むラインは、メダルのラインより 6 低い(2026-12-09、仮の値)
@@ -22,6 +22,7 @@
     // 雪のある国: いちばん寒い月の平均気温が coldC ℃ 以下か、冬の競技のどれかでメダルの割合が share 以上(2026-12-09、仮の値)
     SNOW: { coldC: 8, share: 0.01 },
     // 大会のあいだの節目は2回(オフの年・大会前年)。節目がこの数に届いた人生は、あいだを1回にまとめる(2026-12-09、仮の値)
+    PARAM_CAP: 0.3,   // 1年で埋まる伸びしろの割合の頭打ち(2026-12-09、仮の値)
     NODE_SOFT: 38,   // 2026-12-09: 1人生の上限を 40 → 50 にした(サトシさん)ので 28 → 38
     ENTRY_SOFT: 34,  // 種目数の選択を省く節目の数(前は 24 を直書き)
     // 出来事(段階4、2026-12-09、仮の値): 節目ごとに出す確率、1人生の上限、これ以上の節目では出さない

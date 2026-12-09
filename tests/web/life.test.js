@@ -351,3 +351,18 @@ test("年表: 身についた・上がったスキルが、その次の年の行
   }
   ok(false, "5歳に着かなかった");
 });
+test("世界大会の年: 出られない大会では「臨む」と書かず、理由の文を出す", () => {
+  let seen = 0;
+  for (let i = 0; i < 80 && seen < 5; i++) {
+    const s = MD.life.start(MD.makeRng(84000 + i)); let k = 0;
+    while (!s.done && k++ < 300) {
+      if (s.node === "eve") {
+        const c = MD.life.choices(s)[0], t = MD.text.screen(s, { name: { first: "", last: "A", full: "A" }, rng: MD.makeRng(1) });
+        if (s.eveGate !== "ok") { ok(c.label !== "世界大会に臨む", s.eveGate); ok(!/積み重ねを試す/.test(t.body.join("")), s.eveGate + " " + t.body.join("")); seen++; }
+        else ok(c.label === "世界大会に臨む");
+      }
+      MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id);
+    }
+  }
+  ok(seen >= 1, "出られない大会の年に着かなかった");
+});
