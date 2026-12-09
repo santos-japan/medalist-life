@@ -374,9 +374,9 @@ test("どの競技・性別でも、ピークの年齢が空(0歳)にならな�
 test("親のすすめで、男子の種目が無い競技を男の子に勧めない", () => {
   for (let i = 0; i < 400; i++) { const s = MD.life.start(MD.makeRng(i), { sex: "M" }); MD.life.choose(s, "live");
     if (s.node === "parent") ok(MD.life.choices(s).length && s.parentKind && !["Softball", "Synchronized Swimming"].includes(s.parentKind.sportKey), "seed " + i + " " + s.parentKind.sportKey); } });
-test("18歳までは、戦争・病気などの出来事のほかで能力が一斉に下がらない", () => {
+test("14歳未満は、戦争・病気などの出来事のほかで能力が一斉に下がらない(ピークの早い競技の早熟型は16歳ごろから衰えるため14歳まで)", () => {
   for (let i = 0; i < 150; i++) { const s = MD.life.start(MD.makeRng(i)); let k = 0;
-    while (!s.done && k++ < 200 && s.a.age < 18) { const c = MD.life.choices(s).find(x => !x.disabled && x.id !== "back");
+    while (!s.done && k++ < 200 && s.a.age < 14) { const c = MD.life.choices(s).find(x => !x.disabled && x.id !== "back");
       const b = s.a.params.map(p => p.r), node = s.node; MD.life.choose(s, c.id);
       if (node === "event") continue;
       const dn = s.a.params.filter((p, j) => p.r < b[j] - 1e-9).length; ok(dn < 5, "seed " + i + " " + node + " " + c.id + " 下がった数 " + dn); } } });
@@ -394,3 +394,11 @@ test("競技の大会が終わったら、転向は選べ、文は「データ�
         break; }
       MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id); } }
   ok(true); });
+test("子どものうち(14歳未満)の大会では、止まらない(次の大会がある限り)", () => {
+  let passed = 0;
+  for (let i = 0; i < 200; i++) { const s = MD.life.start(MD.makeRng(i)); let k = 0;
+    while (!s.done && k++ < 300 && s.a.age < 16) {
+      if ((s.node === "eve" || s.node === "decide") && s.a.age < 14) ok(!MD.life.nextGames(s.a, s.games.year), "seed " + i + " " + s.node + " " + s.a.age + "歳");
+      MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id); }
+    passed += s.a.records.filter(r => r.result === "tooYoung").length; }
+  ok(passed > 0, "子どものうちの大会が1度も無かった"); });

@@ -412,6 +412,18 @@
     a.year = g.year; a.age = g.year - a.birth;
     // 資格停止中(出来事のアマチュア規定・八百長)は出られない
     const gate = a.banUntil && g.year <= a.banUntil ? { ok: false, reason: "banned", S: null } : MD.judge.gates(a, g);
+    // 子どものうち(14歳未満。中止・不参加なども含めて出られない大会)は止まらず、年の流れの中で通り過ぎる(2026-12-09 サトシさんの依頼)。
+    // 次の大会があれば、そのまま次の大会に向けた練習へ進む
+    if (!gate.ok && a.age < 14) {
+      const nxt = nextGames(a, g.year);
+      if (nxt) {
+        s.cycle++; s.eveFor = g.year;
+        a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S });
+        if (!advance(s, 1)) return;
+        s.games = nxt; s.trainInCycle = 0;
+        return enterTrain(s);
+      }
+    }
     // 大会の年に着いたら、いったん止まる。年の流れのまま結果まで進まないように(2026-12-09 サトシさんの依頼)。
     // 種目数を選ぶ画面で止まるときは、そこが一呼吸になるので出さない
     if (s.eveFor !== g.year) {
