@@ -204,6 +204,35 @@
         '<span class="md-label">世界大会の記録</span>' +
         (rows ? '<table class="md-records"><tr><th>年</th><th>競技</th><th>結果</th></tr>' + rows + "</table>" : "<p>出場なし</p>");
     }
+    // 選んだ結果の見える化(2026-12-09 サトシさんOK)。選ぶ前と後の、表示値・スキルLv・疲れ・資金の差
+    const tagShown = v => (v < 0.5 ? 0 : Math.min(5, Math.max(1, Math.round(v))));
+    function snapshot(a) {
+      // 限界(0.995)に届いた能力は数値でなく null(状態の欄の「限界」と同じ)
+      return { p: a.params.map(x => (x.r >= 0.995 ? null : MD.growth.display(x.r))), t: Object.fromEntries(Object.entries(a.tags).map(([k, v]) => [k, tagShown(v)])),
+        fatigue: Math.round(a.fatigue), funds: Math.round(a.funds), h: Math.round(MD.growth.height(a) * 10) / 10 };
+    }
+    function deltaOf(x, y) {
+      const params = MD.PARAMS.map((name, i) => ({ name, d: y.p[i] == null || x.p[i] == null ? 0 : y.p[i] - x.p[i] })).filter(o => o.d !== 0).sort((m, n) => Math.abs(n.d) - Math.abs(m.d));
+      const limit = MD.PARAMS.filter((_, i) => y.p[i] == null && x.p[i] != null);
+      const tags = Object.keys(y.t).filter(k => y.t[k] > (x.t[k] || 0)).map(k => ({ name: k, lv: y.t[k], first: !x.t[k] }));
+      return { params, limit, tags, fatigue: y.fatigue - x.fatigue, funds: y.funds - x.funds, h: Math.round((y.h - x.h) * 10) / 10 };
+    }
+    function deltaHtml(d) {
+      if (!d) return "";
+      const sign = v => (v > 0 ? "+" : "−") + Math.abs(v);
+      const chip = (text, cls) => '<span class="md-dchip' + (cls ? " " + cls : "") + '">' + esc(text) + "</span>";
+      const out = [];
+      const MAX = 6;
+      d.params.slice(0, MAX).forEach(o => out.push(chip(o.name + " " + sign(o.d), o.d > 0 ? "up" : "down")));
+      if (d.params.length > MAX) out.push(chip("ほか" + (d.params.length - MAX) + "項目", "more"));
+      d.limit.forEach(n => out.push(chip(n + " 限界に到達", "skill")));
+      d.tags.forEach(o => out.push(chip((o.first ? "新スキル " : "") + o.name + " Lv" + o.lv, "skill")));
+      if (d.h >= 0.5) out.push(chip("身長 +" + d.h + "cm", "up"));
+      if (Math.abs(d.fatigue) >= 3) out.push(chip("疲れ " + sign(d.fatigue), d.fatigue > 0 ? "down" : "up"));
+      if (d.funds) out.push(chip("資金 " + sign(d.funds), d.funds > 0 ? "up" : "down"));
+      if (!out.length) return "";
+      return '<div class="md-delta"><span class="md-delta-k">前の選択で変わったこと</span>' + out.join("") + "</div>";
+    }
     function statusHtml() {
       const v = MD.status.view(app.state, MD.makeRng((app.state.nodes || 0) + seed0));
       return vitalsHtml(v) +
@@ -230,6 +259,7 @@
         app.sceneNodes = s.nodes || 0; app.sceneLife = lifeNo;
       }
       let photo = app.showPhoto ? photoOf(scene, s.a.year, opts.base) : null;
+      if (!s.done) html += deltaHtml(app.delta);
       if (s.done && s.a.died) { html += articleHtml(MD.text.obituary(s, c), photo); photo = null; }
       // メダルを取った大会のあとは「号外」の紙面にする
       const extra = s.node === "decide" && s.gamesResult && s.gamesResult.results.some(r => r.color);
@@ -331,10 +361,12 @@
       const finish = () => { render(); app.busy = app.busyHold; };
       if (id === "ui:again") { lifeNo++; newLife(); app.busy = app.busyHold; return; }
       const s = app.state, before = s.timeline.length;
+      const snap = snapshot(s.a), aBefore = s.a; app.delta = null;
       const prevGames = s.gamesResult, prevN = prevGames ? prevGames.results.length : 0;
       if (s.node === "birth" && id === "live") nameFixed = true;
       MD.life.choose(s, id);
       if (s.node === "birth") { makeName(); finish(); return; }   // 引き直し
+      if (s.a === aBefore) app.delta = deltaOf(snap, snapshot(s.a));
       if (s.done) app.lives.push({ name: app.name ? app.name.full : "", country: MD.names.countryName(s.a.countryKey, s.a.year), medals: s.a.medals.length });
       const steps = [];
       const flow = $(".flow"); flow.innerHTML = ""; $(".md-stages").innerHTML = "";

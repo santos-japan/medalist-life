@@ -3,6 +3,7 @@
    記事と選択肢は明朝体、状態の表や遊び方はゴシック体。 */
 .md-app {
   --ink: #1d1c1a; --sub: #5d5952; --label: #77705f; --paper: #ebe8e1;
+  --red: #a8201a;   /* 新聞の朱。目を引くところだけのアクセント(2026-12-09 サトシさん OK) */
   --gold: #b8902f; --silver: #9b9a95; --bronze: #9c6a3c;   /* 金銀銅だけ、3色の決まりの例外(2026-12-09 サトシさん OK) */
   --mincho: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
   box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 0 16px 48px;
@@ -192,3 +193,19 @@
 /* 自国が不参加の大会(2026-12-09 サトシさんの依頼): 帯の×と、競技の札の強い印 */
 .md-app .md-x { position: absolute; top: 5px; margin-left: -7px; width: 14px; font-size: 12px; overflow: hidden; line-height: 1; text-align: center; color: var(--ink); font-weight: 700; }
 .md-app .md-fact-bad { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); font-weight: 700; }
+/* 前の選択で変わったこと(2026-12-09): 伸びは墨の札、下がったものは点線、新しいスキルは金の縁 */
+.md-app .md-delta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 4px; padding: 8px 0; border-bottom: 1px solid rgba(29, 28, 26, .25); font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.md-app .md-delta-k { width: 100%; font-size: 12px; color: var(--label); }
+.md-app .md-dchip { padding: 0 8px; font-size: 13px; line-height: 1.6; border: 1px solid var(--ink); white-space: nowrap; }
+.md-app .md-dchip.up { background: var(--ink); color: var(--paper); }
+.md-app .md-dchip.down { border-style: dashed; color: var(--sub); }
+.md-app .md-dchip.skill { border: 2px solid var(--gold); font-weight: 700; }
+.md-app .md-dchip.more { border-color: transparent; color: var(--sub); }
+@media (prefers-reduced-motion: no-preference) { .md-app .md-dchip { animation: md-pop .4s ease-out both; } }
+@keyframes md-pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 朱のアクセント(2026-12-09 サトシさん「新聞らしさを損なわない程度に」): 号外の帯、不参加の印、おすすめの札、新しいスキル */
+.md-app .md-extra { background: var(--red); }
+.md-app .md-x { color: var(--red); }
+.md-app .md-fact-bad { background: var(--red); border-color: var(--red); }
+.md-app .md-rec { color: var(--red); border-color: var(--red); font-weight: 700; }
+.md-app .md-dchip.skill { color: var(--red); }
