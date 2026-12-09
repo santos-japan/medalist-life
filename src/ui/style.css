@@ -302,3 +302,9 @@
   .md-app .md-choice b { font-size: 15px; }
   .md-app .md-choice small { margin-top: 2px; font-size: 12px; }
 }
+/* 選ぶ前の予告(2026-12-09) */
+.md-app .md-fx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.md-app .md-fx i { font-style: normal; font-size: 11px; line-height: 1.5; padding: 0 6px; white-space: nowrap; }
+.md-app .md-fx i.up { background: var(--ink); color: var(--paper); }
+.md-app .md-fx i.dn { border: 1px dashed var(--sub); color: var(--sub); }
+.md-app .md-fx i.q { border: 1px solid var(--red); color: var(--red); }

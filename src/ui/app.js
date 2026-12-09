@@ -106,6 +106,23 @@
   const FORMAT_BY_KIND = {};
   for (const [f, ks] of Object.entries(FORMAT_OF)) ks.forEach(k => { FORMAT_BY_KIND[k] = f; });
   const formatOf = kindKey => FORMAT_BY_KIND[kindKey] || "heats";
+  // 選択肢ごとの効き目の予告。[名前, 向き]。向きは ↑ ↑↑ ↓ ↓↓ ?(運しだい)
+  const PREVIEW = {
+    hard: [["体の力", "↑↑"], ["疲れ", "↑↑"], ["ケガ", "?"]], basic: [["体の力", "↑"], ["疲れ", "↑"]],
+    tech: [["専門技術", "↑"], ["スキル", "↑"], ["疲れ", "↑"]], match: [["専門技術", "↑↑"], ["スキル", "↑↑"], ["疲れ", "↑↑"], ["資金", "↓"]],
+    rest: [["疲れ", "↓↓"], ["調子", "↑"], ["自己管理", "↑"]], adjust: [["疲れ", "↓"], ["調子", "↑↑"]],
+    work: [["資金", "↑"], ["伸び", "↓"]], camp: [["体の力", "↑"], ["専門技術", "↑"], ["資金", "↓↓"], ["疲れ", "↑"]],
+    mental: [["本番集中力", "↑"], ["度胸", "↑"]], rival: [["戦術眼", "↑"], ["対人の読み", "↑"], ["勝負勘", "↑"]],
+    sponsor: [["資金", "?"], ["伸び", "↓"]], teach: [["資金", "↑"], ["技術習得力", "↑"]], cross: [["体全体", "↑"], ["適応力", "↑"], ["疲れ", "↑"]],
+    treat: [["ケガ", "↓↓"], ["疲れ", "↓"], ["資金", "↓"]], pain: [["体の力", "↑"], ["疲れ", "↑"], ["ケガ", "?"]], review: [["専門技術", "↑"], ["ケガ", "↓"]],
+    "child:play": [["体全体", "↑"]], "child:music": [["リズム感覚", "↑"], ["美的感覚", "↑"], ["柔軟性", "↑"]],
+    "child:school": [["心肺持久力", "↑"], ["平衡感覚", "↑"], ["水感覚", "↑"]],
+    "lower:play": [["体全体", "↑"]], "lower:club": [["体全体", "↑"], ["技術習得力", "↑"]],
+    "ga:run": [["瞬発力", "↑"], ["スピード", "↑"], ["敏捷性", "↑"]], "ga:mat": [["柔軟性", "↑"], ["体幹", "↑"], ["平衡感覚", "↑"]],
+    "ga:ball": [["器用さ", "↑"], ["動体視力", "↑"], ["敏捷性", "↑"]],
+    "gb:fit": [["心肺持久力", "↑"], ["筋持久力", "↑"], ["筋力", "↑"]], "gb:try": [["体全体", "↑"], ["技術習得力", "↑"]],
+    "gb:rest": [["体全体", "↑"], ["自己管理", "↑"]],
+  };
   function mount(root, opts) {
     opts = opts || {};
     const instant = !!opts.instant, TICK = instant ? 0 : (opts.tick || 1000), STAGE = instant ? 0 : 650;
@@ -312,6 +329,14 @@
         '<p class="md-tallies">' + tally + '<span class="md-sub">遊んだ人生 ' + app.lives.length + "・国 " + countries + "・メダルの競技 " + kinds.size + "</span></p>" + shelf +
         "<ul>" + app.lives.map(l => "<li>" + esc(l.name) + "(" + esc(l.country) + (l.kind ? "・" + esc(l.kind) : "") + ")" + (l.list.length ? l.list.map(m => dot(m.color)).join("") : "メダルなし") + "</li>").join("") + "</ul>";
     }
+    // 選ぶ前の予告(2026-12-09 サトシさんOK)。↑は伸びる・増える、↓は減る。? は運しだい
+    function fxHtml(id) {
+      let fx = PREVIEW[id];
+      if (!fx && id.startsWith("tag:")) fx = [[id.slice(4), "↑"], ["疲れ", "↑"]];
+      if (!fx && MD.life.kidEffect) { const k = MD.life.kidEffect(id); if (k) fx = k.params.map(p => [p, "↑"]).concat(k.tag ? [[k.tag, "↑"]] : []); }
+      if (!fx) return "";
+      return '<span class="md-fx">' + fx.map(([n, d]) => '<i class="' + (d.startsWith("↓") ? "dn" : d === "?" ? "q" : "up") + '">' + esc(n) + d + "</i>").join("") + "</span>";
+    }
     function statusHtml() {
       const v = MD.status.view(app.state, MD.makeRng((app.state.nodes || 0) + seed0));
       return vitalsHtml(v) +
@@ -353,7 +378,7 @@
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
       $(".md-choices").innerHTML = cs.map(o => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
         "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">おすすめ</span>' : "") + "</b>" +
-        (o.facts ? factsHtml(o.facts, o.note) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</button>").join("");
+        (o.facts ? factsHtml(o.facts, o.note) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + fxHtml(o.id) + "</button>").join("");
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
       if (s.node === "birth") st.open = true;
@@ -502,5 +527,5 @@
     return app;
   }
 
-  MD.app = { mount, sceneOf, photoOf, formatOf, STAGE_FORMAT };
+  MD.app = { mount, sceneOf, photoOf, formatOf, STAGE_FORMAT, PREVIEW };
 })(window.MD);

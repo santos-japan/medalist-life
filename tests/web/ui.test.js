@@ -408,3 +408,16 @@ test("大会の進み方: 競技の形式に合う言葉(フィギュアは予�
   // 銅の道があれば、最後は「……」で終わる(結果の行の前のため)
   Object.values(F).forEach(f => { ok(/……$/.test(f.win[f.win.length - 1])); if (f.bronze) ok(/……$/.test(f.bronze[f.bronze.length - 1])); });
 });
+test("選ぶ前の予告: 練習・子ども時代の選択肢には、すべて予告がある", () => {
+  const miss = new Set();
+  for (let i = 0; i < 40; i++) {
+    const s = MD.life.start(MD.makeRng(83000 + i)); let k = 0;
+    while (!s.done && k++ < 300) {
+      const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
+      if (["train", "child", "lower", "growthA", "growthB", "injury"].includes(s.node))
+        cs.forEach(c => { if (!["early", "lower:start", "next"].includes(c.id) && !c.id.startsWith("tag:") && !MD.app.PREVIEW[c.id] && !MD.life.kidEffect(c.id)) miss.add(c.id); });
+      MD.life.choose(s, cs[k % cs.length].id);
+    }
+  }
+  eq([...miss].join(","), "");
+});

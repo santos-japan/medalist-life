@@ -708,5 +708,10 @@
     }
   }
 
-  MD.life = { fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
+  // 子ども時代の4つめの選択肢の効き目(画面の予告用): 強く伸びる能力(重み1の上位2つ)とスキル
+  function kidEffect(id) {
+    const x = KID_X[id]; if (!x) return null;
+    return { params: Object.entries(x.f).sort((p, q) => q[1] - p[1]).slice(0, 2).map(e => e[0]), tag: x.tag ? x.tag[0] : null };
+  }
+  MD.life = { kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
 })(window.MD);
