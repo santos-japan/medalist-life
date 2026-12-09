@@ -44,9 +44,9 @@
     }
     // 身についた・上がったスキル(2026-12-09 サトシさんの依頼)。ほかの出来事の行とは別に、最後に1文で添える
     const got = entry.notes.filter(n => n.t === "skill");
-    const skill = !got.length ? "" : [
-      got.filter(n => n.first).length ? "スキル" + got.filter(n => n.first).map(n => "「" + n.name + "」").join("") + "を身につけた。" : "",
-      got.filter(n => !n.first).map(n => "「" + n.name + "」がLv" + n.lv + "に上がった。").join("")].join("");
+    // 短くまとめる(2026-12-09 サトシさん「冗長」): 「スキル:度胸Lv3・空中感覚Lv4・表現力Lv4 ほか4つ。」
+    const gotS = got.slice().sort((x, y) => (y.first ? 1 : 0) - (x.first ? 1 : 0));
+    const skill = !got.length ? "" : "スキル:" + gotS.slice(0, 3).map(n => n.name + "Lv" + n.lv + (n.first ? "(新)" : "")).join("・") + (got.length > 3 ? " ほか" + (got.length - 3) + "つ" : "") + "。";
     if (!lines.length && skill) return skill;
     if (!lines.length) {
       const pool = entry.age < 6 ? FILL.baby : entry.age < 13 ? FILL.kid : a.sportKey ? FILL.train : entry.age < 18 ? FILL.teen : FILL.adult;
@@ -227,8 +227,10 @@
       case "train": {
         const left = state.games ? state.games.year - a.year : 0;
         let title;
-        if (state.cycle === 0) title = TRAIN_B[Math.min(state.trainInCycle || 0, TRAIN_B.length - 1)];
-        else title = ctx.rng.pick(left >= 2 ? TRAIN_OFF : TRAIN_PRE);
+        // 代表を思わせる文は、代表の線に近いときだけ(2026-12-09 「代表まで遠い」のに「代表選考の足音」と出ていた)
+        const L = a.sportKey ? MD.judge.lines(a) : null, near = !!L && L.S >= L.R - 3;
+        if (state.cycle === 0) { const i = Math.min(state.trainInCycle || 0, TRAIN_B.length - 1); title = TRAIN_B[i === 2 && !near ? 1 : i]; }
+        else title = left >= 2 ? ctx.rng.pick(TRAIN_OFF) : near ? ctx.rng.pick(TRAIN_PRE) : TRAIN_PRE[0];
         const body = [state.games ? "次の世界大会は" + state.games.year + "年。あと" + left + "年です。" : ""];
         if (state.games && state.games.cancelled) body.push("報せ:" + state.games.year + "年の世界大会は、戦争のため中止になるらしい。");
         else if (state.games && !MD.data.participates(a.countryKey, state.games)) body.push("報せ:" + cname(a, state.games.year) + "は、" + state.games.year + "年の世界大会に選手を送らない見込みだ。");

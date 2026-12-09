@@ -346,7 +346,7 @@ test("年表: 身についた・上がったスキルが、その次の年の行
     const n = e.notes.find(x => x.t === "skill" && x.name === "水感覚");
     ok(!!n && n.first && n.lv === 1, JSON.stringify(e.notes));
     const line = MD.text.yearLine(e, s.timeline[before - 1] || null, s, { name: { first: "", last: "A", full: "A" }, rng: MD.makeRng(1) });
-    ok(/スキル「水感覚」.*を身につけた。/.test(line), line);
+    ok(/スキル:.*水感覚Lv1\(新\)/.test(line), line);   // 短い書き方(2026-12-09 サトシさん「冗長」)
     ok(!s.timeline[before + 1].notes.some(x => x.t === "skill"), "2年目にも書かれた");
     return;
   }

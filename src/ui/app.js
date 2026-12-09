@@ -135,12 +135,13 @@
       // 題字(紙面その3、2026-12-09 サトシさん採用): 左の耳に「第○号」(このページで何人目の人生か)、右の耳は遊び方のボタン
       '<header class="md-head"><div class="md-ear">第<b class="md-no">1</b>号</div><span class="md-title">メダリストの一生</span>' +
       '<button type="button" class="md-ear md-help-btn" aria-label="遊び方">遊び<b>方</b></button></header>' +
-      '<div class="md-main"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div>' +
+      // 日付・年表の帯・要点の帯は md-top にまとめ、スマホでは上に貼りつける(2026-12-09 サトシさん「年表の帯も常に固定表示に」)
+      '<div class="md-main"><div class="md-top"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div>' +
       // パソコンの広い画面では、年の流れ(md-log)・記事(md-story)・選択肢と状態(md-side)を段組みにする(2026-12-09 サトシさんの依頼)。
       // 幅1200px以上は3段で1画面に収め、それぞれの段の中だけを動かす
       // 2026-12-09 組み直し(サトシさん「いつも見たいのは年齢・状態・スキル」): 要点の帯(md-dash)をいつも見せる。
       // 選択肢は記事のすぐ下に置き、自分の状態は別の段(パソコン)か、帯を押して開く(スマホ)
-      '<button type="button" class="md-dash" aria-label="自分の状態をくわしく見る"></button>' +
+      '<button type="button" class="md-dash" aria-label="自分の状態をくわしく見る"></button></div>' +
       '<div class="md-log"><ol class="flow"></ol><div class="md-stages"></div></div><div class="md-story"><article class="md-screen"></article><div class="md-choices"></div></div>' +
       '<div class="md-side">' +
       '<details class="md-status"><summary>自分の状態</summary><div class="md-status-body"></div></details>' +
@@ -250,8 +251,8 @@
       const s = app.state, won = extra ? s.gamesResult.results.filter(r => r.color) : [];
       const img = !photo ? "" : photo.scene === "train"
         // 練習の写真は小さく右に置き、文を回り込ませる
-        ? '<figure class="md-float"><img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '"><figcaption>▲ ' + esc(photo.alt) + "</figcaption></figure>"
-        : '<figure class="md-figure"><img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '"><figcaption>▲ ' + esc(photo.alt) + "。" + s.a.year + "年</figcaption></figure>";
+        ? '<figure class="md-float"><img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '"></figure>'
+        : '<figure class="md-figure"><img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '"></figure>';
       return (extra ? '<div class="md-extra"><strong>号外</strong><small>' + kanYear(s.gamesResult.year) + "の世界大会</small></div>" : '<span class="md-label">' + esc(t.label) + "</span>") +
         "<h2" + (extra ? ' class="md-huge"' : t.article ? ' class="md-article"' : "") + ">" + esc(t.title) + "</h2>" +
         (extra ? '<div class="md-medal">' + won.map(r => medalSvg(r.color)).join("") + "<p>" + esc(won.map(r => COLOR[r.color]).join("・")) + "<br>" +
@@ -296,11 +297,14 @@
       const sign = v => (v > 0 ? "+" : "−") + Math.abs(v);
       const chip = (text, cls) => '<span class="md-dchip' + (cls ? " " + cls : "") + '">' + esc(text) + "</span>";
       const out = [];
-      const MAX = 6;
+      const MAX = 4;
       d.params.slice(0, MAX).forEach(o => out.push(chip(o.name + " " + sign(o.d), o.d > 0 ? "up" : "down")));
       if (d.params.length > MAX) out.push(chip("ほか" + (d.params.length - MAX) + "項目", "more"));
       d.limit.forEach(n => out.push(chip(n + " 限界に到達", "skill")));
-      d.tags.forEach(o => out.push(chip((o.first ? "新スキル " : "") + o.name + " Lv" + o.lv, "skill")));
+      // スキルは短くまとめる(2026-12-09 サトシさん「冗長」): 新しく身についたものは2つまで名前を出し、Lvが上がったものは1枚の札にする
+      const fresh = d.tags.filter(o => o.first), lvUp = d.tags.filter(o => !o.first);
+      if (fresh.length) out.push(chip("新スキル " + fresh.slice(0, 2).map(o => o.name).join("・") + (fresh.length > 2 ? " ほか" + (fresh.length - 2) : ""), "skill"));
+      if (lvUp.length) out.push(chip("スキルLv↑ " + lvUp.slice(0, 2).map(o => o.name).join("・") + (lvUp.length > 2 ? " ほか" + (lvUp.length - 2) : ""), "skill"));
       if (d.h >= 0.5) out.push(chip("身長 +" + d.h + "cm", "up"));
       if (Math.abs(d.fatigue) >= 3) out.push(chip("疲れ " + sign(d.fatigue), d.fatigue > 0 ? "down" : "up"));
       if (d.funds) out.push(chip("資金 " + sign(d.funds), d.funds > 0 ? "up" : "down"));
@@ -333,9 +337,10 @@
       const tally = ["g", "s", "b"].map(c => '<span class="md-tally">' + dot(c) + "×" + cnt(c) + "</span>").join("");
       const shelf = all.length ? '<div class="md-shelf">' + all.map(m => '<span class="md-shelf-i" title="' + esc(m.year + "年 " + m.kind + " " + COLOR[m.color]) + '">' + dot(m.color) +
         '<small>' + esc(m.kind) + "</small></span>").join("") + "</div>" : '<p class="md-sub">まだメダルはありません。</p>';
-      return '<span class="md-label">このページで集めたメダル</span>' +
+      // 優先度が低いので、ふだんは畳んでおく(2026-12-09 サトシさん)
+      return '<details class="md-lives-d"><summary>このページの記録(人生' + app.lives.length + "・メダル" + all.length + ")</summary>" + '<span class="md-label">このページで集めたメダル</span>' +
         '<p class="md-tallies">' + tally + '<span class="md-sub">遊んだ人生 ' + app.lives.length + "・国 " + countries + "・メダルの競技 " + kinds.size + "</span></p>" + shelf +
-        "<ul>" + app.lives.map(l => "<li>" + esc(l.name) + "(" + esc(l.country) + (l.kind ? "・" + esc(l.kind) : "") + ")" + (l.list.length ? l.list.map(m => dot(m.color)).join("") : "メダルなし") + "</li>").join("") + "</ul>";
+        "<ul>" + app.lives.map(l => "<li>" + esc(l.name) + "(" + esc(l.country) + (l.kind ? "・" + esc(l.kind) : "") + ")" + (l.list.length ? l.list.map(m => dot(m.color)).join("") : "メダルなし") + "</li>").join("") + "</ul></details>";
     }
     // 選ぶ前の予告(2026-12-09 サトシさんOK)。↑は伸びる・増える、↓は減る。? は運しだい
     function fxHtml(id) {
@@ -350,7 +355,9 @@
       return vitalsHtml(v) +
         // スキルを能力(パラメータ)より上に出す(2026-12-09 サトシさんの依頼)
         (v.talents.length ? '<p class="md-sub md-talents">素質:' + v.talents.map(t => '<b class="md-talent">' + esc(t.name) + "</b>(" + esc(t.p.join("・")) + "が伸びやすい)").join("・") + "</p>" : "") +
-        (v.tags.length ? '<p class="md-sub md-tags">スキル:' + v.tags.map(t => esc(t.name) + " Lv" + t.lv).join("・") + "</p>" : "") +
+        // 獲得スキルは札で見せる(2026-12-09 サトシさん「獲得スキル表示がほしい」)
+        '<span class="md-label">獲得スキル</span>' + (v.tags.length ? '<p class="md-tags">' + v.tags.map(t => '<i class="md-tag">' + esc(t.name) + " <b>Lv" + t.lv + "</b></i>").join("") + "</p>"
+          : '<p class="md-sub">まだ身についていない</p>') +
         // 能力は横棒(紙面その3)。棒の長さは、自分の能力の一番高い値を 100% にした割合。限界は 100%
         (() => { const num = p => p.shown === "限界" ? null : Number(p.shown);
           const max = Math.max(1, ...v.params.map(num).filter(x => x != null));
@@ -385,11 +392,14 @@
       $(".md-date").innerHTML = dateHtml(s.a.year, s.a.age);
       $(".md-band").innerHTML = bandHtml();
       $(".md-no").textContent = lifeNo + 1;
+      // 題字の場所に、いま生きている人の名前を出す(2026-12-09 サトシさん「人の名前にしたほうが良い。スペースがもったいない」)
+      $(".md-title").textContent = app.name && app.name.full ? app.name.full : "メダリストの一生";
       let html = "";
       // 画像は場面が変わったときだけ(同じ節目を描き直すときは前と同じにする)
       const scene = sceneOf(s);
       if (app.sceneNodes !== (s.nodes || 0) || app.sceneLife !== lifeNo) {
-        app.showPhoto = !!scene && (scene !== app.lastScene || s.done);   // 一生のまとめには必ず出す
+        // 一生のまとめと誕生(引き直すと国・時代が変わる。前は引き直すと画像が消えていた)には必ず出す
+        app.showPhoto = !!scene && (scene !== app.lastScene || s.done || s.node === "birth");
         if (scene) app.lastScene = scene;
         app.sceneNodes = s.nodes || 0; app.sceneLife = lifeNo;
       }
