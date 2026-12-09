@@ -315,7 +315,6 @@ test("紙面: 同じ場面が続くときは画像を出さず、場面が変わ
 });
 test("紙面: 画像のファイルが全部ある", () => {
   for (const f of ["opening", ...["birth", "child", "train", "games", "podium", "retire"].flatMap(s => ["e1", "e2", "e3"].map(e => s + "-" + e))]) {
-    if (f === "podium-e2") continue;   // まだ作れていない(games-e2 で代える)
     const x = new XMLHttpRequest(); x.open("HEAD", "../../images/scenes/" + f + ".webp", false); x.send(); eq(x.status, 200, f);
   }
 });
@@ -381,7 +380,7 @@ test("絵と文: 出られなかった大会は画像なし、10・12歳は子�
   eq(S({ node: "decide", gamesResult: { gate: "ok", results: [{ color: "g" }] } }), "podium");
   eq(S({ node: "growthA" }), "child"); eq(S({ node: "growthB" }), "child");
   const p = MD.app.photoOf("podium", 1985, "");
-  ok(p.src.endsWith("games-e2.webp"), p.src); eq(p.alt, "世界大会の観客席"); eq(p.scene, "games");
+  ok(p.src.endsWith("podium-e2.webp"), p.src); eq(p.alt, "金・銀・銅のメダル"); eq(p.scene, "podium");   // 2026-12-09 に podium-e2 を作った
 });
 test("年の流れ: フィギュアスケートの選手に、1972年の夏の大会は書かない", () => {
   const s = MD.life.start(MD.makeRng(1), { birth: 1945, countryKey: "usa" });
