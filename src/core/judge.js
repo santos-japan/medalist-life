@@ -59,5 +59,14 @@
   }
   function final(a, rng, eventIndex, team) { return finalResult(a, rng, eventIndex, team).color; }
 
-  MD.judge = { Q, gates, medalProbs, borderFor, teamScore, final, finalResult };
+  // 目標との距離の目盛り(2026-12-09 サトシさんOK)。今の力 S と、出場資格・代表・決勝・メダル・金のライン。
+  // 団体の区分は、大会の判定と同じく国の強さを混ぜた値で比べる
+  function lines(a) {
+    const tier = MD.data.tier(a.sportKey, a.countryKey), team = MD.defs.kind(a.kindKey).team === true;
+    let S = MD.score.total(a);
+    if (team) S = teamScore(a, S);
+    const M = borderFor(a.sportKey, team), T = MD.tuning;
+    return { S, Q, R: Q + R_BONUS[tier], F: M - T.FINAL_GAP, M, G: M + T.GOLD_GAP };
+  }
+  MD.judge = { lines, Q, gates, medalProbs, borderFor, teamScore, final, finalResult };
 })(window.MD);

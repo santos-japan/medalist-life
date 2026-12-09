@@ -233,6 +233,21 @@
       if (!out.length) return "";
       return '<div class="md-delta"><span class="md-delta-k">前の選択で変わったこと</span>' + out.join("") + "</div>";
     }
+    // 目標との距離: 代表・決勝・メダル・金の区切りの帯に、今の自分の位置(朱の三角)
+    function goalHtml(a) {
+      const L = MD.judge.lines(a);
+      const lo = Math.min(L.Q - 6, L.S - 2), hi = Math.max(L.G + 6, L.S + 2);
+      const x = v => (100 * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)).toFixed(1);
+      const zones = [[lo, L.R, "z0"], [L.R, L.F, "z1"], [L.F, L.M, "z2"], [L.M, L.G, "z3"], [L.G, hi, "z4"]]
+        .filter(([p, q]) => q > p).map(([p, q, c]) => '<i class="' + c + '" style="left:' + x(p) + "%;width:" + (x(q) - x(p)).toFixed(1) + '%"></i>').join("");
+      const marks = [[L.R, "代表"], [L.F, "決勝"], [L.M, "メダル"], [L.G, "金"]]
+        .map(([v, t]) => '<b style="left:' + x(v) + '%">' + t + "</b>").join("");
+      const next = L.S < L.R ? ["代表", L.R] : L.S < L.F ? ["決勝", L.F] : L.S < L.M ? ["メダル圏", L.M] : L.S < L.G ? ["金メダル圏", L.G] : null;
+      const word = d => (d <= 2 ? "あと一歩" : d <= 6 ? "あと少し" : "まだ遠い");
+      const msg = next ? next[0] + "まで、" + word(next[1] - L.S) : "金メダルを狙える力";
+      return '<div class="md-goal"><span class="md-goal-k">目標との距離</span><strong class="md-goal-msg">' + esc(msg) + "</strong>" +
+        '<div class="md-goal-bar" aria-hidden="true">' + zones + marks + '<em style="left:' + x(L.S) + '%"></em></div></div>';
+    }
     function statusHtml() {
       const v = MD.status.view(app.state, MD.makeRng((app.state.nodes || 0) + seed0));
       return vitalsHtml(v) +
@@ -260,6 +275,7 @@
       }
       let photo = app.showPhoto ? photoOf(scene, s.a.year, opts.base) : null;
       if (!s.done) html += deltaHtml(app.delta);
+      if (!s.done && s.a.sportKey && s.games && (["train", "eve", "injury", "entries"].includes(s.node) || (s.node === "event" && s.evNext === "train"))) html += goalHtml(s.a);
       if (s.done && s.a.died) { html += articleHtml(MD.text.obituary(s, c), photo); photo = null; }
       // メダルを取った大会のあとは「号外」の紙面にする
       const extra = s.node === "decide" && s.gamesResult && s.gamesResult.results.some(r => r.color);
