@@ -39,7 +39,9 @@
     $(".md-help-close").addEventListener("click", toggleHelp);
     $(".md-choices").addEventListener("click", e => {
       const b = e.target.closest("button[data-id]");
-      if (b && !b.disabled) app.click(b.dataset.id);
+      if (!b) return;
+      e.stopPropagation();   // 選んだクリックが、下の「押すと早送り」に届かないようにする
+      if (!b.disabled) app.click(b.dataset.id);
     });
     // 年が流れている間に押すと早送り
     main.addEventListener("click", () => { if (skip) skip(); });

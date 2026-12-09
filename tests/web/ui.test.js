@@ -162,6 +162,17 @@
     b.click(); b.click();
     eq(app.clicks, 1); root.remove();
   });
+  test("画面: ボタンを押すと、年は1年ずつ流れる(押したクリックで早送りしない)", () => {
+    const root = document.createElement("div"); root.style.width = "360px"; document.body.appendChild(root);
+    const app = MD.app.mount(root, { seed: 12, instant: false, tick: 50, base: "../../" });
+    const before = app.state.timeline.length;
+    root.querySelector('button[data-id="live"]').click();
+    ok(app.state.timeline.length - before > 1, "進んだ年 " + (app.state.timeline.length - before));
+    eq(root.querySelectorAll(".flow li").length, 1, "押した直後に出ている年");
+    root.querySelector(".md-main").click();   // 画面を押すと早送り
+    eq(root.querySelectorAll(".flow li").length, app.state.timeline.length - before, "早送りのあと");
+    ok(!app.busy); root.remove();
+  });
   test("画面: 選んだあと、進んだ年の数だけ1年の文が並ぶ", () => {
     const { root, app } = mount(12);
     const before = app.state.timeline.length;
