@@ -12,7 +12,14 @@
     "節目ごとに、選択肢から1つを選びます。頑張るほど伸びますが、疲れとケガが増えます。",
     "世界大会では、出場資格 → 代表選考 → 決勝の順に進みます。決勝は当日の運も入ります。",
     "大会のあとに、続ける・転向する・引退するを選びます。ピークの遅い競技に転向すると、現役を延ばせます。",
+    "大会の記事などには、「実は…」として、その時代に本当にあった出来事が添えられることがあります。",
     "記録は保存されません。ページを閉じると、遊んだ人生の一覧も消えます。",
+  ];
+  // オープニング(2026-12-09 サトシさんの依頼)。1行ずつ出す
+  const OPENING = [
+    "この世界に生まれる者は、みな、メダルを目指す運命の星のもとに生まれる。",
+    "どの国の、どの時代に、どんな体で生まれるかは選べない。",
+    "選べるのは、その一生をどう生きるかだけ。",
   ];
 
   function mount(root, opts) {
@@ -31,12 +38,28 @@
       '<details class="md-status"><summary>自分の状態</summary><div class="md-status-body"></div></details>' +
       '<section class="md-lives"></section></div>' +
       '<section class="md-help" hidden><h2>遊び方</h2><ul>' + HELP.map(h => "<li>" + h + "</li>").join("") + "</ul>" +
-      '<button type="button" class="md-help-close">ゲームに戻る</button></section>';
+      '<button type="button" class="md-help-close">ゲームに戻る</button></section>' +
+      '<section class="md-open" hidden><h1 class="md-open-title">メダリストの一生</h1>' +
+      OPENING.map((t, i) => '<p class="md-open-line" style="--i:' + i + '">' + t + "</p>").join("") +
+      '<p class="md-open-sub" style="--i:' + OPENING.length + '">1896年から2026年までの、本当の世界大会の記録をもとにしたゲームです。1回のプレイで、1人の選手の一生を生きます。</p>' +
+      '<div class="md-open-btns" style="--i:' + (OPENING.length + 1) + '"><button type="button" class="md-open-start">はじめる</button>' +
+      '<button type="button" class="md-open-help">遊び方を見る</button></div></section>';
     const $ = sel => root.querySelector(sel);
     const help = $(".md-help"), main = $(".md-main");
-    const toggleHelp = () => { help.hidden = !help.hidden; main.hidden = !help.hidden; };
+    const open = $(".md-open"), head = $(".md-head");
+    let started = !opts.opening;
+    // 遊び方を閉じたら、始まる前ならゲームを始める
+    const toggleHelp = () => {
+      if (!help.hidden && !started) return start();
+      help.hidden = !help.hidden; main.hidden = !help.hidden; open.hidden = true; head.hidden = false;
+      $(".md-help-close").textContent = started ? "ゲームに戻る" : "はじめる";
+    };
+    function start() { started = true; head.hidden = false; open.hidden = true; help.hidden = true; main.hidden = false; $(".md-help-close").textContent = "ゲームに戻る"; }
     $(".md-help-btn").addEventListener("click", toggleHelp);
     $(".md-help-close").addEventListener("click", toggleHelp);
+    $(".md-open-start").addEventListener("click", start);
+    $(".md-open-help").addEventListener("click", toggleHelp);
+    if (!started) { open.hidden = false; main.hidden = true; head.hidden = true; }   // 題名はオープニングの大きな文字で見せる
     $(".md-choices").addEventListener("click", e => {
       const b = e.target.closest("button[data-id]");
       if (!b) return;

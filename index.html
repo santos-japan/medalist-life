@@ -40,7 +40,7 @@
   const q = new URLSearchParams(location.search);
   const root = document.getElementById("app");
   // 合言葉が合ったらゲームを始める
-  MD.gate.mount(root, () => { window.mdApp = MD.app.mount(root, q.has("seed") ? { seed: Number(q.get("seed")) } : {}); });
+  MD.gate.mount(root, () => { window.mdApp = MD.app.mount(root, Object.assign({ opening: true }, q.has("seed") ? { seed: Number(q.get("seed")) } : {})); });
 </script>
 </body>
 </html>

@@ -235,3 +235,35 @@ test("状態: 上限まで伸びた能力は「限界」と出す(2026-12-09 OK)
   const v = MD.status.view(s, MD.makeRng(1));
   eq(v.params[0].shown, "限界"); eq(v.params[1].shown, String(v.params[1].value));
 });
+
+// オープニングと遊び方
+(function () {
+  const mk = () => { const root = document.createElement("div"); document.body.appendChild(root); return { root, app: MD.app.mount(root, { seed: 1, instant: true, opening: true }) }; };
+  // 属性だけでなく、実際に見えているか(見た目の設定で上書きされていないか)で確かめる
+  const shown = (root, sel) => getComputedStyle(root.querySelector(sel)).display !== "none";
+  test("オープニング: 最初はオープニングだけが出る", () => {
+    const { root } = mk();
+    ok(shown(root, ".md-open"), "オープニング"); ok(!shown(root, ".md-main"), "ゲーム"); ok(!shown(root, ".md-head"), "上の帯");
+    ok(/運命の星/.test(root.querySelector(".md-open").textContent), "前置きの文");
+    ok(!/オリンピ|Olympic/.test(root.textContent), "禁止の言葉"); root.remove();
+  });
+  test("オープニング: 「はじめる」でゲームが出る", () => {
+    const { root } = mk();
+    root.querySelector(".md-open-start").click();
+    ok(!shown(root, ".md-open") && shown(root, ".md-main") && shown(root, ".md-head"), "切り替わり"); root.remove();
+  });
+  test("オープニング: 遊び方を見てから「はじめる」でゲームが出る", () => {
+    const { root } = mk();
+    root.querySelector(".md-open-help").click();
+    ok(shown(root, ".md-help") && !shown(root, ".md-open"), "遊び方");
+    eq(root.querySelector(".md-help-close").textContent, "はじめる");
+    root.querySelector(".md-help-close").click();
+    ok(shown(root, ".md-main") && !shown(root, ".md-help"), "ゲーム");
+    root.querySelector(".md-help-btn").click(); eq(root.querySelector(".md-help-close").textContent, "ゲームに戻る"); root.remove();
+  });
+  test("オープニング: 指定しなければ出ない(テストや確かめ用)", () => {
+    const root = document.createElement("div"); document.body.appendChild(root);
+    MD.app.mount(root, { seed: 1, instant: true });
+    ok(!shown(root, ".md-open") && shown(root, ".md-main"), "すぐゲーム"); root.remove();
+  });
+})();
