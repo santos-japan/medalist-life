@@ -119,8 +119,9 @@
       '<header class="md-head"><div class="md-ear">第<b class="md-no">1</b>号</div><span class="md-title">メダリストの一生</span>' +
       '<button type="button" class="md-ear md-help-btn" aria-label="遊び方">遊び<b>方</b></button></header>' +
       '<div class="md-main"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div>' +
-      // パソコンの広い画面では、左に記事(md-story)、右に選択肢と状態(md-side)の2段組みにする(2026-12-09 サトシさんの依頼)
-      '<div class="md-story"><ol class="flow"></ol><div class="md-stages"></div><article class="md-screen"></article></div>' +
+      // パソコンの広い画面では、年の流れ(md-log)・記事(md-story)・選択肢と状態(md-side)を段組みにする(2026-12-09 サトシさんの依頼)。
+      // 幅1200px以上は3段で1画面に収め、それぞれの段の中だけを動かす
+      '<div class="md-log"><ol class="flow"></ol><div class="md-stages"></div></div><div class="md-story"><article class="md-screen"></article></div>' +
       '<div class="md-side"><div class="md-choices"></div>' +
       '<details class="md-status"><summary>自分の状態</summary><div class="md-status-body"></div></details>' +
       '<section class="md-lives"></section></div></div>' +
@@ -345,6 +346,8 @@
       html += articleHtml(MD.text.screen(s, c), photo, extra);
       if (s.done) html += resultHtml();
       $(".md-screen").innerHTML = html;
+      $(".md-story").scrollTop = 0;
+      const lg = $(".md-log"); lg.scrollTop = lg.scrollHeight;
       const box = $(".md-share-img");
       if (box) { const cv = MD.share.card(s, c); cv.className = "md-share-cv"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "一生のまとめの画像"); box.appendChild(cv); }
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
@@ -455,7 +458,11 @@
         list: s.a.medals.map(m => ({ color: m.color, kind: MD.life.kindJa(m.kindKey), year: m.year })),
         kind: s.a.kindKey ? MD.life.kindJa(s.a.kindKey) : "", birth: s.a.birth });
       const steps = [];
-      const flow = $(".flow"); flow.innerHTML = ""; $(".md-stages").innerHTML = "";
+      // 前の年の行は消さずに「old」にする(3段のとき左の段に一生の年表として残す。狭い画面では隠す)
+      const flow = $(".flow"); flow.querySelectorAll("li:not(.old)").forEach(li => li.classList.add("old"));
+      const oldStages = $(".md-stages").querySelectorAll(".md-stage:not(.old)");
+      oldStages.forEach(p => { p.classList.add("old"); const li = document.createElement("li"); li.className = "old md-stage-old"; li.innerHTML = p.innerHTML; flow.appendChild(li); });
+      $(".md-stages").innerHTML = "";
       if (s.timeline.length > before) {
         $(".md-screen").innerHTML = ""; $(".md-choices").innerHTML = "";
         for (let j = before; j < s.timeline.length; j++) {
@@ -464,6 +471,7 @@
             const li = document.createElement("li");
             li.innerHTML = '<span class="md-yr">' + e.year + "年(" + e.age + "歳)</span>" + esc(MD.text.yearLine(e, prev, s, ctx()));
             flow.appendChild(li);
+            const lg = $(".md-log"); lg.scrollTop = lg.scrollHeight;   // 3段のとき、年の流れの段は新しい年を見せる
             $(".md-date").innerHTML = dateHtml(e.year, e.age);
           } });
         }
@@ -480,6 +488,7 @@
             const p = document.createElement("p");
             p.className = "md-stage" + (suspense ? " md-stage-wait" : "") + (isEnd ? " md-stage-end" + (color ? " md-stage-medal" : "") : "");
             p.innerHTML = (color ? medalSvg(color) : "") + "<span>" + esc(t) + "</span>"; box.appendChild(p);
+            const lg = $(".md-log"); lg.scrollTop = lg.scrollHeight;
           } });
         });
       }
