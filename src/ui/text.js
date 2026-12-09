@@ -72,9 +72,10 @@
     const times = new Set(a.records.filter(r => !["cancelled", "boycott", "notHeld", "noWomen", "tooYoung", "belowQ", "belowR"].includes(r.result)).map(r => r.year)).size;
     const won = rs.filter(r => r.color).length;
     const stripped = (a.stripped || []).some(m => m.year === g.year);
+    const evName = r => (window.MD_DATA.eventJa && r && r.eventId != null ? window.MD_DATA.eventJa[r.eventId] : "");
     if (best && best.color) {
-      const head = last + "、" + (best.color === "g" ? "金メダル" : COLOR[best.color] + "獲得") + " ―― " + sp;
-      const body = [g.year + "年の世界大会、" + sp + "。" + c + "の" + last + "(" + age + ")が" + COLOR[best.color] + "を手にした。",
+      const head = last + "、" + (best.color === "g" ? "金メダル" : COLOR[best.color] + "獲得") + " ―― " + sp + (evName(best) ? " " + evName(best) : "");
+      const body = [g.year + "年の世界大会、" + sp + (evName(best) ? " " + evName(best) : "") + "。" + c + "の" + last + "(" + age + ")が" + COLOR[best.color] + "を手にした。",
         times > 1 ? times + "度目の世界大会だった。" : "初めての世界大会だった。",
         rs.length > 1 ? "この大会では" + rs.length + "種目に出場し、メダルは" + won + "個。" : "",
         "「" + (best.color === "g" ? "やっと、ここまで来られました" : "まだ上がある。それが分かったことがうれしい") + "」"];

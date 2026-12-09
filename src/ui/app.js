@@ -87,7 +87,8 @@
     function resultHtml() {
       const a = app.state.a;
       const cnt = (c, team) => a.medals.filter(m => m.color === c && m.team === team).length;
-      const rows = a.records.map(r => "<tr><td>" + r.year + "</td><td>" + esc(MD.life.kindJa(r.kindKey)) + "</td><td>" +
+      const evJa = r => (window.MD_DATA.eventJa && r.eventId != null ? " " + window.MD_DATA.eventJa[r.eventId] : "");
+      const rows = a.records.map(r => "<tr><td>" + r.year + "</td><td>" + esc(MD.life.kindJa(r.kindKey) + evJa(r)) + "</td><td>" +
         esc(COLOR[r.result] || GATE_JA[r.result] || r.result) + "</td></tr>").join("");
       return '<p class="md-medals">金 ' + a.medals.filter(m => m.color === "g").length + "・銀 " + a.medals.filter(m => m.color === "s").length +
         "・銅 " + a.medals.filter(m => m.color === "b").length + "</p>" +
@@ -134,7 +135,8 @@
     function stageLines(s) {
       const g = s.gamesResult, kind = MD.life.kindJa(s.a.kindKey);
       return g.results.flatMap((r, i) => {
-        const name = kind + (g.results.length > 1 ? " 第" + (i + 1) + "種目" : "") + (r.team ? "(団体)" : "");
+        const ja = window.MD_DATA.eventJa && r.eventId != null ? window.MD_DATA.eventJa[r.eventId] : "";
+        const name = kind + (ja ? " " + ja : (g.results.length > 1 ? " 第" + (i + 1) + "種目" : "") + (r.team ? "(団体)" : ""));
         const end = r.color ? COLOR[r.color] : "メダルに届かず";
         return r.team ? [name + ":一次リーグを突破", "準々決勝……", end] : [name + ":予選を通過", r.color ? "準決勝を通過" : "準決勝……", end];
       });

@@ -354,7 +354,10 @@
     runFinals(s, 1);
   }
   // 種目名の日本語化は段階4。ここでは個人と団体の数で示す
+  // 種目の日本語の名前(data/game/js/eventJa.js が無いときは個人と団体の数で示す)
   function entryNote(evs) {
+    const ja = window.MD_DATA.eventJa;
+    if (ja) return evs.map(e => ja[e.id]).join("・");
     const team = evs.filter(e => e.team).length, ind = evs.length - team;
     return [ind ? "個人" + ind : "", team ? "団体" + team : ""].filter(Boolean).join("・");
   }
@@ -365,9 +368,10 @@
       const team = kind.team === true || !!(ev && ev.team);
       const color = MD.judge.final(a, s.rng, i, team);
       const name = ev ? ev.name : kindJa(a.kindKey);
-      if (color) a.medals.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, event: name, color, team });
-      a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: color || "none", event: name, team });
-      s.gamesResult.results.push({ event: name, color, team });
+      const eventId = ev ? ev.id : null;
+      if (color) a.medals.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, event: name, eventId, color, team });
+      a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: color || "none", event: name, eventId, team });
+      s.gamesResult.results.push({ event: name, eventId, color, team });
     }
     a.fatigue = clamp(a.fatigue + 15 * n, 0, 100);
     a.cond = 0;
