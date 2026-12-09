@@ -422,10 +422,12 @@
 
   // ---- 公開する関数 ----
   function newLifeAthlete(rng, opts) {
-    const cs = MD.data.countries();
-    const countryKey = opts.countryKey || rng.pick(cs).key;
-    const sex = opts.sex || (rng.next() < 0.5 ? "M" : "F");
     const birth = opts.birth || BIRTH_FROM + rng.int(BIRTH_TO - BIRTH_FROM + 1);
+    // 生まれる国は、14〜40 歳のあいだに一度でも大会に参加している国から均等に選ぶ(2026-12-09 サトシさん OK)
+    const all = MD.data.countries();
+    const live = all.filter(c => MD.era.participatedBetween(c.key, birth + 14, birth + 40));
+    const countryKey = opts.countryKey || rng.pick(live.length ? live : all).key;
+    const sex = opts.sex || (rng.next() < 0.5 ? "M" : "F");
     const a = MD.growth.newAthlete(rng, { countryKey, sex, birth });
     a.events = 0; a.popular = 0;
     return a;

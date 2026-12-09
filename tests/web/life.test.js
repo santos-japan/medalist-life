@@ -95,3 +95,9 @@ test("幼少期に「競技を始める」を押すと、早く始める競技�
 test("自動プレイ(上手)で 300 人生が最後まで進む", () => {
   for (let i = 0; i < 300; i++) { const { s } = play(9000 + i, (cs, s2) => cs.find(c => c.id === MD.policies.good(cs, s2, null))); ok(s.done, "seed " + (9000 + i)); }
 });
+test("生まれた国は、14〜40歳のあいだに一度は大会に参加している(1,000人生)", () => {
+  for (let i = 0; i < 1000; i++) {
+    const s = MD.life.start(MD.makeRng(30000 + i)), a = s.a;
+    ok(MD.era.participatedBetween(a.countryKey, a.birth + 14, a.birth + 40), "seed " + (30000 + i) + " " + a.countryKey + " " + a.birth);
+  }
+});
