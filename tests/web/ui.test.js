@@ -389,3 +389,14 @@ test("年の流れ: フィギュアスケートの選手に、1972年の夏の�
   const line = MD.text.yearLine(e, null, s, { name: { first: "", last: "A", full: "A" }, rng: MD.makeRng(2) });
   ok(!/夏の世界大会/.test(line), line);
 });
+test("シェア: まとめの画像は 1200x630、文に禁止の言葉が無く、URLに # と ? が入らない", () => {
+  for (let i = 0; i < 20; i++) {
+    const s = MD.life.start(MD.makeRng(82000 + i)); let k = 0;
+    while (!s.done && k++ < 400) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id);
+    const ctx = { name: { first: "太郎", last: "山田", full: "山田 太郎" }, rng: MD.makeRng(1) };
+    const cv = MD.share.card(s, ctx); eq(cv.width, 1200); eq(cv.height, 630);
+    const t = MD.share.text(s, ctx);
+    ok(!/オリンピ|Olympic|undefined|NaN/.test(t), t); ok(/#メダリストの一生/.test(t), t);
+  }
+  ok(!/[#?]/.test(MD.share.url()), MD.share.url());
+});

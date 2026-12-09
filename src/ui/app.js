@@ -115,7 +115,11 @@
       if (!b.disabled) app.click(b.dataset.id);
     });
     // 年が流れている間に押すと早送り
-    main.addEventListener("click", () => { if (skip) skip(); });
+    main.addEventListener("click", e => {
+      const b = e.target.closest("button[data-share]");
+      if (b) { e.stopPropagation(); if (b.dataset.share === "save") MD.share.save(MD.share.card(app.state, ctx())); else MD.share.share(app.state, ctx()); return; }
+      if (skip) skip();
+    });
 
     const ctx = () => ({ name: app.name || { first: "", last: "", full: "" }, rng: textRng });
 
@@ -202,7 +206,11 @@
         '<p class="md-sub">個人 金' + cnt("g", false) + "・銀" + cnt("s", false) + "・銅" + cnt("b", false) +
         "／団体 金" + cnt("g", true) + "・銀" + cnt("s", true) + "・銅" + cnt("b", true) + "</p>" +
         '<span class="md-label">世界大会の記録</span>' +
-        (rows ? '<table class="md-records"><tr><th>年</th><th>競技</th><th>結果</th></tr>' + rows + "</table>" : "<p>出場なし</p>");
+        (rows ? '<table class="md-records"><tr><th>年</th><th>競技</th><th>結果</th></tr>' + rows + "</table>" : "<p>出場なし</p>") +
+        // 一生のまとめの画像とシェア(2026-12-09 サトシさんOK)
+        (MD.share ? '<div class="md-share"><span class="md-label">一生のまとめの画像</span><div class="md-share-img"></div>' +
+          '<div class="md-share-btns"><button type="button" class="md-share-btn" data-share="share">シェアする</button>' +
+          '<button type="button" class="md-share-btn" data-share="save">画像を保存</button></div></div>' : "");
     }
     // 選んだ結果の見える化(2026-12-09 サトシさんOK)。選ぶ前と後の、表示値・スキルLv・疲れ・資金の差
     const tagShown = v => (v < 0.5 ? 0 : Math.min(5, Math.max(1, Math.round(v))));
@@ -295,6 +303,8 @@
       html += articleHtml(MD.text.screen(s, c), photo, extra);
       if (s.done) html += resultHtml();
       $(".md-screen").innerHTML = html;
+      const box = $(".md-share-img");
+      if (box) { const cv = MD.share.card(s, c); cv.className = "md-share-cv"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "一生のまとめの画像"); box.appendChild(cv); }
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
       $(".md-choices").innerHTML = cs.map(o => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
         "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">おすすめ</span>' : "") + "</b>" +
