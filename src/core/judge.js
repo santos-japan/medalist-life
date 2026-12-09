@@ -46,14 +46,18 @@
   const teamScore = (a, S) => 0.35 * S + 0.65 * TEAM_COUNTRY[MD.data.tier(a.sportKey, a.countryKey)];
 
   // team を省くと、区分がいつも団体の競技かどうかで決める
-  function final(a, rng, eventIndex = 0, team) {
+  // 決勝の結果。メダルと同じ乱数で、決勝まで進んだかも決める(決勝のラインはメダルのラインより FINAL_GAP 低い)
+  function finalResult(a, rng, eventIndex = 0, team) {
     if (team === undefined) team = MD.defs.kind(a.kindKey).team === true;
     let S = MD.score.total(a, { eventIndex });
     if (team) S = teamScore(a, S);
-    const p = medalProbs(S, borderFor(a.sportKey, team));
+    const M = borderFor(a.sportKey, team), p = medalProbs(S, M);
     const u = rng.next();
-    return u < p.gold ? "g" : u < p.gold + p.silver ? "s" : u < p.medal ? "b" : null;
+    const color = u < p.gold ? "g" : u < p.gold + p.silver ? "s" : u < p.medal ? "b" : null;
+    const reach = 1 / (1 + Math.exp(-(S - M + MD.tuning.FINAL_GAP) / MD.tuning.S_SCALE));
+    return { color, finalist: !!color || u < reach };
   }
+  function final(a, rng, eventIndex, team) { return finalResult(a, rng, eventIndex, team).color; }
 
-  MD.judge = { Q, gates, medalProbs, borderFor, teamScore, final };
+  MD.judge = { Q, gates, medalProbs, borderFor, teamScore, final, finalResult };
 })(window.MD);

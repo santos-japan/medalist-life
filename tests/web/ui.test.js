@@ -318,3 +318,18 @@ test("紙面: 画像のファイルが全部ある", () => {
     const x = new XMLHttpRequest(); x.open("HEAD", "../../images/scenes/" + f + ".webp", false); x.send(); eq(x.status, 200, f);
   }
 });
+test("大会の途中経過: メダルなら「決勝」(団体の銅は3位決定戦)を通ってから色が出る", () => {
+  for (let seed = 1; seed < 80; seed++) {
+    const root = document.createElement("div"); document.body.appendChild(root);
+    const app = MD.app.mount(root, { seed, instant: true, base: "../../" }), prng = MD.makeRng(seed); let k = 0;
+    while (!app.state.done && k++ < 400) {
+      const cs = MD.life.choices(app.state).filter(c => !c.disabled && c.id !== "back");
+      app.click(MD.policies.good(cs, app.state, prng));
+      const lines = [...root.querySelectorAll(".md-stage")].map(p => p.textContent);
+      const i = lines.findIndex(t => /メダル$/.test(t) && !/届かず/.test(t));
+      if (i > 0) { ok(["決勝……", "3位決定戦……"].includes(lines[i - 1]), lines.join(" / ")); root.remove(); return; }
+    }
+    root.remove();
+  }
+  ok(false, "メダルの大会に着かなかった");
+});

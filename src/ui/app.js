@@ -207,8 +207,12 @@
       return g.results.flatMap((r, i) => {
         const ja = window.MD_DATA.eventJa && r.eventId != null ? window.MD_DATA.eventJa[r.eventId] : "";
         const name = kind + (ja ? " " + ja : (g.results.length > 1 ? " 第" + (i + 1) + "種目" : "") + (r.team ? "(団体)" : ""));
+        // 決勝まで進んだときは「決勝……」を通ってから結果を出す(2026-12-09 サトシさんの指摘)
         const end = r.color ? COLOR[r.color] : "メダルに届かず";
-        return r.team ? [name + ":一次リーグを突破", "準々決勝……", end] : [name + ":予選を通過", r.color ? "準決勝を通過" : "準決勝……", end];
+        if (r.team && r.color === "b") return [name + ":一次リーグを突破", "準々決勝を突破", "準決勝で敗れる", "3位決定戦……", end];
+        if (r.team) return r.finalist ? [name + ":一次リーグを突破", "準々決勝を突破", "準決勝を突破", "決勝……", end]
+          : [name + ":一次リーグを突破", "準々決勝……", "準々決勝で敗退"];
+        return r.finalist ? [name + ":予選を通過", "準決勝を通過", "決勝……", end] : [name + ":予選を通過", "準決勝……", "準決勝で敗退"];
       });
     }
 

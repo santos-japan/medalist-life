@@ -244,3 +244,9 @@ test("練習: アマチュア規定の時代は、スポンサー探しと教え
   for (let i = 0; i < 100; i++) { const s = toTrain(82000 + i, 18, { birth: 1930 }); if (!s || !MD.era.amateur(s.a.year)) continue;
     ok(!MD.life.choices(s).some(c => c.id === "sponsor" || c.id === "teach"), s.a.year + "年"); }
 });
+test("大会: メダルを取ったら決勝に出ている。決勝に出てもメダルに届かないことがある", () => {
+  let medal = 0, finalNoMedal = 0;
+  for (let i = 0; i < 300; i++) { const { s } = play(83000 + i, (cs, s2) => cs.find(c => c.id === MD.policies.good(cs, s2, null)));
+    s.a.records.forEach(r => { if (!("finalist" in r)) return; if (r.result !== "none") { ok(r.finalist); medal++; } else if (r.finalist) finalNoMedal++; }); }
+  ok(medal > 0 && finalNoMedal > 0, "メダル " + medal + "・決勝でメダルなし " + finalNoMedal);
+});

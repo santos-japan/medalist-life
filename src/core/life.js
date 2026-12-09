@@ -391,12 +391,12 @@
     for (let i = 0; i < n; i++) {
       const ev = s.entryEvents[i];
       const team = kind.team === true || !!(ev && ev.team);
-      const color = MD.judge.final(a, s.rng, i, team);
+      const { color, finalist } = MD.judge.finalResult(a, s.rng, i, team);
       const name = ev ? ev.name : kindJa(a.kindKey);
       const eventId = ev ? ev.id : null;
       if (color) a.medals.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, event: name, eventId, color, team });
-      a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: color || "none", event: name, eventId, team });
-      s.gamesResult.results.push({ event: name, eventId, color, team });
+      a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: color || "none", event: name, eventId, team, finalist });
+      s.gamesResult.results.push({ event: name, eventId, color, team, finalist });
     }
     a.fatigue = clamp(a.fatigue + 15 * n, 0, 100);
     a.cond = 0;
