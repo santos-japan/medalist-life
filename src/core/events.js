@@ -70,6 +70,25 @@
         s.a.funds += 40;
         if (s.rng.next() < 0.3) { s.a.banUntil = h.nextGamesYear(s); s.log.push({ year: s.a.year, text: "資格停止" }); }
       } },
+    // 資金の出来事(2026-12-10 サトシさん「資産の影響が弱い。影響を強めるイベントを増やしたい」。値は仮の値)
+    { key: "gear", at: ["train"], cond: s => !!s.a.sportKey && s.a.age >= 12 && MD.life.costTier(s.a.sportKey) !== "low", w: () => 0.9,
+      choices: () => ch("gear", [["buy", "新しくそろえる", "資金−15。練習はそのまま"], ["mend", "直して使い続ける", "専門技術が少し落ち、調子も下がる"]]),
+      apply: (s, o) => {
+        if (o === "buy") s.a.funds -= 15;
+        if (o === "mend") { s.a.spec *= 0.97; s.a.cond = clamp(s.a.cond - 1, -2, 2); }
+      } },
+    { key: "patron", at: ["train"], once: true, cond: s => !!s.a.sportKey && s.a.age >= 14 && s.a.funds < 40, w: () => 0.8,
+      choices: () => ch("patron", [["yes", "援助を受ける", "資金＋35。顔を出す行事が増え、少し疲れる"], ["no", "自分の力で続ける", "何も変わらない"]]),
+      apply: (s, o) => { if (o === "yes") { s.a.funds += 35; s.a.fatigue += 6; } } },
+    { key: "household", at: ["train"], cond: s => !!s.a.sportKey && s.a.age >= 15 && s.a.age <= 30, w: s => 0.5 + (1 - gdpNorm(s)),
+      choices: () => ch("household", [["keep", "仕送りを断って続ける", "資金−10。気持ちが重くなる"], ["help", "仕事を増やして家を助ける", "資金＋10。練習の時間が減り、疲れる"]]),
+      apply: (s, o) => {
+        if (o === "keep") { s.a.funds -= 10; s.a.cond = clamp(s.a.cond - 1, -2, 2); }
+        if (o === "help") { s.a.funds += 10; s.a.spec *= 0.96; s.a.fatigue += 8; }
+      } },
+    { key: "prize", at: ["after"], cond: s => won(s) && !MD.era.amateur(s.a.year), w: () => 2.5,
+      choices: s => one("prize", wonGold(s) ? "資金＋50" : "資金＋30"),
+      apply: s => { s.a.funds += wonGold(s) ? 50 : 30; } },
     // ---- 誘惑 ----
     { key: "dope", at: ["train"], cond: s => s.a.age >= 17 && !s.a.doped, w: s => DOPE_W(s),
       choices: () => ch("dope", [["no", "断る", "何も起きない"], ["yes", "受け取る", "能力が底上げされる。発覚すればメダルは剥奪される"]]),

@@ -89,6 +89,8 @@
         const soon = s.games && s.games.year - a.year <= 2;
         return (a.injured && pick("treat", "review"))
           || (a.fatigue > 55 && pick("rest", "adjust"))
+          // 資金が減ったら稼ぐ(2026-12-10 資金が伸びに効くようになったので)
+          || (a.age >= 15 && a.funds < 15 && pick("sponsor", "work", "teach"))
           || (soon && a.fatigue < 40 && pick("hard", "match"))
           || ((s.nodes % 2) ? pick("tech", "match", "basic", "camp") : pick("basic", "camp", "tech", "hard"))
           || ls.find(x => x.startsWith("tag:"))
@@ -97,7 +99,8 @@
       case "event": {
         const ls = ids(cs);
         return ["ev:coach:yes", "ev:elite:yes", "ev:abroad:yes", "ev:state:yes", "ev:dope:no", "ev:fixing:no", "ev:amateur:no",
-          "ev:funds:borrow", "ev:sponsor:yes", "ev:media:no", "ev:work:quit", "ev:career:coach"].find(x => ls.includes(x)) || ls[0];
+          "ev:funds:borrow", "ev:sponsor:yes", "ev:media:no", "ev:work:quit", "ev:career:coach", "ev:patron:yes",
+          a.funds >= 25 ? "ev:gear:buy" : "ev:gear:mend", a.funds >= 25 ? "ev:household:keep" : "ev:household:help"].find(x => ls.includes(x)) || ls[0];
       }
       case "entries": return cs[cs.length - 1].id;
       case "decide": {

@@ -10,10 +10,10 @@ test("遅く生まれても止まらない", () => {
   for (let i = 0; i < 20; i++) { const { s } = play(3 + i, cs => cs[0], { birth: 2004 }); ok(s.done); } });
 test("早く生まれても止まらない", () => {
   for (let i = 0; i < 20; i++) { const { s } = play(30 + i, cs => cs[cs.length - 1], { birth: 1874 }); ok(s.done); } });
-test("節目の数は 1人生 50 以下(仕様 §5.1、2026-12-09 に 40 → 50。引き直し・種目数の選択も数える)", () => {
+test("節目の数は 1人生 150 以下(止まらないかの安全弁。2026-12-10 サトシさん「50上限は一旦無視」。引き直し・種目数の選択も数える)", () => {
   // 大会の年の一呼吸(eve。選ぶものが無い確認の画面、2026-12-09 サトシさんの依頼)は数えない
   for (let i = 0; i < 100; i++) { let eve = 0; const { n } = play(1000 + i, (cs, s) => { if (s.node === "eve") eve++; return cs[0]; });
-    ok(n - eve <= 50, "seed " + (1000 + i) + " n=" + n + " eve=" + eve); } });
+    ok(n - eve <= 150, "seed " + (1000 + i) + " n=" + n + " eve=" + eve); } });
 test("世界大会の年: 種目数を選ばない大会でも、結果の前にいったん止まる", () => {
   let seen = 0;
   for (let i = 0; i < 30 && !seen; i++) {
@@ -208,7 +208,7 @@ test("大会のあいだ: 2回目以降も「オフの年」と「大会前年�
       if (s.node === "train" && s.cycle >= 2) {
         const k = s.games.year;
         // 間隔が1年しかない大会と、途中で節目が NODE_SOFT に届きそうな周期は数えない
-        if (!(k in per)) per[k] = { n: 0, skip: k - s.a.year < 2 || s.nodes + 3 >= MD.tuning.NODE_SOFT };
+        if (!(k in per)) per[k] = { n: 0, skip: k - s.a.year < 2 };
         per[k].n++; }
       MD.life.choose(s, MD.policies.good(cs, s, prng));
     }

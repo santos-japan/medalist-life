@@ -1,4 +1,4 @@
-// 出来事29種(仕様 §11、段階4。子ども時代の6種は 2026-12-09 に追加)
+// 出来事33種(仕様 §11、段階4。子ども時代の6種は 2026-12-09、資金の4種は 2026-12-10 に追加)
 (function () {
   let cache = null;
   function lives() {
@@ -15,21 +15,21 @@
     }
     return cache;
   }
-  test("出来事: 29種がある", () => {
-    eq(MD.events.list.length, 29);
-    eq(new Set(MD.events.list.map(e => e.key)).size, 29);
+  test("出来事: 33種がある", () => {
+    eq(MD.events.list.length, 33);
+    eq(new Set(MD.events.list.map(e => e.key)).size, 33);
   });
-  test("出来事: 1,000人生で29種すべてが出る", () => {
+  test("出来事: 1,000人生で33種すべてが出る", () => {
     const seen = new Set();
     lives().forEach(s => s.evHistory.forEach(k => seen.add(k)));
     const miss = MD.events.list.map(e => e.key).filter(k => !seen.has(k));
     eq(miss.join("・"), "");
   });
-  test("出来事: 15歳まで生きた人生の平均は5〜9回、最大12回", () => {
+  test("出来事: 15歳まで生きた人生の平均は5〜9回、最大は上限(EVENTS.max)まで", () => {
     const xs = lives().filter(s => (s.a.deathAge || 99) >= 15).map(s => s.evHistory.length);
     const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
     ok(mean >= 5 && mean <= 9, "平均 " + mean.toFixed(2));
-    ok(Math.max(...xs) <= 12, "最大 " + Math.max(...xs));
+    ok(Math.max(...xs) <= MD.tuning.EVENTS.max, "最大 " + Math.max(...xs));   // 2026-12-10 練習が1年ごとになり上限を 16 に(前は最大12)
   });
   test("出来事: 時代の外では出ない", () => {
     lives().forEach(s => s.evLog.forEach(e => {
@@ -38,8 +38,8 @@
     }));
     lives().forEach(s => s.log.filter(l => /剥奪/.test(l.text)).forEach(l => ok(l.year >= 1968, "剥奪 " + l.year)));
   });
-  test("出来事: 節目の数は1人生50以下", () => {
-    lives().forEach((s, i) => ok((s.nodes || 0) <= 50, "seed " + (20000 + i) + " " + s.nodes));
+  test("出来事: 節目の数は1人生150以下", () => {
+    lives().forEach((s, i) => ok((s.nodes || 0) <= 150, "seed " + (20000 + i) + " " + s.nodes));
   });
 })();
 test("出来事: 大会のあとの出来事は、記事と判断の画面のあとに出る", () => {

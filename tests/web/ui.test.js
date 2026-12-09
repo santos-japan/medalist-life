@@ -102,7 +102,7 @@
       if (t.article) ok(!/[!！]/.test(t.title), t.title);
     }
   });
-  test("文章: 出来事29種すべてに専用の文がある", () => {
+  test("文章: 出来事33種すべてに専用の文がある", () => {
     MD.events.list.forEach(e => ok(typeof MD.text.EVENTS[e.key] === "function", e.key));
     const seen = {};
     for (let i = 0; i < 1500 && Object.keys(seen).length < MD.events.list.length; i++) {

@@ -131,6 +131,10 @@
     state: () => ["国の育成制度に選ばれた。", ["国が選手を育て、暮らしを支える仕組みだ。", "練習に打ち込める。そのかわり、国の期待も背負う。"]],
     funds: () => ["遠征費が足りない。", ["このままでは、大会に出る回数を減らすしかない。", "どうやって続けよう。"]],
     amateur: () => ["謝礼の申し出が届いた。", ["この時代の世界大会は、お金を受け取らない選手だけが出られる。", "受け取ったことが知られれば、次の大会には出られない。"]],
+    gear: () => ["大事な道具が壊れた。", ["この競技は、道具がなければ始まらない。", "新しくそろえるには、まとまったお金がいる。"]],
+    patron: () => ["地元の名士が、援助を申し出た。", ["「町の誇りだ。遠慮はいらない」", "そのかわり、行事に顔を出してほしいという。"]],
+    household: () => ["家計が苦しくなった。", ["家の人が、仕送りを減らしたいと言う。", "競技を続けるお金を、どこから出そう。"]],
+    prize: s => ["国から報奨金が届いた。", ["メダルへの報奨金だ。", "道具や遠征に、思いきってお金を使える。"]],
     dope: s => ["知らない男が近づいてきた。", [MD.era.stateDoping(s.a.countryKey, s.a.year) ? "「国のためだ。みんな使っている」" : "「これを使えば、誰にも負けない体になれる」", "手のひらに、小さな薬の包みがある。"]],
     fixing: () => ["試合でわざと負けてほしい、という話が来た。", ["賭けを仕切る男らしい。", "受け取れば大金が手に入る。知られれば、次の大会には出られない。"]],
     media: s => [old(s) ? "新聞社から、連載の依頼が来た。" : "テレビ番組から、出演の依頼が来た。", ["名前が知られるほど、こうした依頼は増える。", "練習の時間を、どこまで削るか。"]],
@@ -190,7 +194,8 @@
   }
   function trainLabel(state) {
     const left = state.games ? state.games.year - state.a.year : 0;
-    return (state.cycle === 0 ? "育成期" : left >= 2 ? "オフの年" : "大会前年") + "(" + state.a.age + "歳)";
+    // 練習が1年ごとになったので、大会まで2年の年は「強化の年」(2026-12-10)
+    return (state.cycle === 0 ? "育成期" : left >= 3 ? "オフの年" : left === 2 ? "強化の年" : "大会前年") + "(" + state.a.age + "歳)";
   }
   // 画面の文に「実は…」の豆知識(src/ui/tips.js)を添える
   function screen(state, ctx) {
@@ -265,6 +270,13 @@
         else if (state.games && !state.games.cancelled && !MD.data.participates(a.countryKey, state.games)) body.push("報せ:" + cname(a, state.games.year) + "は、" + state.games.year + "年の世界大会に選手を送らない見込みだ。");
         const rv0 = state.rival;
         if (state.rivalNew && a.age >= 13 && rv0 && rv0.name) body.push("同じ年ごろの" + rv0.name + "(" + MD.names.countryName(rv0.countryKey, a.year) + ")が、" + kindJa(a.kindKey) + "で頭角を現しているらしい。いつか、同じ舞台で戦う相手だ。");
+        // 資金の状態(伸びに効く。2026-12-10)
+        if (a.sportKey && a.age >= 15) {
+          const fm = MD.life.fundsMul(a);
+          if (fm < 0.9) body.push("資金が尽きた。道具も遠征も削るしかなく、伸びが鈍っている。");
+          else if (fm < 1) body.push("資金が心もとない。練習の質を少し削っている。");
+          else if (fm > 1.04) body.push("資金に余裕があり、よい道具と環境で練習できている。");
+        }
         body.push("この" + (state.step === 1 ? "1年" : state.step + "年間") + "、何に力を入れよう。");
         return out(trainLabel(state), title, body);
       }

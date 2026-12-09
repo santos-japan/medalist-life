@@ -537,6 +537,14 @@
         out.push(chip(bar, "平均" + f.age.mean + "歳(" + f.age.p10 + "〜" + f.age.p90 + ")"));
       }
       if (f.tier) out.push(chip(tierDots(f.tier), "自国の強さ"));
+      // 大会での見通しと、お金のかかり方(2026-12-10)
+      const ol = f.outlook;
+      if (ol && ol.join) out.push(chip(ico('<path d="M8 2v12M2 8h12"/>'), ol.join + "年から大会に加わる", "md-fact-good"));
+      if (ol && ol.end) out.push(chip(ico('<path d="M3 8h10"/>'), ol.end + "年を最後に外れる", "md-fact-bad"));
+      if (ol && ol.gaps.length) out.push(chip(ico('<path d="M2 8h4M10 8h4"/>'), ol.gaps.join("・") + "年は行われない", "md-fact-warn"));
+      if (ol && !ol.join && !ol.end && !ol.gaps.length) out.push(chip(ico('<path d="M2 8h12"/>'), "現役のあいだ毎回ある"));
+      if (f.cost === "high") out.push(chip(ico(ICON.funds), "お金が多くかかる", "md-fact-warn"));
+      else if (f.cost === "mid") out.push(chip(ico(ICON.funds), "お金がかかる"));
       if (f.start === "early") out.push(chip(ico('<path d="M8 15V7"/><path d="M8 9C8 6 5.5 4.5 2.5 4.5 2.5 7.5 5 9 8 9zM8 8c0-3 2.5-4.5 5.5-4.5 0 3-2.5 4.5-5.5 4.5z"/>'), "早く始めるほど有利", "md-fact-good"));
       if (f.start === "late") out.push(chip(ico('<path d="M4 1.5h8M4 14.5h8M5 1.5c0 4 6 4 6 6.5s-6 2.5-6 6.5M11 1.5c0 4-6 4-6 6.5s6 2.5 6 6.5"/>'), "始めるには少し遅い", "md-fact-warn"));
       const sex = (male, text) => chip(ico(male ? '<circle cx="6.5" cy="9.5" r="4"/><path d="M9.5 6.5l4-4M10 2.5h3.5V6"/>' : '<circle cx="8" cy="6" r="4"/><path d="M8 10v5M5.5 12.5h5"/>'), text, "md-fact-warn");

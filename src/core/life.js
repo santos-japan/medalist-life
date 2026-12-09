@@ -90,11 +90,30 @@
     return list.map(id => ev[id]).sort((x, y) => (x.team === y.team ? x.id - y.id : x.team ? 1 : -1));
   }
 
+  // ---- 資金(2026-12-10 サトシさん「資産の影響が弱い」) ----
+  // 競技にかかるお金: 15歳からは毎年かかり、道具や遠征の多い競技ほど高い。国の育成制度に入ると半分
+  const COST_HIGH = new Set(["Equestrianism", "Sailing", "Motorboating", "Polo", "Aeronautics", "Bobsleigh", "Luge", "Skeleton",
+    "Modern Pentathlon", "Alpine Skiing", "Shooting"]);
+  const COST_MID = new Set(["Cycling", "Rowing", "Fencing", "Archery", "Golf", "Freestyle Skiing", "Snowboarding", "Ski Jumping", "Biathlon",
+    "Cross Country Skiing", "Nordic Combined", "Figure Skating", "Speed Skating", "Short Track Speed Skating", "Canoeing", "Triathlon",
+    "Tennis", "Ice Hockey", "Ski Mountaineering", "Skateboarding", "Surfing"]);
+  const costTier = sportKey => (COST_HIGH.has(sportKey) ? "high" : COST_MID.has(sportKey) ? "mid" : "low");
+  function yearlyCost(a) {
+    if (!a.sportKey || a.age < 15) return 0;   // 子どものうちは家の人が出す
+    const c = { high: 8, mid: 5, low: 3 }[costTier(a.sportKey)];
+    return a.stateSupport ? c / 2 : c;
+  }
+  // 資金の多さで伸びが変わる(道具・遠征・練習環境)。値は仮の値
+  function fundsMul(a) {
+    if (!a.sportKey || a.age < 15) return 1;
+    return a.funds <= 0 ? 0.85 : a.funds < 15 ? 0.93 : a.funds >= 80 ? 1.06 : a.funds >= 50 ? 1.03 : 1;
+  }
+
   // ---- 時間を進める ----
   function E(s, camp) {
     const a = s.a;
-    // 出来事(強化チーム・国の支援・仕事など)の上乗せ a.effBonus を掛ける
-    return MD.data.efficiency({ countryKey: a.countryKey, sportKey: a.sportKey, year: a.year, coach: a.coach, camp }) * (a.effBonus || 1);
+    // 出来事(強化チーム・国の支援・仕事など)の上乗せ a.effBonus と、資金の多さを掛ける
+    return MD.data.efficiency({ countryKey: a.countryKey, sportKey: a.sportKey, year: a.year, coach: a.coach, camp }) * (a.effBonus || 1) * fundsMul(a);
   }
   // 1年ごとの流れ(2026-12-09)。画面が1年ずつ流すための記録で、計算には使わない
   let gamesByYear = null;
@@ -131,6 +150,7 @@
     const a = s.a;
     for (let i = 0; i < years; i++) {
       a.year++; a.age++;
+      a.funds = Math.max(0, a.funds - yearlyCost(a));   // 競技にかかる1年分のお金
       const entry = { year: a.year, age: a.age, h: MD.growth.height(a), notes: yearNotes(s).concat(i === 0 ? skillNotes(s) : []) };
       s.timeline.push(entry);
       MD.growth.decline(a, 1);
@@ -181,6 +201,21 @@
   function startAge(sportKey, sex) {
     return clamp(Math.round(MD.growth.peakWindow({ sportKey, sex, type: "標準" }).W1 - 8), 4, 18);
   }
+  // 大会での見通し(2026-12-10 サトシさん「いつ採用されるか、されないかの見通しが分かるように」)。
+  // 今から 40 歳になるまでの大会で、その区分が新しく加わる年・最後に行われる年・途中で行われない年
+  function outlook(a, o) {
+    const eds = editionsOfSport(o.sportKey).filter(e => !e.cancelled), has = e => editionKinds(e).has(o.kindKey);
+    const held = eds.filter(e => e.year > a.year && e.year <= a.birth + 40 && has(e));
+    if (!held.length) return null;
+    const seasons = new Set(held.map(e => e.season)), same = eds.filter(e => seasons.has(e.season));
+    const first = held[0].year, last = held[held.length - 1].year;
+    const later = same.filter(e => e.year > last);   // データにある、その後の大会(40歳より先も見る)
+    return {
+      join: eds.some(e => e.year <= a.year && has(e)) ? null : first,
+      end: later.length && !later.some(has) ? last : null,
+      gaps: same.filter(e => e.year > first && e.year < last && !has(e)).map(e => e.year).slice(0, 3),
+    };
+  }
   const PICKS = 8, STRONG = 3;   // 候補の数と、そのうち自国が強い競技の数(2026-12-09、仮の値)
   // opts: { all: 全部を出す, maxStart: 始める目安がこの年齢以下の区分だけ }
   function enterSport(s, isSwitch, opts) {
@@ -221,6 +256,10 @@
       const ag = ((MD_DATA.sportAges || {})[o.sportKey] || {})[a.sex === "M" ? "M" : "W"];
       if (ag) notes.push("選手の平均年齢" + Math.round(ag.mean) + "歳・選手寿命の目安" + ag.p10 + "〜" + ag.p90 + "歳。");
       if (TIER_WORD[tier]) notes.push("自国は" + TIER_WORD[tier] + "。");
+      const ol = outlook(a, o);
+      if (ol && ol.join) notes.push(ol.join + "年から大会に加わる。");
+      if (ol && ol.end) notes.push(ol.end + "年を最後に大会から外れる。");
+      if (ol && ol.gaps.length) notes.push("途中、" + ol.gaps.join("・") + "年は行われない。");
       if (!isSwitch && a.age > startAge(o.sportKey, a.sex) + 3) notes.push("始めるには少し遅い。");
       else if (!isSwitch && a.age < 12 && startAge(o.sportKey, a.sex) <= 9) notes.push("早く始めるほど有利。");
 
@@ -233,6 +272,8 @@
         women: null, noMen: false,   // 性別の差はなし(2026-12-09)
         // 次の大会に自国が選手を送らない(ボイコットなど)。2026-12-09 サトシさん「不参加の年を分かりやすく」
         absent: !!ng && !ng.cancelled && !MD.data.participates(a.countryKey, ng),
+        cost: costTier(o.sportKey),   // お金のかかる競技か(2026-12-10)
+        outlook: ol,                  // 大会での見通し(2026-12-10)
       };
       return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join(""), rec: rec.includes(o), facts };
     });
@@ -345,11 +386,9 @@
     if (yearsLeft <= 0 || (s.cycle === 0 && yearsLeft <= 1 && s.trainInCycle > 0)) return enterGames(s);
     // 圧縮(§5.5): 1周目は残り年数で詰め、2周目以降は1節目にまとめる
     // 2周目以降は「オフの年」と「大会前年」の2節目(2026-12-09 サトシさん OK)。節目が多い人生は1節目にまとめる
-    const squeeze = s.cycle >= 2 && (s.nodes || 0) >= MD.tuning.NODE_SOFT;
-    // 25歳までは2年刻み(10代・20代前半を短くしすぎない。2026-12-09 サトシさん「20代までが短すぎる」)
-    s.step = squeeze ? yearsLeft : a.age < 26 ? (yearsLeft >= 3 ? 2 : 1)
-      : s.cycle >= 2 ? (yearsLeft >= 2 ? yearsLeft - 1 : 1)
-      : yearsLeft >= 4 ? Math.ceil((yearsLeft - 1) / 2) : yearsLeft === 3 ? 2 : 1;
+    // 大会までの練習は1年ごとに選ぶ(2026-12-10 サトシさん「大会前の成長タームをもっと細かく育成できるように。50上限は一旦無視」)。
+    // 前は25歳まで2年刻み、それより上と節目の多い人生は1〜2回にまとめていた
+    s.step = 1;
     if (!noEvent && tryEvent(s, "train", "train")) return;
     setNode(s, "train", trainingChoices(s, yearsLeft <= 2));
   }
@@ -434,6 +473,7 @@
       }
     }
     a.fatigue = clamp(a.fatigue, 0, 100);
+    a.funds = Math.max(0, a.funds);
     const hurt = maybeInjury(s, F);
     if (!advance(s, st)) return;
     s.trainInCycle++;
@@ -839,5 +879,5 @@
     const x = KID_X[id]; if (!x) return null;
     return { params: Object.entries(x.f).sort((p, q) => q[1] - p[1]).slice(0, 2).map(e => e[0]), tag: x.tag ? x.tag[0] : null };
   }
-  MD.life = { sends, kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
+  MD.life = { costTier, yearlyCost, fundsMul, sends, kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
 })(window.MD);
