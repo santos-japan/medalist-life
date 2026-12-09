@@ -68,3 +68,63 @@
     eq(v.tags.length, 2); eq(v.tags[0].name, "自己管理"); eq(v.tags[1].lv, 1.3);
   });
 })();
+
+// 節目の文章と記事
+(function () {
+  const NAME = { first: "Aoi", last: "Ito", full: "Aoi Ito" };
+  function lives(n) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const s = MD.life.start(MD.makeRng(300 + i)), ctx = { name: NAME, rng: MD.makeRng(i) };
+      let k = 0;
+      while (!s.done && k++ < 200) {
+        out.push(MD.text.screen(s, ctx));
+        const before = s.timeline.length;
+        const cs = MD.life.choices(s).filter(c => !c.disabled);
+        MD.life.choose(s, cs[(i + k) % cs.length].id);
+        for (let j = before; j < s.timeline.length; j++) out.push({ label: "年", title: MD.text.yearLine(s.timeline[j], s.timeline[j - 1] || null, s, ctx), body: ["-"] });
+      }
+      out.push(MD.text.screen(s, ctx));
+      if (s.a.died) out.push(MD.text.obituary(s, ctx));
+    }
+    return out;
+  }
+  let cache = null;
+  const allTexts = () => cache || (cache = lives(60));
+  test("文章: 全部の節目に文がある", () => {
+    for (const t of allTexts()) { ok(t.label && t.title, JSON.stringify(t)); ok(t.body.length >= 1 && t.body.length <= 6, t.label + " " + t.body.length); }
+  });
+  test("文章: 禁止の言葉・感嘆符・undefined・NaN が無い", () => {
+    for (const t of allTexts()) {
+      const all = [t.label, t.title, ...t.body].join("");
+      ok(!/オリンピ|Olympic|undefined|NaN|null/.test(all), all);
+      if (t.article) ok(!/[!！]/.test(t.title), t.title);
+    }
+  });
+  test("文章: 親の出来事に競技名が入る", () => {
+    for (let i = 0; i < 200; i++) {
+      const s = MD.life.start(MD.makeRng(6000 + i)); MD.life.choose(s, "live");
+      if (s.node !== "parent") continue;
+      const t = MD.text.screen(s, { name: NAME, rng: MD.makeRng(1) });
+      ok(t.title.includes(MD.life.kindJa(s.parentKind.kindKey)), t.title);
+      return;
+    }
+    ok(false, "親の出来事が出なかった");
+  });
+  test("文章: 1年の文に国名の変わり目が出る", () => {
+    const s = { a: { countryKey: "russia", sportKey: null, age: 5, birth: 1917 } };
+    const line = MD.text.yearLine({ year: 1922, age: 5, h: 110, notes: [] }, { year: 1921, age: 4, h: 104, notes: [] }, s, { name: NAME, rng: MD.makeRng(1) });
+    ok(line.includes("ソ連"), line);
+  });
+  test("文章: 大会データの先が無いときの引退文", () => {
+    for (let i = 0; i < 30; i++) {
+      const s = MD.life.start(MD.makeRng(3 + i), { birth: 2004 });
+      let k = 0;
+      while (!s.done && s.node !== "retired" && k++ < 200) MD.life.choose(s, MD.life.choices(s).find(c => !c.disabled).id);
+      if (s.node === "retired" && s.a.retireReason) {
+        ok(MD.text.screen(s, { name: NAME, rng: MD.makeRng(1) }).body.join("").includes("まだ"), "理由の文");
+        return;
+      }
+    }
+  });
+})();

@@ -170,7 +170,7 @@
       if (a.sex !== "M" && (wf == null || wf > a.year + 8)) notes.push("女子種目がまだない時代。");
       return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join("") };
     });
-    if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る（" + full + "）" });
+    if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る(全部で" + full + ")" });
     setNode(s, "sport", offer);
     s.isSwitch = isSwitch; s.sportOpts = opts;
     if (!s.offer.length) retire(s, "選べる競技がもうない");
@@ -349,9 +349,14 @@
     if (n > 1 && s.cycle >= 3 && (s.nodes || 0) >= 24 && s.lastEntries) return runFinals(s, Math.min(n, s.lastEntries));
     if (n > 1) {
       return setNode(s, "entries", evs.slice(0, n).map((_, i) => ({
-        id: "entries:" + (i + 1), label: (i + 1) + "種目に出る", note: evs.slice(0, i + 1).map(e => e.name).join("・") })));
+        id: "entries:" + (i + 1), label: (i + 1) + "種目に出る", note: entryNote(evs.slice(0, i + 1)) })));
     }
     runFinals(s, 1);
+  }
+  // 種目名の日本語化は段階4。ここでは個人と団体の数で示す
+  function entryNote(evs) {
+    const team = evs.filter(e => e.team).length, ind = evs.length - team;
+    return [ind ? "個人" + ind : "", team ? "団体" + team : ""].filter(Boolean).join("・");
   }
   function runFinals(s, n) {
     const a = s.a, g = s.games, kind = MD.defs.kind(a.kindKey);
