@@ -51,9 +51,11 @@
   // 合言葉が合ったら onOpen() を呼ぶ。保存はしないので、開くたびに聞く
   function mount(root, onOpen, hash) {
     root.innerHTML = '<div class="md-app"><form class="md-gate"><h1>メダリストの一生</h1>' +
-      '<label for="md-pass">合言葉</label><input id="md-pass" type="password" autocomplete="off">' +
+      '<label for="md-pass">合言葉</label><input id="md-pass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button type="submit">はじめる</button><p class="md-gate-err" aria-live="polite"></p></form></div>';
     const form = root.querySelector("form"), input = root.querySelector("input"), err = root.querySelector(".md-gate-err");
+    // 日本語の変換を決める Enter で送られないようにする(パスワード用の欄は日本語入力ができないため、普通の欄にした)
+    input.addEventListener("keydown", e => { if (e.key === "Enter" && (e.isComposing || e.keyCode === 229)) e.preventDefault(); });
     form.addEventListener("submit", e => {
       e.preventDefault();
       if (check(input.value, hash)) { root.innerHTML = ""; onOpen(); }

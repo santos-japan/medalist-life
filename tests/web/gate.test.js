@@ -23,3 +23,8 @@ test("合言葉: 合うまでゲームは始まらない", () => {
   input.value = "テストの合言葉1"; form.dispatchEvent(new Event("submit", { cancelable: true }));
   eq(opened, 1); root.remove();
 });
+test("合言葉: 日本語を入力できる欄になっている(パスワード用の欄は変換ができない)", () => {
+  const root = document.createElement("div"); document.body.appendChild(root);
+  MD.gate.mount(root, () => {}, TEST_HASH);
+  eq(root.querySelector("input").type, "text"); root.remove();
+});
