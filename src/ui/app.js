@@ -76,10 +76,12 @@
       // 題字(紙面その3、2026-12-09 サトシさん採用): 左の耳に「第○号」(このページで何人目の人生か)、右の耳は遊び方のボタン
       '<header class="md-head"><div class="md-ear">第<b class="md-no">1</b>号</div><span class="md-title">メダリストの一生</span>' +
       '<button type="button" class="md-ear md-help-btn" aria-label="遊び方">遊び<b>方</b></button></header>' +
-      '<div class="md-main"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div><ol class="flow"></ol><div class="md-stages"></div>' +
-      '<article class="md-screen"></article><div class="md-choices"></div>' +
+      '<div class="md-main"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div>' +
+      // パソコンの広い画面では、左に記事(md-story)、右に選択肢と状態(md-side)の2段組みにする(2026-12-09 サトシさんの依頼)
+      '<div class="md-story"><ol class="flow"></ol><div class="md-stages"></div><article class="md-screen"></article></div>' +
+      '<div class="md-side"><div class="md-choices"></div>' +
       '<details class="md-status"><summary>自分の状態</summary><div class="md-status-body"></div></details>' +
-      '<section class="md-lives"></section></div>' +
+      '<section class="md-lives"></section></div></div>' +
       '<section class="md-help" hidden><h2>遊び方</h2>' + HELP.map(g => '<h3 class="md-help-h">' + g.h + "</h3><ul>" + g.items.map(x => "<li>" + x + "</li>").join("") + "</ul>").join("") +
       '<button type="button" class="md-help-close">ゲームに戻る</button></section>' +
       '<section class="md-open" hidden><img class="md-photo md-open-photo" src="' + sceneFile("opening", 0, opts.base) + '" alt="' + SCENE_ALT.opening + '">' +
@@ -90,6 +92,8 @@
       '<button type="button" class="md-open-help">遊び方を見る</button></div></section>';
     const $ = sel => root.querySelector(sel);
     const help = $(".md-help"), main = $(".md-main");
+    // 広い画面では、自分の状態を最初から開いておく(右の段に収まるため)
+    if (window.matchMedia && window.matchMedia("(min-width: 960px)").matches) $(".md-status").open = true;
     const open = $(".md-open"), head = $(".md-head");
     let started = !opts.opening;
     // 遊び方を閉じたら、始まる前ならゲームを始める
@@ -195,8 +199,7 @@
     }
     function statusHtml() {
       const v = MD.status.view(app.state, MD.makeRng((app.state.nodes || 0) + seed0));
-      return '<p class="md-sub">' + esc(v.body) + "・疲れ " + esc(v.fatigue) + "・調子 " + esc(v.cond) + "・資金 " + esc(v.funds) +
-        (v.country ? "・" + esc(v.country) : "") + "</p>" +
+      return vitalsHtml(v) +
         // スキルを能力(パラメータ)より上に出す(2026-12-09 サトシさんの依頼)
         (v.tags.length ? '<p class="md-sub md-tags">スキル:' + v.tags.map(t => esc(t.name) + " Lv" + t.lv).join("・") + "</p>" : "") +
         // 能力は横棒(紙面その3)。棒の長さは、自分の能力の一番高い値を 100% にした割合。限界は 100%
@@ -228,12 +231,65 @@
       $(".md-screen").innerHTML = html;
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
       $(".md-choices").innerHTML = cs.map(o => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
-        "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">おすすめ</span>' : "") + "</b>" + (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</button>").join("");
+        "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">おすすめ</span>' : "") + "</b>" +
+        (o.facts ? factsHtml(o.facts, o.note) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</button>").join("");
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
       if (s.node === "birth") st.open = true;
       $(".md-lives").innerHTML = app.lives.length ? '<span class="md-label">このページで遊んだ人生</span><ul>' +
         app.lives.map(l => "<li>" + esc(l.name) + "(" + esc(l.country) + ")メダル " + l.medals + "個</li>").join("") + "</ul>" : "";
+    }
+
+    // 競技の札: 文の代わりに、アイコンと短い言葉と年齢の帯で見せる(2026-12-09 サトシさん「文字が多い」)。
+    // 読み上げには元の文(note)を渡す
+    const ico = d => '<svg class="md-ico" viewBox="0 0 16 16" aria-hidden="true">' + d + "</svg>";
+    // 自国の強さ: 4つの丸のうち、強いほど多くを金で塗る
+    const tierDots = tier => { const n = { S: 4, A: 3, B: 2, C: 1 }[tier];
+      return '<svg class="md-tier" viewBox="0 0 26 12" aria-hidden="true">' +
+        [0, 1, 2, 3].map(i => '<circle cx="' + (3 + i * 6.5) + '" cy="6" r="2.6"' + (i < n ? "" : ' class="off"') + "/>").join("") + "</svg>"; };
+    const ICON = {
+      height: '<path d="M8 1.5v13M5.5 4L8 1.5 10.5 4M5.5 12L8 14.5 10.5 12"/>',
+      weight: '<path d="M3 6h10l1.5 8.5h-13z"/><circle cx="8" cy="4" r="2"/>',
+      fatigue: '<rect x="1.5" y="4.5" width="11.5" height="7"/><path d="M14.5 7v2"/>',
+      funds: '<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v7M6 6.5c0-1 1-1.5 2-1.5s2 .5 2 1.5-1 1.3-2 1.5-2 .5-2 1.5 1 1.5 2 1.5 2-.5 2-1.5"/>',
+      cond: n => '<circle cx="8" cy="8" r="6.5"/><circle cx="5.8" cy="6.5" r=".6"/><circle cx="10.2" cy="6.5" r=".6"/>' +
+        (n > 0 ? '<path d="M5 9.5c1.5 2 4.5 2 6 0"/>' : n < 0 ? '<path d="M5 11.5c1.5-2 4.5-2 6 0"/>' : '<path d="M5.5 10.5h5"/>'),
+    };
+    // 自分の状態の1行目: 文の代わりに、アイコン・名前・値の札を並べる(2026-12-09 サトシさんの依頼)
+    function vitalsHtml(v) {
+      const tile = (icon, label, val, extra) => '<div class="md-vital">' + '<span class="md-vital-k">' + icon + esc(label) + "</span>" +
+        '<span class="md-vital-v">' + val + "</span>" + (extra || "") + "</div>";
+      const f = Number(String(v.fatigue).replace(/[^0-9]/g, "")) || 0;
+      const meter = '<span class="md-meter" aria-hidden="true"><i style="width:' + Math.min(100, f) + '%"></i></span>';
+      return '<div class="md-vitals">' +
+        tile(ico(ICON.height), "身長", esc(v.height) + "<small>cm</small>") +
+        tile(ico(ICON.weight), "体重", esc(v.weight) + "<small>kg</small>") +
+        tile(ico(ICON.fatigue), "疲れ", esc(v.fatigue), meter) +
+        tile(ico(ICON.cond(v.condN)), "調子", esc(v.cond)) +
+        tile(ico(ICON.funds), "資金", esc(v.funds)) +
+        (v.tier ? tile(tierDots(v.tier), "自国の強さ", esc(v.country.replace(/^自国は/, ""))) : "") +
+        "</div>";
+    }
+    function factsHtml(f, note) {
+      const chip = (icon, text, cls) => '<span class="md-fact' + (cls ? " " + cls : "") + '">' + icon + esc(text) + "</span>";
+      const out = [];
+      if (f.next) out.push(chip(ico('<rect x="2" y="3.5" width="12" height="10.5"/><path d="M2 7h12M5 1.5v3.5M11 1.5v3.5"/>'), "次の大会 " + f.next + "年"));
+      if (f.age) {
+        // 10〜45歳の物差しに、選手寿命の目安(帯)と平均年齢(点)を置く
+        const x = v => Math.max(0, Math.min(80, (v - 10) / 35 * 80)).toFixed(1);
+        const bar = '<svg class="md-agebar" viewBox="0 0 80 12" aria-hidden="true"><path d="M0 6h80" class="md-agebar-axis"/>' +
+          '<rect x="' + x(f.age.p10) + '" y="3" width="' + (x(f.age.p90) - x(f.age.p10)).toFixed(1) + '" height="6"/>' +
+          '<circle cx="' + x(f.age.mean) + '" cy="6" r="3.2"/></svg>';
+        out.push(chip(bar, "平均" + f.age.mean + "歳(" + f.age.p10 + "〜" + f.age.p90 + ")"));
+      }
+      if (f.tier) out.push(chip(tierDots(f.tier), "自国の強さ"));
+      if (f.start === "early") out.push(chip(ico('<path d="M8 15V7"/><path d="M8 9C8 6 5.5 4.5 2.5 4.5 2.5 7.5 5 9 8 9zM8 8c0-3 2.5-4.5 5.5-4.5 0 3-2.5 4.5-5.5 4.5z"/>'), "早く始めるほど有利", "md-fact-good"));
+      if (f.start === "late") out.push(chip(ico('<path d="M4 1.5h8M4 14.5h8M5 1.5c0 4 6 4 6 6.5s-6 2.5-6 6.5M11 1.5c0 4-6 4-6 6.5s6 2.5 6 6.5"/>'), "始めるには少し遅い", "md-fact-warn"));
+      const sex = (male, text) => chip(ico(male ? '<circle cx="6.5" cy="9.5" r="4"/><path d="M9.5 6.5l4-4M10 2.5h3.5V6"/>' : '<circle cx="8" cy="6" r="4"/><path d="M8 10v5M5.5 12.5h5"/>'), text, "md-fact-warn");
+      if (f.women === "never") out.push(sex(false, "女子種目は未実施"));
+      else if (f.women) out.push(sex(false, "女子種目は" + f.women + "年から"));
+      if (f.noMen) out.push(sex(true, "男子種目はまだない"));
+      return '<span class="md-facts">' + out.join("") + '</span><span class="md-sr">' + esc(note) + "</span>";
     }
 
     // ---- 順番に見せる ----

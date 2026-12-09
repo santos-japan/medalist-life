@@ -211,7 +211,16 @@
       if (a.sex !== "M" && wf == null) notes.push("女子種目は、まだ一度も行われていない。");
       else if (a.sex !== "M" && wf > a.year + 8) notes.push("女子種目は" + wf + "年から。");
       if (a.sex === "M" && !menSoon(o, a.year)) notes.push("男子種目がまだない時代。");
-      return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join(""), rec: rec.includes(o) };
+      // 画面で札(アイコンと短い言葉)にするための中身。文の note と同じことを、形を分けて持つ(2026-12-09 サトシさんの依頼)
+      const facts = {
+        next: ng ? ng.year : null,
+        age: ag ? { mean: Math.round(ag.mean), p10: ag.p10, p90: ag.p90 } : null,
+        tier: TIER_WORD[tier] ? tier : null,
+        start: isSwitch ? null : a.age > startAge(o.sportKey, a.sex) + 3 ? "late" : a.age < 12 && startAge(o.sportKey, a.sex) <= 9 ? "early" : null,
+        women: a.sex === "M" ? null : wf == null ? "never" : wf > a.year + 8 ? wf : null,
+        noMen: a.sex === "M" && !menSoon(o, a.year),
+      };
+      return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join(""), rec: rec.includes(o), facts };
     });
     if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る(全部で" + full + ")" });
     if (s.backStack && s.backStack.length) offer.push({ id: "back", label: "戻る", note: "ひとつ前の選択肢に戻る" });

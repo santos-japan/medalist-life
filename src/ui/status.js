@@ -34,6 +34,10 @@
       cond: COND_WORD[Math.max(-2, Math.min(2, Math.round(a.cond)))],
       funds: String(Math.round(a.funds)),
       country: a.sportKey ? TIER_WORD[MD.data.tier(a.sportKey, a.countryKey)] : "",
+      // 画面でアイコンの札にするための値(2026-12-09 サトシさんの依頼)
+      height: g.height(a).toFixed(1), weight: g.weight(a),
+      condN: Math.max(-2, Math.min(2, Math.round(a.cond))),
+      tier: a.sportKey && TIER_WORD[MD.data.tier(a.sportKey, a.countryKey)] ? MD.data.tier(a.sportKey, a.countryKey) : null,
     };
   }
 
