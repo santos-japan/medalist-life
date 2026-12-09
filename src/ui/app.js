@@ -248,6 +248,19 @@
       return '<div class="md-goal"><span class="md-goal-k">目標との距離</span><strong class="md-goal-msg">' + esc(msg) + "</strong>" +
         '<div class="md-goal-bar" aria-hidden="true">' + zones + marks + '<em style="left:' + x(L.S) + '%"></em></div></div>';
     }
+    // このページで集めたメダル(2026-12-09 サトシさんOK)。記録は保存しないので、ページを閉じると消える
+    function livesHtml() {
+      if (!app.lives.length) return "";
+      const all = app.lives.flatMap(l => l.list), cnt = c => all.filter(m => m.color === c).length;
+      const countries = new Set(app.lives.map(l => l.country)).size, kinds = new Set(all.map(m => m.kind));
+      const dot = c => '<i class="md-mdot ' + c + '" aria-label="' + COLOR[c] + '"></i>';
+      const tally = ["g", "s", "b"].map(c => '<span class="md-tally">' + dot(c) + "×" + cnt(c) + "</span>").join("");
+      const shelf = all.length ? '<div class="md-shelf">' + all.map(m => '<span class="md-shelf-i" title="' + esc(m.year + "年 " + m.kind + " " + COLOR[m.color]) + '">' + dot(m.color) +
+        '<small>' + esc(m.kind) + "</small></span>").join("") + "</div>" : '<p class="md-sub">まだメダルはありません。</p>';
+      return '<span class="md-label">このページで集めたメダル</span>' +
+        '<p class="md-tallies">' + tally + '<span class="md-sub">遊んだ人生 ' + app.lives.length + "・国 " + countries + "・メダルの競技 " + kinds.size + "</span></p>" + shelf +
+        "<ul>" + app.lives.map(l => "<li>" + esc(l.name) + "(" + esc(l.country) + (l.kind ? "・" + esc(l.kind) : "") + ")" + (l.list.length ? l.list.map(m => dot(m.color)).join("") : "メダルなし") + "</li>").join("") + "</ul>";
+    }
     function statusHtml() {
       const v = MD.status.view(app.state, MD.makeRng((app.state.nodes || 0) + seed0));
       return vitalsHtml(v) +
@@ -289,8 +302,7 @@
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
       if (s.node === "birth") st.open = true;
-      $(".md-lives").innerHTML = app.lives.length ? '<span class="md-label">このページで遊んだ人生</span><ul>' +
-        app.lives.map(l => "<li>" + esc(l.name) + "(" + esc(l.country) + ")メダル " + l.medals + "個</li>").join("") + "</ul>" : "";
+      $(".md-lives").innerHTML = livesHtml();
     }
 
     // 競技の札: 文の代わりに、アイコンと短い言葉と年齢の帯で見せる(2026-12-09 サトシさん「文字が多い」)。
@@ -383,7 +395,9 @@
       MD.life.choose(s, id);
       if (s.node === "birth") { makeName(); finish(); return; }   // 引き直し
       if (s.a === aBefore) app.delta = deltaOf(snap, snapshot(s.a));
-      if (s.done) app.lives.push({ name: app.name ? app.name.full : "", country: MD.names.countryName(s.a.countryKey, s.a.year), medals: s.a.medals.length });
+      if (s.done) app.lives.push({ name: app.name ? app.name.full : "", country: MD.names.countryName(s.a.countryKey, s.a.year), medals: s.a.medals.length,
+        list: s.a.medals.map(m => ({ color: m.color, kind: MD.life.kindJa(m.kindKey), year: m.year })),
+        kind: s.a.kindKey ? MD.life.kindJa(s.a.kindKey) : "", birth: s.a.birth });
       const steps = [];
       const flow = $(".flow"); flow.innerHTML = ""; $(".md-stages").innerHTML = "";
       if (s.timeline.length > before) {
