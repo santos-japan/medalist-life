@@ -308,3 +308,6 @@
 .md-app .md-fx i.up { background: var(--ink); color: var(--paper); }
 .md-app .md-fx i.dn { border: 1px dashed var(--sub); color: var(--sub); }
 .md-app .md-fx i.q { border: 1px solid var(--red); color: var(--red); }
+.md-app .md-key { margin-left: 4px; font-weight: 400; color: var(--red); }
+.md-app details.md-more { margin-top: 4px; padding-top: 4px; border-top: 1px dotted var(--sub); }
+.md-app details.md-more summary { font-size: 13px; }

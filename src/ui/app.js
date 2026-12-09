@@ -345,9 +345,16 @@
         // 能力は横棒(紙面その3)。棒の長さは、自分の能力の一番高い値を 100% にした割合。限界は 100%
         (() => { const num = p => p.shown === "限界" ? null : Number(p.shown);
           const max = Math.max(1, ...v.params.map(num).filter(x => x != null));
-          return '<div class="md-params">' + v.params.map(p => { const w = num(p) == null ? 100 : Math.round(100 * num(p) / max);
-            return '<span class="md-pn">' + p.name + '</span><span class="md-bar"><i style="width:' + w + '%"></i></span><span class="md-pv">' + p.shown +
-              (p.rank ? " " + p.rank : "") + '</span><span class="md-pw">' + p.word + "</span>"; }).join("") + "</div>"; })();
+          const row = p => { const w = num(p) == null ? 100 : Math.round(100 * num(p) / max);
+            return '<span class="md-pn">' + p.name + (p.key ? '<b class="md-key">' + p.key + "</b>" : "") + '</span><span class="md-bar"><i style="width:' + w + '%"></i></span><span class="md-pv">' + p.shown +
+              (p.rank ? " " + p.rank : "") + '</span><span class="md-pw">' + p.word + "</span>"; };
+          // 競技を選んだあとは、その競技で大事な能力(◎・○)を上に出し、ほかは畳む(2026-12-09 サトシさんOK)
+          const a = app.state.a, wts = a.kindKey ? MD.defs.kind(a.kindKey).p : null;
+          if (!wts) return '<div class="md-params">' + v.params.map(row).join("") + "</div>";
+          const key = v.params.filter(p => wts[p.name]).sort((x, y) => wts[y.name] - wts[x.name]).map(p => Object.assign({}, p, { key: wts[p.name] >= 3 ? "◎" : "○" }));
+          const rest = v.params.filter(p => !wts[p.name]);
+          return '<span class="md-label">この競技で大事な能力</span><div class="md-params">' + key.map(row).join("") + "</div>" +
+            '<details class="md-more"><summary>ほかの能力(' + rest.length + ")</summary><div class=\"md-params\">" + rest.map(row).join("") + "</div></details>"; })();
     }
     function render() {
       const s = app.state, c = ctx();
