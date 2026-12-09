@@ -222,3 +222,14 @@
 .md-app .md-goal-bar .z4 { background: var(--gold); }
 .md-app .md-goal-bar b { position: absolute; top: 8px; height: 24px; padding-top: 12px; font-size: 10px; font-weight: 400; color: var(--sub); white-space: nowrap; border-left: 1px solid var(--ink); padding-left: 2px; }
 .md-app .md-goal-bar em { position: absolute; top: 0; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid var(--red); border-bottom: 0; }
+/* 大会の山場(2026-12-09): ためる行は点滅、結果は大きく。メダルは印つきで朱の下線 */
+.md-app .md-stage-wait span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .md-app .md-stage-wait:last-child span { animation: md-blink 1s ease-in-out infinite; }
+  .md-app .md-stage-end { animation: md-pop .5s ease-out both; }
+}
+@keyframes md-blink { 50% { opacity: .35; } }
+.md-app .md-stage-end { display: flex; align-items: center; gap: 12px; margin: 8px 0 16px; font-size: 26px; font-weight: 800; }
+.md-app .md-stage-end:not(.md-stage-medal) { font-size: 20px; color: var(--sub); }
+.md-app .md-stage-medal span { border-bottom: 3px solid var(--red); }
+.md-app .md-stage-medal svg { width: 40px; height: auto; flex: none; }

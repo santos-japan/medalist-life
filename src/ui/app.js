@@ -401,9 +401,17 @@
       const g = s.gamesResult;
       if (g && g.results.length && (g !== prevGames || g.results.length !== prevN)) {
         const box = $(".md-stages");
-        stageLines(s).forEach(t => steps.push({ wait: STAGE, run: () => {
-          const p = document.createElement("p"); p.className = "md-stage"; p.textContent = t; box.appendChild(p);
-        } }));
+        // 大会の山場(2026-12-09 サトシさんOK): 「決勝……」「3位決定戦……」で長めにためて、結果は大きく出す。メダルは印つき
+        const lines = stageLines(s), ends = new Set(g.results.map(r => r.color ? COLOR[r.color] : "メダルに届かず"));
+        lines.forEach((t, i) => {
+          const suspense = /……$/.test(t), prevSus = i > 0 && /……$/.test(lines[i - 1]);
+          const isEnd = prevSus && ends.has(t), color = isEnd ? (Object.keys(COLOR).find(k => COLOR[k] === t) || "") : "";
+          steps.push({ wait: prevSus ? STAGE * 3 : STAGE, run: () => {
+            const p = document.createElement("p");
+            p.className = "md-stage" + (suspense ? " md-stage-wait" : "") + (isEnd ? " md-stage-end" + (color ? " md-stage-medal" : "") : "");
+            p.innerHTML = (color ? medalSvg(color) : "") + "<span>" + esc(t) + "</span>"; box.appendChild(p);
+          } });
+        });
       }
       play(steps, finish);
     };
