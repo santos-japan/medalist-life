@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>段階5 紙面の見本 その3(絵を多く、新聞らしく)</title>
+<style>
+  /* 見せるための台紙(ゲームの画面ではない) */
+  body { margin: 0; padding: 32px; background: #cfd1d0; font-family: "Yu Gothic", "Hiragino Sans", sans-serif; }
+  .board { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 360px; }
+  .cap { margin: 0 0 8px; font-size: 14px; line-height: 1.35; color: #303331; }
+  .cap b { display: block; font-size: 16px; }
+  .phone { width: 360px; overflow: hidden; border-radius: 24px; box-shadow: 0 0 0 8px #303331; }
+
+  /* ---- 紙面 ---- 色は墨・灰・茶灰の3色。金銀銅だけ例外 */
+  .np { --paper: #ebe8e1; --ink: #1d1c1a; --sub: #5d5952; --label: #77705f;
+    --gold: #b8902f; --silver: #9b9a95; --bronze: #9c6a3c;
+    --mincho: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    background: var(--paper); color: var(--ink); padding: 16px 16px 24px; font-family: var(--mincho); line-height: 1.4; }
+
+  /* 題字: 左右に「耳」(題字の横の小さな囲み)、下に太い線と細い線 */
+  .mast { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 4px solid var(--ink); }
+  .mast .ear { border: 1px solid var(--ink); padding: 4px; font-size: 10px; line-height: 1.3; text-align: center; color: var(--sub); }
+  .mast .ear b { display: block; font-size: 15px; color: var(--ink); }
+  .mast strong { text-align: center; font-size: 24px; letter-spacing: .1em; font-weight: 800; }
+  .dateline { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--ink); font-size: 11px; color: var(--sub); }
+
+  /* 年表の帯: 生まれた年から今まで。大会の年に点、メダルは色の点 */
+  .band { position: relative; height: 32px; margin: 8px 0 0; border-bottom: 1px solid var(--ink); }
+  .band .line { position: absolute; left: 0; right: 0; top: 14px; border-top: 1px dashed var(--sub); }
+  .band span { position: absolute; top: 9px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--paper); border: 1px solid var(--ink); }
+  .band span.now { background: var(--ink); }
+  .band span.g { background: var(--gold); border-color: var(--gold); }
+  .band em { position: absolute; top: 20px; font-style: normal; font-size: 9px; color: var(--sub); transform: translateX(-50%); }
+
+  .kicker { margin: 16px 0 4px; font-size: 12px; color: var(--label); }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; font-weight: 800; word-break: auto-phrase; }
+  .photo { display: block; width: calc(100% + 32px); margin: 8px -16px 4px; aspect-ratio: 16 / 9; object-fit: cover; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .photocap { margin: 0 0 12px; font-size: 11px; color: var(--sub); }
+  .photocap::before { content: "▲ "; }
+  p { margin: 0 0 8px; font-size: 16px; }
+  /* 本文の最初の1文字を大きく */
+  .lead-p::first-letter { float: left; font-size: 46px; line-height: 1; margin: 2px 6px 0 0; font-weight: 800; }
+
+  /* 囲み記事: 選手データ。能力を横棒で */
+  .box { margin: 16px 0; padding: 8px 12px 12px; border: 3px double var(--ink); }
+  .box h3 { margin: 0 0 8px; padding-bottom: 4px; font-size: 14px; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; }
+  .box h3 small { font-size: 11px; font-weight: 400; color: var(--sub); }
+  .bars { display: grid; grid-template-columns: 72px 1fr 32px; gap: 4px 8px; align-items: center; font-size: 12px; font-family: "Yu Gothic", "Hiragino Sans", sans-serif; }
+  .bars i { display: block; height: 8px; background: var(--ink); }
+  .bars i.soft { background: var(--label); }
+  .bars b { font-weight: 400; text-align: right; color: var(--sub); }
+  .tags { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; font-family: "Yu Gothic", "Hiragino Sans", sans-serif; }
+  .tags span { padding: 0 6px; border: 1px solid var(--ink); }
+
+  .tip { margin: 16px 0; padding: 8px 12px; border-top: 4px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .tip b { display: block; font-size: 13px; }
+  .tip p { margin: 0; font-size: 14px; color: var(--sub); }
+
+  .ch { margin-top: 16px; border-top: 4px solid var(--ink); }
+  .ch div { padding: 10px 0; border-bottom: 1px solid var(--ink); display: grid; grid-template-columns: 24px 1fr; gap: 0 8px; }
+  .ch div::before { content: "◆"; font-size: 12px; padding-top: 4px; }
+  .ch b { font-size: 17px; }
+  .ch small { grid-column: 2; font-size: 13px; color: var(--sub); }
+
+  /* 号外: 黒地に白抜きの帯、特大の見出し、メダルの印 */
+  .extra { display: flex; justify-content: space-between; align-items: center; margin: 12px -16px 0; padding: 6px 16px; background: var(--ink); color: var(--paper); }
+  .extra strong { font-size: 30px; letter-spacing: .3em; font-weight: 800; }
+  .extra small { font-size: 11px; }
+  .huge { margin: 12px 0 4px; font-size: 34px; line-height: 1.2; font-weight: 800; }
+  .medalrow { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px; }
+  .medalrow p { margin: 0; font-size: 14px; color: var(--sub); }
+  .medalrow svg { flex: none; }
+
+  /* 練習の画面: 小さな写真を右に置いて、文を回り込ませる */
+  .float { float: right; width: 136px; margin: 4px 0 4px 12px; text-align: right; }
+  .float img { display: block; width: 136px; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--ink); }
+  .float span { font-size: 10px; color: var(--sub); }
+  .clear { clear: both; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1 誕生 -->
+  <div class="col">
+    <p class="cap"><b>1 誕生</b>題字の左右に「耳」、下に年表の帯。写真は端から端まで。本文の最初の字を大きく。能力は横棒の囲み記事。</p>
+    <div class="phone np">
+      <div class="mast"><div class="ear">第<b>1</b>号</div><strong>メダリストの一生</strong><div class="ear">特別<b>記録</b>面</div></div>
+      <div class="dateline"><span>一九九四年</span><span>ガーナ</span><span>0歳</span></div>
+      <div class="band"><div class="line"></div><span class="now" style="left:4%"></span><em style="left:4%">1994</em></div>
+      <p class="kicker">誕生</p>
+      <h1>1994年、ガーナに男の子が生まれた</h1>
+      <img class="photo" src="../../images/scenes/birth-e2.webp" alt="生まれた町の通り">
+      <p class="photocap">生まれた町の通り。1990年代のガーナ</p>
+      <p class="lead-p">名前は Carlos Agyemang。メダルを目指す運命の星のもとに生まれた、あなたの新しい一生です。</p>
+      <p>この国・この時代の大人の平均身長は、169.1cmくらいです。</p>
+      <div class="box">
+        <h3>選手データ<small>身長49.5cm・体重6kg</small></h3>
+        <div class="bars">
+          <span>頑丈さ</span><i style="width:30%"></i><b>30</b>
+          <span>心肺持久力</span><i class="soft" style="width:10%"></i><b>10</b>
+          <span>敏捷性</span><i class="soft" style="width:10%"></i><b>10</b>
+          <span>スピード</span><i class="soft" style="width:9%"></i><b>9</b>
+        </div>
+      </div>
+      <div class="ch">
+        <div><b>この人生を生きる</b><small>幼少期へ進む</small></div>
+        <div><b>引き直す(あと3回)</b><small>国・時代・性別・体格がまとめて変わる</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 練習 -->
+  <div class="col">
+    <p class="cap"><b>2 練習(大会のあいだ)</b>小さな写真を右に置いて文を回り込ませる。能力の横棒とスキルの札を囲み記事に。</p>
+    <div class="phone np">
+      <div class="mast"><div class="ear">第<b>1</b>号</div><strong>メダリストの一生</strong><div class="ear">特別<b>記録</b>面</div></div>
+      <div class="dateline"><span>二〇一〇年</span><span>ガーナ・陸上 400m</span><span>16歳</span></div>
+      <div class="band"><div class="line"></div><span style="left:4%"></span><em style="left:4%">1994</em><span style="left:58%"></span><em style="left:58%">2012</em><span class="now" style="left:50%"></span><em style="left:46%">2010</em></div>
+      <p class="kicker">オフの年(16歳)</p>
+      <h1>次の大会まで、あと2年</h1>
+      <div class="float"><img src="../../images/scenes/train-e3.webp" alt="ひとりで練習する選手"><span>▲ 夕方のトラック</span></div>
+      <p class="lead-p">地元の大会で、少しずつ名前を呼ばれるようになった。代表の座まで、もう一歩だ。</p>
+      <p>疲れはおよそ35。資金は40。この1年を、何に使おう。</p>
+      <div class="clear"></div>
+      <div class="box">
+        <h3>選手データ<small>身長178.2cm・体重68kg</small></h3>
+        <div class="bars">
+          <span>スピード</span><i style="width:72%"></i><b>188</b>
+          <span>瞬発力</span><i style="width:66%"></i><b>171</b>
+          <span>心肺持久力</span><i class="soft" style="width:48%"></i><b>125</b>
+          <span>精神力</span><i class="soft" style="width:30%"></i><b>78</b>
+        </div>
+        <div class="tags"><span>スタート反応 Lv3</span><span>ペース配分 Lv2</span><span>本番集中力 Lv1</span></div>
+      </div>
+      <div class="ch">
+        <div><b>ハードトレーニング</b><small>体の力が大きく伸びる。疲れとケガに注意</small></div>
+        <div><b>心を鍛える練習</b><small>本番集中力と度胸が伸びる</small></div>
+        <div><b>スポンサーを探す</b><small>うまくいけば資金が大きく増える</small></div>
+        <div><b>相手選手の研究</b><small>戦術眼・対人の読み・勝負勘が伸びる</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 号外 -->
+  <div class="col">
+    <p class="cap"><b>3 メダル(号外)</b>黒地に白抜きの「号外」の帯、特大の見出し、メダルの印。メダルの色だけ3色の例外。</p>
+    <div class="phone np">
+      <div class="mast"><div class="ear">第<b>1</b>号</div><strong>メダリストの一生</strong><div class="ear">特別<b>記録</b>面</div></div>
+      <div class="extra"><strong>号外</strong><small>二〇一六年の世界大会</small></div>
+      <div class="band"><div class="line"></div><span style="left:4%"></span><em style="left:4%">1994</em><span style="left:58%"></span><em style="left:58%">2012</em><span class="g now" style="left:80%"></span><em style="left:80%">2016</em></div>
+      <h1 class="huge">Agyemang、金</h1>
+      <div class="medalrow">
+        <svg width="56" height="72" viewBox="0 0 56 72" aria-label="金メダル"><path d="M14 0h10l6 22H20zM42 0H32l-6 22h10z" fill="#1d1c1a"/><circle cx="28" cy="46" r="24" fill="#b8902f"/><circle cx="28" cy="46" r="18" fill="none" stroke="#ebe8e1" stroke-width="1.5"/><text x="28" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#ebe8e1" font-family="serif">金</text></svg>
+        <p>陸上 男子400m<br>ガーナ・22歳・2度目の世界大会</p>
+      </div>
+      <img class="photo" src="../../images/scenes/podium-e3.webp" alt="表彰台に立つ選手たち">
+      <p class="photocap">表彰台の中央に立った。2016年の世界大会</p>
+      <p class="lead-p">2016年の世界大会、陸上 男子400m。ガーナのAgyemang(22)が金メダルを手にした。</p>
+      <p>「やっと、ここまで来られました」</p>
+      <div class="tip"><b>実は…</b><p>(その時代に本当にあった出来事が、ここに入ります)</p></div>
+      <div class="ch">
+        <div><b>現役を続ける</b><small>同じ競技で2020年の大会を目指す</small></div>
+        <div><b>別の競技に転向する</b><small>体の力は残る。専門技術はほぼ一から</small></div>
+        <div><b>引退する</b><small>引き際も、選択の一部</small></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
