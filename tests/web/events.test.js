@@ -38,8 +38,8 @@
     }));
     lives().forEach(s => s.log.filter(l => /剥奪/.test(l.text)).forEach(l => ok(l.year >= 1968, "剥奪 " + l.year)));
   });
-  test("出来事: 節目の数は1人生40以下", () => {
-    lives().forEach((s, i) => ok((s.nodes || 0) <= 40, "seed " + (20000 + i) + " " + s.nodes));
+  test("出来事: 節目の数は1人生50以下", () => {
+    lives().forEach((s, i) => ok((s.nodes || 0) <= 50, "seed " + (20000 + i) + " " + s.nodes));
   });
 })();
 test("出来事: 大会のあとの出来事は、記事と判断の画面のあとに出る", () => {

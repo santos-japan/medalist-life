@@ -158,6 +158,13 @@
       const RANK = { g: 3, s: 2, b: 1 };
       a.records.forEach(r => { const c = RANK[r.result] ? r.result : ""; if (!(r.year in best) || (RANK[c] || 0) > (RANK[best[r.year]] || 0)) best[r.year] = c; });
       let h = '<div class="md-band-line"></div>';
+      // 自国が選手を送らなかった大会の年は×(自分の競技の季節。競技を選ぶ前は夏)。次の大会が不参加なら、それも先に見せる
+      const sp = a.sportKey && MD.data.sport(a.sportKey), seasons = sp ? sp.seasons : ["Summer"];
+      const absent = new Set();
+      app.state.timeline.forEach(e => e.notes.forEach(n => { if (n.t === "games" && n.absent && seasons.includes(n.season)) absent.add(e.year); }));
+      const ng = app.state.games;
+      if (ng && !ng.cancelled && ng.year <= y1 && !MD.data.participates(a.countryKey, ng)) absent.add(ng.year);
+      absent.forEach(y => { if (!(y in best)) h += '<span class="md-x" style="left:' + x(y) + '" title="' + y + '年 不参加">×</span>'; });
       for (const y in best) h += '<span class="md-dot ' + best[y] + '" style="left:' + x(+y) + '"></span>';
       h += '<span class="md-dot now" style="left:' + x(a.year) + '"></span>';
       h += '<em style="left:' + x(y0) + '">' + y0 + "</em>" + (a.year - y0 >= 8 ? '<em style="left:' + x(a.year) + '">' + a.year + "</em>" : "");
@@ -248,6 +255,7 @@
       return '<svg class="md-tier" viewBox="0 0 26 12" aria-hidden="true">' +
         [0, 1, 2, 3].map(i => '<circle cx="' + (3 + i * 6.5) + '" cy="6" r="2.6"' + (i < n ? "" : ' class="off"') + "/>").join("") + "</svg>"; };
     const ICON = {
+      absent: '<circle cx="8" cy="8" r="6.5"/><path d="M3.5 3.5l9 9"/>',
       height: '<path d="M8 1.5v13M5.5 4L8 1.5 10.5 4M5.5 12L8 14.5 10.5 12"/>',
       weight: '<path d="M3 6h10l1.5 8.5h-13z"/><circle cx="8" cy="4" r="2"/>',
       fatigue: '<rect x="1.5" y="4.5" width="11.5" height="7"/><path d="M14.5 7v2"/>',
@@ -274,6 +282,7 @@
       const chip = (icon, text, cls) => '<span class="md-fact' + (cls ? " " + cls : "") + '">' + icon + esc(text) + "</span>";
       const out = [];
       if (f.next) out.push(chip(ico('<rect x="2" y="3.5" width="12" height="10.5"/><path d="M2 7h12M5 1.5v3.5M11 1.5v3.5"/>'), "次の大会 " + f.next + "年"));
+      if (f.absent) out.push(chip(ico(ICON.absent), "その大会は自国が不参加", "md-fact-bad"));
       if (f.age) {
         // 10〜45歳の物差しに、選手寿命の目安(帯)と平均年齢(点)を置く
         const x = v => Math.max(0, Math.min(80, (v - 10) / 35 * 80)).toFixed(1);

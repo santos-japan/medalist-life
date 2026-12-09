@@ -7,10 +7,16 @@ test("誕生時の値の範囲", () => {
   for (let s = 1; s <= 200; s++) {
     const a = newA(s, { countryKey: "kenya", birth: 1900 + s % 100 });
     ok(a.params.length === 16 && a.params.every(p => p.C >= 40 && p.C <= 100 && p.r > 0 && p.r < 0.5), "seed " + s);
-    ok(a.params[PI("頑丈さ")].r >= 0.25 && a.params[PI("頑丈さ")].r <= 0.45);
+    ok(a.params[PI("頑丈さ")].r >= 0.04 && a.params[PI("頑丈さ")].r <= 0.22, "頑丈さ " + a.params[PI("頑丈さ")].r);
     ok(a.finalH > 120 && a.finalH < 230 && a.bmi >= 17.5 && a.bmi <= 28, "体格 " + s);
     ok(["早熟", "標準", "晩成"].includes(a.type));
   } });
+test("誕生時: 頑丈さがいつも突出しない(ほかのどれよりも高いのは2割以下。2026-12-09 サトシさんの指摘)", () => {
+  let top = 0; const N = 400;
+  for (let s = 1; s <= N; s++) { const a = newA(5000 + s, { countryKey: "kenya", birth: 1950 });
+    const v = a.params.map(p => MD.growth.display(p.r)); const others = v.filter((_, i) => i !== PI("頑丈さ")); if (v[PI("頑丈さ")] > Math.max(...others)) top++; }
+  ok(top / N <= 0.2, "頑丈さが最大 " + top + "/" + N);
+});
 test("成長は (1 − r) で鈍る", () => {
   const a = newA(1); a.age = 15;
   a.params[0].r = 0.2; MD.growth.grow(a, { focus: { 0: 1 }, F: 1, years: 1 }, 1); const d1 = a.params[0].r - 0.2;

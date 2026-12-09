@@ -218,6 +218,7 @@
         else title = ctx.rng.pick(left >= 2 ? TRAIN_OFF : TRAIN_PRE);
         const body = [state.games ? "次の世界大会は" + state.games.year + "年。あと" + left + "年です。" : ""];
         if (state.games && state.games.cancelled) body.push("報せ:" + state.games.year + "年の世界大会は、戦争のため中止になるらしい。");
+        else if (state.games && !MD.data.participates(a.countryKey, state.games)) body.push("報せ:" + cname(a, state.games.year) + "は、" + state.games.year + "年の世界大会に選手を送らない見込みだ。");
         body.push("この" + (state.step === 1 ? "1年" : state.step + "年間") + "、何に力を入れよう。");
         return out(trainLabel(state), title, body);
       }
@@ -225,6 +226,10 @@
         return out("ケガ(" + a.age + "歳)", "練習中に、体が嫌な音を立てた。", ["しばらくは思うように動けない。", "次の節目は、治療を考えた方がよさそうだ。"]);
       case "eve": {
         const y = state.games.year;
+        if (!state.games.cancelled && !MD.data.participates(a.countryKey, state.games))
+          return out(y + "年の世界大会", cname(a, y) + "は、この大会に選手を送らない。", [
+            y + "年、世界大会の年が来た。けれど、" + cname(a, y) + "の選手は出られない。",
+            "個人として出る道もない。" + a.age + "歳の夏(冬)は、遠くの大会を見守ることになる。"].map(t => t.replace("夏(冬)", state.games.season === "Winter" ? "冬" : "夏")));
         return out(y + "年の世界大会", y + "年、世界大会の年が来た。", [
           a.age + "歳。" + kindJa(a.kindKey) + "で、これまでの積み重ねを試すときだ。",
           "世界じゅうから、選手たちが集まってくる。"]);

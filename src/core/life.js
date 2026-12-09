@@ -202,6 +202,7 @@
       const notes = [];
       const ng = nextGames({ sportKey: o.sportKey, kindKey: o.kindKey }, a.year);
       if (ng) notes.push("次の大会は" + ng.year + "年。");
+      if (ng && !ng.cancelled && !MD.data.participates(a.countryKey, ng)) notes.push("その大会に自国は選手を送らない。");
       // 世界大会に出た選手の年齢(1960年以降。data/game/sport_ages.json)。2026-12-09 サトシさんの依頼
       const ag = ((MD_DATA.sportAges || {})[o.sportKey] || {})[a.sex === "M" ? "M" : "W"];
       if (ag) notes.push("選手の平均年齢" + Math.round(ag.mean) + "歳・選手寿命の目安" + ag.p10 + "〜" + ag.p90 + "歳。");
@@ -219,6 +220,8 @@
         start: isSwitch ? null : a.age > startAge(o.sportKey, a.sex) + 3 ? "late" : a.age < 12 && startAge(o.sportKey, a.sex) <= 9 ? "early" : null,
         women: a.sex === "M" ? null : wf == null ? "never" : wf > a.year + 8 ? wf : null,
         noMen: a.sex === "M" && !menSoon(o, a.year),
+        // 次の大会に自国が選手を送らない(ボイコットなど)。2026-12-09 サトシさん「不参加の年を分かりやすく」
+        absent: !!ng && !ng.cancelled && !MD.data.participates(a.countryKey, ng),
       };
       return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join(""), rec: rec.includes(o), facts };
     });
@@ -279,7 +282,9 @@
     // 圧縮(§5.5): 1周目は残り年数で詰め、2周目以降は1節目にまとめる
     // 2周目以降は「オフの年」と「大会前年」の2節目(2026-12-09 サトシさん OK)。節目が多い人生は1節目にまとめる
     const squeeze = s.cycle >= 2 && (s.nodes || 0) >= MD.tuning.NODE_SOFT;
-    s.step = squeeze ? yearsLeft : s.cycle >= 2 ? (yearsLeft >= 2 ? yearsLeft - 1 : 1)
+    // 25歳までは2年刻み(10代・20代前半を短くしすぎない。2026-12-09 サトシさん「20代までが短すぎる」)
+    s.step = squeeze ? yearsLeft : a.age < 26 ? (yearsLeft >= 3 ? 2 : 1)
+      : s.cycle >= 2 ? (yearsLeft >= 2 ? yearsLeft - 1 : 1)
       : yearsLeft >= 4 ? Math.ceil((yearsLeft - 1) / 2) : yearsLeft === 3 ? 2 : 1;
     if (!noEvent && tryEvent(s, "train", "train")) return;
     setNode(s, "train", trainingChoices(s, yearsLeft <= 2));
@@ -408,7 +413,7 @@
     // 種目数を選ぶ画面で止まるときは、そこが一呼吸になるので出さない
     if (s.eveFor !== g.year) {
       const nEv = gate.ok ? Math.min(eventsFor(a, g).length, Math.max(1, MD.data.sport(a.sportKey).maxEventsPerGames || 1)) : 0;
-      const willAsk = nEv > 1 && !(s.cycle + 1 >= 3 && (s.nodes || 0) >= 24 && s.lastEntries);
+      const willAsk = nEv > 1 && !(s.cycle + 1 >= 3 && (s.nodes || 0) >= MD.tuning.ENTRY_SOFT && s.lastEntries);
       if (!willAsk) {
         s.eveFor = g.year;
         return setNode(s, "eve", [{ id: "eve:go", label: "世界大会に臨む", note: "結果は、このあとの紙面で" }]);
@@ -424,7 +429,7 @@
     const n = Math.min(evs.length, Math.max(1, sp.maxEventsPerGames || 1));
     s.entryEvents = evs;
     // 圧縮(§5.5): 3周目以降で節目が多い人生は、種目数を前回と同じにして大会と判断を1節目にまとめる
-    if (n > 1 && s.cycle >= 3 && (s.nodes || 0) >= 24 && s.lastEntries) return runFinals(s, Math.min(n, s.lastEntries));
+    if (n > 1 && s.cycle >= 3 && (s.nodes || 0) >= MD.tuning.ENTRY_SOFT && s.lastEntries) return runFinals(s, Math.min(n, s.lastEntries));
     if (n > 1) {
       return setNode(s, "entries", evs.slice(0, n).map((_, i) => ({
         id: "entries:" + (i + 1), label: (i + 1) + "種目に出る", note: entryNote(evs.slice(0, i + 1)) })));

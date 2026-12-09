@@ -24,7 +24,9 @@
       C: Math.round(clamp(T.C_MEAN + rng.gauss() * T.C_SD, 40, 100) * 10) / 10,
       r: 0.04 + rng.next() * 0.06,
     }));
-    params[PI("頑丈さ")].r = 0.25 + rng.next() * 0.2;   // 頑丈さは素質寄り
+    // 頑丈さは素質寄り(仕様 §7: 遺伝上限の影響を強く)。前は全員 0.25〜0.45 から始まり、生まれた時点でいつも突出していた
+    // (2026-12-09 サトシさんの指摘)。ほかと同じ始まりに、上限 C が高い人だけ最大 +0.05 を足す(仮の値)
+    { const p = params[PI("頑丈さ")]; p.r += 0.05 * clamp((p.C - T.C_MEAN) / (2 * T.C_SD), 0, 1); }
     return { countryKey, sex, birth, finalH, bmi, type, params, tags: {}, spec: 0,
       sportKey: null, kindKey: null, age: 0, year: birth, fatigue: 10, cond: 0, funds: 30,
       injured: false, doped: false, coach: false, medals: [], records: [] };
