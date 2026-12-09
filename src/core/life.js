@@ -77,7 +77,8 @@
   // ---- 時間を進める ----
   function E(s, camp) {
     const a = s.a;
-    return MD.data.efficiency({ countryKey: a.countryKey, sportKey: a.sportKey, year: a.year, coach: a.coach, camp });
+    // 出来事(強化チーム・国の支援・仕事など)の上乗せ a.effBonus を掛ける
+    return MD.data.efficiency({ countryKey: a.countryKey, sportKey: a.sportKey, year: a.year, coach: a.coach, camp }) * (a.effBonus || 1);
   }
   // 1年ごとの流れ(2026-12-09)。画面が1年ずつ流すための記録で、計算には使わない
   let gamesByYear = null;
@@ -220,11 +221,7 @@
     // 圧縮(§5.5): 1周目は残り年数で詰め、2周目以降は1節目にまとめる
     s.step = s.cycle >= 2 ? yearsLeft
       : yearsLeft >= 4 ? Math.ceil((yearsLeft - 1) / 2) : yearsLeft === 3 ? 2 : 1;
-    // 出来事は 1人生 6 回まで。節目が多い人生の後半(24 以降)は挟まない
-    if (!noEvent && a.events < 6 && (s.nodes || 0) < 24 && s.rng.next() < 0.3) {
-      const ev = pickEvent(s);
-      if (ev) return setNode(s, "event", ev);
-    }
+    if (!noEvent && tryEvent(s, "train", "train")) return;
     setNode(s, "train", trainingChoices(s, yearsLeft <= 2));
   }
 
@@ -298,36 +295,32 @@
     enterTrain(s);
   }
 
-  // ---- 出来事(試作版の6種) ----
-  function pickEvent(s) {
-    const a = s.a, evs = [];
-    if (!a.coach && a.age < 26) evs.push([{ id: "ev:coach:yes", label: "師事する", note: "成長の効率が上がる。資金を少し使う" },
-      { id: "ev:coach:no", label: "今の環境を続ける", note: "何も変わらない" }]);
-    if (a.funds < 15) evs.push([{ id: "ev:funds:borrow", label: "借りてでも続ける", note: "資金＋20。気持ちが重くなる" },
-      { id: "ev:funds:work", label: "働いて貯める", note: "資金＋30。練習の時間が減る" },
-      { id: "ev:funds:skip", label: "今回は見送る", note: "何もしない" }]);
-    if (a.age >= 17 && !a.doped) evs.push([{ id: "ev:dope:no", label: "断る", note: "何も起きない" },
-      { id: "ev:dope:yes", label: "受け取る", note: "能力が底上げされる。発覚すればメダルは剥奪される" }]);
-    if (a.medals.length && (a.popular || 0) < 2) evs.push([{ id: "ev:sponsor:yes", label: "受ける", note: "資金＋40。取材が少し増える" },
-      { id: "ev:sponsor:no", label: "断って練習に集中する", note: "何も変わらない" }]);
-    if (inWar(a.year + 1)) evs.push([{ id: "ev:war:ok", label: "それでも、できることを続ける", note: "" }]);
-    evs.push([{ id: "ev:family:ok", label: "先へ進む", note: "家族の応援で、少し心が軽くなった" }]);
-    return s.rng.pick(evs);
+  // ---- 出来事(23種は src/core/events.js、出す確率は MD.tuning.EVENTS) ----
+  // at の節目で出来事を出せたら true。next は出来事のあとに戻る先
+  function tryEvent(s, at, next) {
+    const a = s.a, T = MD.tuning.EVENTS;
+    if (!MD.events || a.events >= T.max) return false;
+    if (at !== "retire" && (s.nodes || 0) >= T.nodeCap) return false;
+    if (s.rng.next() >= T.p[at]) return false;
+    const ev = MD.events.pick(s, at);
+    if (!ev) return false;
+    s.evKey = ev.key; s.evNext = next;
+    setNode(s, "event", ev.choices(s));
+    return true;
   }
-  const inWar = y => (y >= 1914 && y <= 1918) || (y >= 1939 && y <= 1945);
+  const evHelpers = { grow, sportFocus, nextGamesYear: s => (nextGames(s.a, s.a.year) || {}).year || null };
   function doEvent(s, id) {
-    const a = s.a;
+    const a = s.a, key = s.evKey;
+    MD.events.apply(s, id, evHelpers);
+    a.funds = Math.max(0, a.funds); a.fatigue = clamp(a.fatigue, 0, 100);
     a.events++;
-    switch (id) {
-      case "ev:coach:yes": a.coach = true; a.funds -= 10; break;
-      case "ev:funds:borrow": a.funds += 20; a.cond = clamp(a.cond - 1, -2, 2); break;
-      case "ev:funds:work": a.funds += 30; a.spec *= 0.97; break;
-      case "ev:dope:yes": a.doped = true; break;
-      case "ev:sponsor:yes": a.funds += 40; a.popular = (a.popular || 0) + 1; a.fatigue += 5; break;
-      case "ev:war:ok": a.params.forEach(p => { p.r *= 0.97; }); a.funds -= 10; break;
-      case "ev:family:ok": a.cond = clamp(a.cond + 1, -2, 2); break;
-    }
-    enterTrain(s, true);
+    s.evHistory.push(key); s.evLog.push({ key, year: a.year });
+    const next = s.evNext;
+    s.evKey = null; s.evNext = null;
+    if (next === "train") return enterTrain(s, true);
+    if (next === "decide") return enterDecide(s);
+    if (next === "retired") return setNode(s, "retired", [{ id: "result", label: "結果を見る", note: "" }]);
+    setNode(s, next);   // growthA / growthB
   }
 
   // ---- 世界大会 ----
@@ -336,7 +329,8 @@
     if (g.year > a.year && !advance(s, g.year - a.year)) return;   // 1年ごとの流れを途切れさせない
     a.year = g.year; a.age = g.year - a.birth;
     s.cycle++;
-    const gate = MD.judge.gates(a, g);
+    // 資格停止中(出来事のアマチュア規定・八百長)は出られない
+    const gate = a.banUntil && g.year <= a.banUntil ? { ok: false, reason: "banned", S: null } : MD.judge.gates(a, g);
     s.gamesResult = { year: g.year, gate: gate.reason || "ok", S: gate.S, results: [] };
     if (!gate.ok) {
       a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S });
@@ -381,12 +375,13 @@
   function afterGames(s) {
     const a = s.a;
     // ドーピングの発覚(その大会のメダルを剥奪)
-    if (a.doped && a.medals.some(m => m.year === s.games.year) && s.rng.next() < 0.18) {
+    if (a.doped && a.medals.some(m => m.year === s.games.year) && s.rng.next() < MD.era.detectProb(s.games.year)) {
       const lost = a.medals.filter(m => m.year === s.games.year);
       a.medals = a.medals.filter(m => m.year !== s.games.year);
       a.stripped = (a.stripped || []).concat(lost);
       s.log.push({ year: s.games.year, text: "メダル剥奪 " + lost.length });
     }
+    if (tryEvent(s, "after", "decide")) return;
     enterDecide(s);
   }
 
@@ -417,6 +412,7 @@
     }
     a.deathAge = a.age; a.deathYear = a.year;
     a.year = save.year; a.age = save.age;
+    if (tryEvent(s, "retire", "retired")) return;
     setNode(s, "retired", [{ id: "result", label: "結果を見る", note: "" }]);
   }
   function toResult(s) {
@@ -437,7 +433,7 @@
   function start(rng, opts) {
     opts = opts || {};
     const s = { rng, opts, a: newLifeAthlete(rng, opts), node: "birth", rerolls: 3, games: null, log: [], done: false,
-      cycle: 0, trainInCycle: 0, offer: null, timeline: [], startedAt: null };
+      cycle: 0, trainInCycle: 0, offer: null, timeline: [], startedAt: null, evHistory: [], evLog: [] };
     setNode(s, "birth", null);
     return s;
   }
@@ -507,7 +503,7 @@
             a.finalH = Math.round((a.finalH + 3 + s.rng.next() * 4) * 10) / 10;
             s.timeline[s.timeline.length - 1].notes.push({ t: "spurt" });
           }
-          setNode(s, "growthA");
+          if (!tryEvent(s, "child", "growthA")) setNode(s, "growthA");
         }
         return s;
       case "growthA":
@@ -515,7 +511,7 @@
         if (id === "ga:run") g(focusOf({ 瞬発力: 1, スピード: 1, 敏捷性: 0.8 }), 1.1, 2);
         if (id === "ga:mat") g(focusOf({ 柔軟性: 1, 体幹: 1, 平衡感覚: 0.8 }), 1.1, 2);
         if (id === "ga:ball") g(focusOf({ 器用さ: 1, 動体視力: 1, 敏捷性: 0.7 }), 1.1, 2);
-        if (advance(s, 2)) setNode(s, "growthB");
+        if (advance(s, 2) && !tryEvent(s, "child", "growthB")) setNode(s, "growthB");
         return s;
       case "growthB":
         if (id === "gb:fit") g(focusOf({ 心肺持久力: 1, 筋持久力: 1, 筋力: 0.7 }), 1.1, 1);

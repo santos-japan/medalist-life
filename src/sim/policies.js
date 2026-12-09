@@ -89,7 +89,8 @@
       }
       case "event": {
         const ls = ids(cs);
-        return ["ev:coach:yes", "ev:dope:no", "ev:funds:borrow", "ev:sponsor:yes"].find(x => ls.includes(x)) || ls[0];
+        return ["ev:coach:yes", "ev:elite:yes", "ev:abroad:yes", "ev:state:yes", "ev:dope:no", "ev:fixing:no", "ev:amateur:no",
+          "ev:funds:borrow", "ev:sponsor:yes", "ev:media:no", "ev:work:quit", "ev:career:coach"].find(x => ls.includes(x)) || ls[0];
       }
       case "entries": return cs[cs.length - 1].id;
       case "decide": {

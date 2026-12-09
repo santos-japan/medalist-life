@@ -1,0 +1,44 @@
+// 出来事23種(仕様 §11、段階4)
+(function () {
+  let cache = null;
+  function lives() {
+    if (cache) return cache;
+    cache = [];
+    for (let i = 0; i < 1000; i++) {
+      const s = MD.life.start(MD.makeRng(20000 + i)), prng = MD.makeRng(i);
+      let k = 0;
+      while (!s.done && k++ < 400) {
+        const cs = MD.life.choices(s).filter(c => !c.disabled);
+        MD.life.choose(s, i % 2 ? MD.policies.good(cs, s, prng) : prng.pick(cs).id);
+      }
+      cache.push(s);
+    }
+    return cache;
+  }
+  test("出来事: 23種がある", () => {
+    eq(MD.events.list.length, 23);
+    eq(new Set(MD.events.list.map(e => e.key)).size, 23);
+  });
+  test("出来事: 1,000人生で23種すべてが出る", () => {
+    const seen = new Set();
+    lives().forEach(s => s.evHistory.forEach(k => seen.add(k)));
+    const miss = MD.events.list.map(e => e.key).filter(k => !seen.has(k));
+    eq(miss.join("・"), "");
+  });
+  test("出来事: 15歳まで生きた人生の平均は5〜9回、最大12回", () => {
+    const xs = lives().filter(s => (s.a.deathAge || 99) >= 15).map(s => s.evHistory.length);
+    const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+    ok(mean >= 5 && mean <= 9, "平均 " + mean.toFixed(2));
+    ok(Math.max(...xs) <= 12, "最大 " + Math.max(...xs));
+  });
+  test("出来事: 時代の外では出ない", () => {
+    lives().forEach(s => s.evLog.forEach(e => {
+      if (e.key === "amateur" || e.key === "work") ok(e.year <= 1987, e.key + " " + e.year);
+      if (e.key === "war") ok(MD.era.inWar(e.year) || MD.era.inWar(e.year + 1), "war " + e.year);
+    }));
+    lives().forEach(s => s.log.filter(l => /剥奪/.test(l.text)).forEach(l => ok(l.year >= 1968, "剥奪 " + l.year)));
+  });
+  test("出来事: 節目の数は1人生40以下", () => {
+    lives().forEach((s, i) => ok((s.nodes || 0) <= 40, "seed " + (20000 + i) + " " + s.nodes));
+  });
+})();
