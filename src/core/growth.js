@@ -68,7 +68,8 @@
         const w = (focus && focus[i]) || 0.15;
         // 1年で残りの伸びしろの何割が埋まるか。大きいときは上限 PARAM_CAP に向けてゆるやかに頭打ち
         // (前は 1 を超えることがあり、ハードトレーニングで16歳までに限界に届いていた。2026-12-09 サトシさんOK)
-        const rate = K.param * w * ageCoef(a, i, age) * E * F, cap = MD.tuning.PARAM_CAP;
+        // 見つかった素質の能力は伸びやすい(src/core/talent.js)
+        const rate = K.param * w * ageCoef(a, i, age) * E * F * (MD.talent ? MD.talent.growMul(a, i) : 1), cap = MD.tuning.PARAM_CAP;
         p.r = Math.min(p.r + cap * (1 - Math.exp(-rate / cap)) * (1 - p.r), 0.995);
       });
       const learn = 1 + 0.06 * lv(a, "技術習得力");

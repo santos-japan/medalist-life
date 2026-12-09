@@ -324,3 +324,5 @@
 .md-app .md-key { margin-left: 4px; font-weight: 400; color: var(--red); }
 .md-app details.md-more { margin-top: 4px; padding-top: 4px; border-top: 1px dotted var(--sub); }
 .md-app details.md-more summary { font-size: 13px; }
+.md-app .md-dash-sk i.md-dash-tl { border-color: var(--red); color: var(--red); }
+.md-app .md-talent { color: var(--red); font-weight: 700; }

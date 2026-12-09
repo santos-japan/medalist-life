@@ -32,6 +32,7 @@
     for (const n of entry.notes) {
       if (n.t === "war") lines.push("戦争が始まった。");
       if (n.t === "spurt") lines.push("背がぐんと伸びた。服がすぐに小さくなる。");
+      if (n.t === "talent") lines.push("素質「" + MD.talent.BY[n.key].name + "」が見つかった。");
       // 競技を選んだあとは、その大会で自分の競技が行われたとき(中止の大会は競技の季節)だけ書く
       const mySeason = !a.sportKey ? seasons.includes(n.season) : n.cancelled ? seasons.includes(n.season) : n.held;
       if (n.t === "games" && mySeason && !n.mine) {
@@ -201,9 +202,19 @@
           "そろそろ、打ち込む競技を決める時期だ。その前に、もう少しだけ準備をしておこう。"]);
       case "sport": {
         const sw = state.isSwitch;
+        const saw = state.coachSaw && MD.talent.BY[state.coachSaw];
         return out(sw ? "転向(" + a.age + "歳)" : "競技選択(" + a.age + "歳)", sw ? "新しい競技に挑む。" : "打ち込む競技を、1つ選ぶ。", [
+          // 12歳までの競技選びで、コーチが素質を見抜いたとき(隠れた素質、2026-12-09)
+          saw ? "コーチの目:体力測定のあと、コーチが言った。「この子には、" + saw.name + "がある」。" + saw.p.join("・") + "が伸びやすい。おすすめの競技にも、それを入れて考えた。" : "",
           "いま選べるのは、この時代に世界大会で行われている競技です。",
           sw ? "体の力はそのまま残りますが、競技の専門技術はほぼ一からです。" : "どの競技が合うかは、自分の体と能力から考えてください。"]);
+      }
+      case "talent": {   // 素質の発見(隠れた素質、2026-12-09)
+        const t = MD.talent.BY[state.talentShown.key];
+        return out("素質の発見(" + a.age + "歳)", t.see, [
+          t.who + "が、あなたの素質に気づいた。",
+          "素質「" + t.name + "」:" + t.p.join("・") + "が、これから伸びやすくなる。",
+          "スキル「" + t.tag + "」も、少し身についた。"]);
       }
       case "event": {
         const [title, body, article] = (EVENTS[state.evKey] || EVENTS.family)(state, ctx);

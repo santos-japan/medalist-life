@@ -347,6 +347,7 @@
       const v = MD.status.view(app.state, MD.makeRng((app.state.nodes || 0) + seed0));
       return vitalsHtml(v) +
         // スキルを能力(パラメータ)より上に出す(2026-12-09 サトシさんの依頼)
+        (v.talents.length ? '<p class="md-sub md-talents">素質:' + v.talents.map(t => '<b class="md-talent">' + esc(t.name) + "</b>(" + esc(t.p.join("・")) + "が伸びやすい)").join("・") + "</p>" : "") +
         (v.tags.length ? '<p class="md-sub md-tags">スキル:' + v.tags.map(t => esc(t.name) + " Lv" + t.lv).join("・") + "</p>" : "") +
         // 能力は横棒(紙面その3)。棒の長さは、自分の能力の一番高い値を 100% にした割合。限界は 100%
         (() => { const num = p => p.shown === "限界" ? null : Number(p.shown);
@@ -374,7 +375,7 @@
         '<span class="md-dash-v">' + ico(ICON.fatigue) + "疲れ" + esc(v.fatigue) + '<span class="md-meter" aria-hidden="true"><i style="width:' + Math.min(100, f) + '%"></i></span></span>' +
         '<span class="md-dash-v">' + ico(ICON.cond(v.condN)) + esc(v.cond) + "</span>" +
         '<span class="md-dash-v">' + ico(ICON.funds) + esc(v.funds) + '</span><span class="md-dash-more">くわしく ▾</span></span>' +
-        '<span class="md-dash-row md-dash-sk">' + top.map(p => '<i class="md-dash-p">' + esc(p.name) + " " + esc(p.shown) + "</i>").join("") +
+        '<span class="md-dash-row md-dash-sk">' + v.talents.map(t => '<i class="md-dash-tl">素質 ' + esc(t.name) + "</i>").join("") + top.map(p => '<i class="md-dash-p">' + esc(p.name) + " " + esc(p.shown) + "</i>").join("") +
         (v.tags.length ? v.tags.slice().sort((x, y) => y.lv - x.lv).slice(0, 3).map(t => '<i class="md-dash-t">' + esc(t.name) + " Lv" + t.lv + "</i>").join("") : '<i class="md-dash-none">スキルはまだない</i>') + (v.tags.length > 3 ? '<i class="md-dash-none">ほか' + (v.tags.length - 3) + "</i>" : "") + "</span>";
     }
     function render() {

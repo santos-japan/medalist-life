@@ -186,8 +186,14 @@
     const full = list.length;
     // 能力に合う競技(今の能力で見たおすすめ)を上から REC 個。自分の性別の種目が無い区分は除く(2026-12-09 サトシさんの依頼)
     const sexOk = o => a.sex === "M" ? menSoon(o, a.year) : womenSoon(o, a.year);
+    // 12歳までの競技選びでは、コーチがまだ見つかっていない素質を見抜くことがある(隠れた素質、2026-12-09)
+    s.coachSaw = null;
+    if (!isSwitch && !opts.all && a.age <= 12 && MD.talent.hidden(a).length && s.rng.next() < MD.talent.T.coachP) {
+      const t = MD.talent.hidden(a)[0]; MD.talent.reveal(a, t.key, "coach"); s.coachSaw = t.key;
+    }
+    const fitT = o => fitOf(a, o.kindKey) * MD.talent.fitMul(a, o.kindKey);   // 見つかった素質に合う区分を上げる
     const rec = list.filter(o => sexOk(o) && fitOf(a, o.kindKey) != null)
-      .sort((x, y) => fitOf(a, y.kindKey) - fitOf(a, x.kindKey)).slice(0, REC);
+      .sort((x, y) => fitT(y) - fitT(x)).slice(0, REC);
     if (!opts.all && list.length > PICKS) {
       const share = o => MD.data.share(o.sportKey, a.countryKey);
       const strong = list.filter(o => !rec.includes(o) && "SAB".includes(MD.data.tier(o.sportKey, a.countryKey)))
@@ -546,6 +552,7 @@
     const sex = opts.sex || (rng.next() < 0.5 ? "M" : "F");
     const a = MD.growth.newAthlete(rng, { countryKey, sex, birth });
     a.events = 0; a.popular = 0;
+    MD.talent.roll(rng, a);   // 隠れた素質(生まれた時点では見えない)
     return a;
   }
   function start(rng, opts) {
@@ -633,7 +640,28 @@
     return (s.offer && s.offer.length) ? s.offer : [{ id: "end", label: "おわり", note: "" }];
   }
 
+  // 選ぶ: 子ども時代に合う遊びを選ぶと、隠れた素質が見つかることがある。見つかったら、次の場面の前に「素質の発見」をはさむ
+  const KID_NODES = new Set(["child", "lower", "growthA", "growthB"]);
   function choose(s, id) {
+    if (s.node === "talent") {   // 発見の画面から、はさむ前の場面に戻る
+      if (id !== "talent:ok") throw new Error("選べない選択肢: talent / " + id);
+      s.nodes = (s.nodes || 0) + 1;
+      const r = s.talentResume; s.node = r.node; s.offer = r.offer; s.talentResume = null;
+      return s;
+    }
+    const t = KID_NODES.has(s.node) && !s.done ? MD.talent.byKid(s.a, id) : null;
+    const hit = t && s.rng.next() < MD.talent.T.kidP;
+    chooseMain(s, id);
+    if (hit && !s.done) {
+      MD.talent.reveal(s.a, t.key, "kid");
+      s.talentShown = { key: t.key, via: id };
+      s.timeline.length && s.timeline[s.timeline.length - 1].notes.push({ t: "talent", key: t.key });
+      s.talentResume = { node: s.node, offer: s.offer };
+      s.node = "talent"; s.offer = [{ id: "talent:ok", label: "この素質を伸ばしていく", note: "見つかった素質は、関係する能力が伸びやすくなる" }];
+    }
+    return s;
+  }
+  function chooseMain(s, id) {
     const a = s.a;
     if (s.done) return s;
     const c = choices(s).find(x => x.id === id);

@@ -287,7 +287,8 @@ test("競技の一覧: 能力に合う競技に「おすすめ」が2つつき�
     eq(short.length, 2, "絞った候補のおすすめ seed " + (86000 + i));
     MD.life.choose(s, "sport:more");
     const all = MD.life.choices(s).filter(c => c.id.startsWith("sport:") && c.id !== "sport:more");
-    const fit = c => { const [sk, kk] = c.id.slice(6).split("|"); return MD.life.fitOf(s.a, kk); };
+    // 見つかった素質に合う区分は上がる(隠れた素質、2026-12-09)
+    const fit = c => { const [sk, kk] = c.id.slice(6).split("|"); const f = MD.life.fitOf(s.a, kk); return f == null ? null : f * MD.talent.fitMul(s.a, kk); };
     const recs = all.filter(c => c.rec), best = Math.max(...all.filter(c => fit(c) != null && !/種目がまだない|一度も行われていない/.test(c.note)).map(fit));
     eq(recs.length, 2); ok(recs.some(c => fit(c) === best));
   }
@@ -402,3 +403,24 @@ test("子どものうち(14歳未満)の大会では、止まらない(次の大
       MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id); }
     passed += s.a.records.filter(r => r.result === "tooYoung").length; }
   ok(passed > 0, "子どものうちの大会が1度も無かった"); });
+// 隠れた素質(2026-12-09)
+test("素質: 持って生まれる割合はおよそ4割で、生まれた時点では見つかっていない", () => {
+  let n = 0; for (let i = 0; i < 1000; i++) { const s = MD.life.start(MD.makeRng(i)); if (s.a.talents.length) n++;
+    ok(s.a.talents.every(t => !t.found), "seed " + i); }
+  ok(n > 330 && n < 470, "割合 " + n / 1000); });
+test("素質: 合う遊びを選ぶと見つかることがあり、発見の画面のあとは元の場面に戻る", () => {
+  let seen = 0;
+  for (let i = 0; i < 300 && seen < 5; i++) { const s = MD.life.start(MD.makeRng(i)); let k = 0;
+    while (!s.done && k++ < 300 && s.a.age < 14) {
+      if (s.node === "talent") { seen++; const before = s.talentResume.node; ok(MD.talent.found(s.a).length > 0);
+        eq(MD.text.screen(s, { name: { full: "テスト", last: "テ" }, rng: MD.makeRng(1) }).label.indexOf("素質の発見"), 0);
+        MD.life.choose(s, "talent:ok"); eq(s.node, before); continue; }
+      const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back" && c.id !== "early" && c.id !== "lower:start");
+      const want = cs.find(c => MD.talent.byKid(s.a, c.id)) || cs[0]; MD.life.choose(s, want.id); } }
+  ok(seen >= 5, "発見 " + seen); });
+test("素質: 見つかった能力は、同じ条件で伸びやすい", () => {
+  const mk = () => { const a = MD.growth.newAthlete(MD.makeRng(5), { countryKey: "jpn", sex: "M", birth: 1980 }); a.age = 10; a.talents = [{ key: "spring", found: false }]; return a; };
+  const x = mk(), y = mk(); MD.talent.reveal(y, "spring", "kid");
+  const f = { [MD.PARAMS.indexOf("瞬発力")]: 1 };
+  MD.growth.grow(x, { focus: f, F: 1, years: 2 }, 1); MD.growth.grow(y, { focus: f, F: 1, years: 2 }, 1);
+  const i = MD.PARAMS.indexOf("瞬発力"); ok(y.params[i].r > x.params[i].r); ok(MD.growth.lv(y, "スタート反応") > 0); });
