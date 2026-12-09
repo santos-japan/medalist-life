@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>段階5 紙面の見本(時代3種)</title>
+<style>
+  /* 見せるための台紙(ゲームの画面ではない) */
+  body { margin: 0; padding: 32px; background: #cfd1d0; font-family: "Yu Gothic", "Hiragino Sans", sans-serif; }
+  .board { display: flex; gap: 32px; align-items: flex-start; }
+  .col { width: 360px; }
+  .cap { margin: 0 0 8px; font-size: 14px; line-height: 1.35; color: #303331; }
+  .cap b { display: block; font-size: 16px; }
+  .phone { width: 360px; min-height: 740px; overflow: hidden; border-radius: 24px; box-shadow: 0 0 0 8px #303331; }
+
+  /* ---- A 白黒写真の時代(〜1968年) ---- */
+  .a { --paper: #ebe8e1; --ink: #1d1c1a; --sub: #5d5952; --label: #77705f;
+    background: var(--paper); color: var(--ink); padding: 16px 16px 24px;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; line-height: 1.4; }
+  .a .mast { border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 0; display: flex; justify-content: space-between; align-items: baseline; }
+  .a .mast strong { font-size: 22px; letter-spacing: .08em; }
+  .a .mast small { font-size: 12px; color: var(--sub); }
+  .a .lead { display: grid; grid-template-columns: 1fr 32px; gap: 8px; margin-top: 16px; }
+  .a h1 { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 700; }
+  .a .tate { writing-mode: vertical-rl; font-size: 14px; letter-spacing: .12em; border-left: 1px solid var(--ink); padding-left: 8px; color: var(--label); }
+  .a .photo { margin: 16px 0 4px; height: 128px; border: 1px solid var(--ink);
+    background: radial-gradient(circle, rgba(29,28,26,.55) 1.2px, transparent 1.4px) 0 0 / 6px 6px; display: grid; place-items: center; }
+  .a .photo span { background: var(--paper); padding: 4px 8px; font-size: 12px; color: var(--sub); }
+  .a .photocap { font-size: 12px; color: var(--sub); margin: 0 0 16px; }
+  .a p { margin: 0 0 8px; font-size: 16px; }
+  .a .tip { margin: 16px 0; padding: 8px 16px; border: 3px double var(--ink); }
+  .a .tip b { display: block; font-size: 13px; color: var(--label); }
+  .a .tip p { margin: 0; font-size: 14px; color: var(--sub); }
+  .a .ch { display: grid; gap: 8px; margin-top: 16px; }
+  .a .ch div { padding: 12px 16px; border-top: 1px solid var(--ink); }
+  .a .ch b { display: block; font-size: 17px; }
+  .a .ch small { font-size: 14px; color: var(--sub); }
+
+  /* ---- B カラー写真の時代(1970〜1990年代) ---- */
+  .b { --ink: #222222; --red: #c4161c; --sub: #666666;
+    background: #fff; color: var(--ink); padding: 0 0 24px;
+    font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.35; }
+  .b .mast { background: var(--red); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; }
+  .b .mast strong { font-size: 22px; font-weight: 900; }
+  .b .mast small { font-size: 12px; }
+  .b .body { padding: 0 16px; }
+  .b .label { display: block; margin-top: 16px; font-size: 13px; font-weight: 700; color: var(--red); }
+  .b h1 { margin: 8px 0 0; font-size: 30px; line-height: 1.3; font-weight: 900; letter-spacing: -.02em; }
+  .b .band { margin: 8px 0 16px; padding: 8px 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; }
+  .b .photo { height: 120px; margin-bottom: 4px; background: linear-gradient(135deg, #d9d9d9, #f0f0f0); display: grid; place-items: center; font-size: 12px; color: var(--sub); }
+  .b .photocap { font-size: 12px; color: var(--sub); margin: 0 0 16px; }
+  .b p { margin: 0 0 8px; font-size: 16px; }
+  .b .tip { margin: 16px 0; padding: 8px 16px 12px; border-top: 4px solid var(--red); background: #f4f4f4; }
+  .b .tip b { display: block; font-size: 13px; color: var(--red); }
+  .b .tip p { margin: 0; font-size: 14px; color: var(--sub); }
+  .b .ch { display: grid; gap: 8px; margin-top: 16px; }
+  .b .ch div { padding: 12px 16px; border: 2px solid var(--ink); border-radius: 4px; }
+  .b .ch b { display: block; font-size: 17px; font-weight: 900; }
+  .b .ch small { font-size: 14px; color: var(--sub); }
+
+  /* ---- C デジタルの時代(2000年代〜) ---- */
+  .c { --ink: #15222c; --blue: #0a6e8c; --sub: #5b6770;
+    background: #fff; color: var(--ink); padding: 16px 16px 24px;
+    font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.35; }
+  .c .mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+  .c .mast strong { font-size: 18px; font-weight: 700; }
+  .c .mast small { font-size: 12px; color: var(--sub); }
+  .c .result { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; margin: 24px 0 16px; }
+  .c .result small { display: block; font-size: 13px; color: var(--blue); font-weight: 700; }
+  .c .result span { font-size: 15px; }
+  .c h1 { margin: 0 0 16px; font-size: 24px; line-height: 1.35; font-weight: 700; }
+  .c p { margin: 0 0 8px; font-size: 16px; }
+  .c .tip { margin: 24px 0 16px; padding: 4px 0 4px 16px; border-left: 4px solid var(--blue); }
+  .c .tip b { display: block; font-size: 13px; color: var(--blue); }
+  .c .tip p { margin: 0; font-size: 14px; color: var(--sub); }
+  .c .ch { display: grid; gap: 8px; margin-top: 16px; }
+  .c .ch div { padding: 12px 16px; border: 1px solid #c9d1d6; border-radius: 12px; }
+  .c .ch b { display: block; font-size: 17px; }
+  .c .ch small { font-size: 14px; color: var(--sub); }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="col">
+    <p class="cap"><b>A 白黒写真の時代(〜1968年)</b>明朝体の活字と網点の写真。年は縦書きの漢数字。</p>
+    <div class="phone a">
+      <div class="mast"><strong>メダリストの一生</strong><small>特別記録面</small></div>
+      <div class="lead">
+        <h1>Hoffmann、銀メダル獲得 ―― 競泳 女子100m背泳ぎ</h1>
+        <div class="tate">一九六四年の世界大会</div>
+      </div>
+      <div class="photo"><span>白黒のイラストが入る場所</span></div>
+      <p class="photocap">競泳 女子100m背泳ぎ</p>
+      <p>1964年の世界大会、競泳 女子100m背泳ぎ。西ドイツのHoffmann(19)が銀メダルを手にした。</p>
+      <p>初めての世界大会だった。</p>
+      <p>「まだ上がある。それが分かったことがうれしい」</p>
+      <div class="tip"><b>実は…</b><p>1956年から1964年まで、東西に分かれたドイツは1つの合同チームで大会に出ていました。別々のチームになったのは1968年からです。</p></div>
+      <p>次の競泳の世界大会は1968年。これから、どうする。</p>
+      <div class="ch">
+        <div><b>現役を続ける</b><small>同じ競技で1968年の大会を目指す</small></div>
+        <div><b>別の競技に転向する</b><small>体の力は残る。専門技術はほぼ一から</small></div>
+        <div><b>引退する</b><small>引き際も、選択の一部</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap"><b>B カラー写真の時代(1970〜1990年代)</b>太いゴシックと赤い帯。スポーツ新聞の勢い。</p>
+    <div class="phone b">
+      <div class="mast"><strong>メダリストの一生</strong><small>特別記録面</small></div>
+      <div class="body">
+        <span class="label">1980年の世界大会</span>
+        <h1>日本、1980年の世界大会に不参加</h1>
+        <div class="band">24歳のSuzuki、次の大会を待つ</div>
+        <div class="photo">カラーのイラストが入る場所</div>
+        <p class="photocap">柔道</p>
+        <p>日本はこの大会に選手を送らなかった。</p>
+        <p>個人の例外は認められない。</p>
+        <p>24歳のSuzukiは、次の大会を待つことになった。</p>
+        <div class="tip"><b>実は…</b><p>1979年にソ連がアフガニスタンに侵攻したことに抗議して、アメリカの呼びかけで60を超える国が1980年の大会への参加を取りやめました。</p></div>
+        <p>次の柔道の世界大会は1984年。これから、どうする。</p>
+        <div class="ch">
+          <div><b>現役を続ける</b><small>同じ競技で1984年の大会を目指す</small></div>
+          <div><b>別の競技に転向する</b><small>体の力は残る。専門技術はほぼ一から</small></div>
+          <div><b>引退する</b><small>引き際も、選択の一部</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap"><b>C デジタルの時代(2000年代〜)</b>すっきりした文字。結果をメダルの印で先に見せる。</p>
+    <div class="phone c">
+      <div class="mast"><strong>メダリストの一生</strong><small>2008年の世界大会</small></div>
+      <div class="result">
+        <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="金メダル">
+          <path d="M20 4h10l6 18h-10z M44 4H34l-6 18h10z" fill="#0a6e8c"/>
+          <circle cx="32" cy="40" r="18" fill="#c9a227"/><circle cx="32" cy="40" r="12" fill="none" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <div><small>金メダル</small><span>テコンドー 女子49kg級・22歳</span></div>
+      </div>
+      <h1>Chen、金メダル ―― テコンドー 女子49kg級</h1>
+      <p>2008年の世界大会、テコンドー 女子49kg級。台湾のChen(22)が金メダルを手にした。</p>
+      <p>2度目の世界大会だった。</p>
+      <p>「やっと、ここまで来られました」</p>
+      <div class="tip"><b>実は…</b><p>台湾は1984年から「チャイニーズ・タイペイ」という名前で大会に出ています。1979年に決まった、わざとあいまいにした呼び名です。</p></div>
+      <p>次のテコンドーの世界大会は2012年。これから、どうする。</p>
+      <div class="ch">
+        <div><b>現役を続ける</b><small>同じ競技で2012年の大会を目指す</small></div>
+        <div><b>別の競技に転向する</b><small>体の力は残る。専門技術はほぼ一から</small></div>
+        <div><b>引退する</b><small>引き際も、選択の一部</small></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
