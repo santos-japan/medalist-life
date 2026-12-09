@@ -201,3 +201,9 @@
     }
   });
 })();
+
+test("状態: 上限まで伸びた能力は「限界」と出す(2026-12-09 OK)", () => {
+  const s = MD.life.start(MD.makeRng(5)); s.a.params[0].r = 0.995; s.a.params[1].r = 0.5;
+  const v = MD.status.view(s, MD.makeRng(1));
+  eq(v.params[0].shown, "限界"); eq(v.params[1].shown, String(v.params[1].value));
+});

@@ -17,6 +17,8 @@
     const params = MD.PARAMS.map((name, i) => ({
       name,
       value: g.display(a.params[i].r),
+      // 伸びが上限(0.995)に届いた能力は、数値の代わりに「限界」(2026-12-09 サトシさん OK)
+      shown: a.params[i].r >= 0.995 ? "限界" : String(g.display(a.params[i].r)),
       rank: a.kindKey ? g.rank(a, i) : null,
       word: g.growthWord(a.params[i].r),
     }));
