@@ -64,6 +64,48 @@
   const KAN = "〇一二三四五六七八九";
   const kanYear = y => String(y).split("").map(d => KAN[d]).join("") + "年";
 
+  // 大会の進み方の形式。win は決勝(最後の山場)まで、bronze は銅の道、lose は途中で終わる道(最後の行で止まる)
+  const STAGE_FORMAT = {
+    heats: { win: ["予選を通過", "準決勝を通過", "決勝……"], lose: ["予選を通過", "準決勝……", "準決勝で敗退"] },
+    qual: { win: ["予選を通過", "決勝……"], lose: ["予選……", "予選で敗退"] },
+    program: { win: ["ショートプログラムを終える", "フリー……"], lose: ["ショートプログラム……", "上位に届かず"] },
+    routine: { win: ["テクニカルルーティンを終える", "フリールーティン……"], lose: ["テクニカルルーティン……", "上位に届かず"] },
+    runs: { win: ["1本目を終える", "最後の1本……"], lose: ["1本目……", "上位に届かず"] },
+    race: { win: ["スタート", "終盤の勝負……"], lose: ["スタート", "終盤で遅れる"] },
+    series: { win: ["前半を終える", "最終日……"], lose: ["前半を終える", "上位に届かず"] },
+    lift: { win: ["スナッチを終える", "クリーン&ジャーク……"], lose: ["スナッチ……", "上位に届かず"] },
+    combined: { win: ["1日目を終える", "最終種目……"], lose: ["1日目を終える", "上位に届かず"] },
+    jumpski: { win: ["前半のジャンプを終える", "後半の距離……"], lose: ["前半のジャンプを終える", "上位に届かず"] },
+    art: { win: ["作品を出品", "審査……"], lose: ["作品を出品", "入賞に届かず"] },
+    bracket: { win: ["1回戦を勝ち上がる", "準々決勝を勝ち上がる", "準決勝を勝ち上がる", "決勝……"],
+      bronze: ["1回戦を勝ち上がる", "準々決勝を勝ち上がる", "準決勝で敗れる", "3位決定戦……"],
+      lose: ["1回戦を勝ち上がる", "準々決勝……", "準々決勝で敗退"] },
+    // ボクシングは準決勝で負けた2人に銅
+    boxing: { win: ["1回戦を勝ち上がる", "準々決勝を勝ち上がる", "準決勝を勝ち上がる", "決勝……"],
+      bronze: ["1回戦を勝ち上がる", "準々決勝を勝ち上がる", "準決勝……"],
+      lose: ["1回戦を勝ち上がる", "準々決勝……", "準々決勝で敗退"] },
+    league: { win: ["一次リーグを突破", "準々決勝を突破", "準決勝を突破", "決勝……"],
+      bronze: ["一次リーグを突破", "準々決勝を突破", "準決勝で敗れる", "3位決定戦……"],
+      lose: ["一次リーグを突破", "準々決勝……", "準々決勝で敗退"] },
+  };
+  const FORMAT_OF = {
+    qual: ["gymnastics_artistic", "gymnastics_rhythmic", "gymnastics_trampoline", "Shooting", "athletics_jump", "athletics_throw",
+      "Sport Climbing", "Skateboarding", "Surfing", "Freestyle Skiing", "Snowboarding", "karate_kata"],
+    program: ["Figure Skating"], routine: ["Synchronized Swimming"],
+    runs: ["Alpine Skiing", "Bobsleigh", "Luge", "Skeleton", "Ski Jumping"],
+    race: ["cycling_road", "cycling_bmx_mtb", "Triathlon", "swimming_open_water", "Cross Country Skiing", "Biathlon", "Ski Mountaineering",
+      "Military Ski Patrol", "Speed Skating", "Motorboating"],
+    series: ["Sailing", "Golf", "Equestrianism", "Modern Pentathlon", "Aeronautics", "Alpinism"],
+    lift: ["Weightlifting"], combined: ["athletics_combined"], jumpski: ["Nordic Combined"], art: ["Art Competitions"],
+    bracket: ["Judo", "Wrestling", "Fencing", "Taekwondo", "karate_kumite", "Tennis", "Badminton", "Table Tennis", "Archery", "Breaking",
+      "Jeu De Paume", "Racquets", "Basque Pelota", "Croquet", "Roque", "Tug-Of-War"],
+    boxing: ["Boxing"],
+    league: ["Football", "Basketball", "volleyball", "volleyball_beach", "Handball", "Hockey", "Ice Hockey", "Water Polo", "Rugby", "Rugby Sevens",
+      "Baseball", "Softball", "Cricket", "Lacrosse", "Polo", "Curling"],
+  };
+  const FORMAT_BY_KIND = {};
+  for (const [f, ks] of Object.entries(FORMAT_OF)) ks.forEach(k => { FORMAT_BY_KIND[k] = f; });
+  const formatOf = kindKey => FORMAT_BY_KIND[kindKey] || "heats";
   function mount(root, opts) {
     opts = opts || {};
     const instant = !!opts.instant, TICK = instant ? 0 : (opts.tick || 1000), STAGE = instant ? 0 : 650;
@@ -383,12 +425,16 @@
       return g.results.flatMap((r, i) => {
         const ja = window.MD_DATA.eventJa && r.eventId != null ? window.MD_DATA.eventJa[r.eventId] : "";
         const name = kind + (ja ? " " + ja : (g.results.length > 1 ? " 第" + (i + 1) + "種目" : "") + (r.team ? "(団体)" : ""));
-        // 決勝まで進んだときは「決勝……」を通ってから結果を出す(2026-12-09 サトシさんの指摘)
+        // 決勝まで進んだときは「決勝……」を通ってから結果を出す(2026-12-09 サトシさんの指摘)。
+        // 進み方は競技の形式で変える(2026-12-09 サトシさん「フィギュアは予選・準決勝・決勝で進まない」)
         const end = r.color ? COLOR[r.color] : "メダルに届かず";
-        if (r.team && r.color === "b") return [name + ":一次リーグを突破", "準々決勝を突破", "準決勝で敗れる", "3位決定戦……", end];
-        if (r.team) return r.finalist ? [name + ":一次リーグを突破", "準々決勝を突破", "準決勝を突破", "決勝……", end]
-          : [name + ":一次リーグを突破", "準々決勝……", "準々決勝で敗退"];
-        return r.finalist ? [name + ":予選を通過", "準決勝を通過", "決勝……", end] : [name + ":予選を通過", "準決勝……", "準決勝で敗退"];
+        const f = STAGE_FORMAT[formatOf(s.a.kindKey)] || STAGE_FORMAT.heats;
+        // 勝ち上がり・リーグで、決勝圏まで進んでメダルが無いのは「3位決定戦で敗れる」(ボクシングは準決勝で負ければ銅なので、準々決勝で敗退)
+        const fmt = formatOf(s.a.kindKey);
+        const noMedalTop = r.finalist && !r.color && f.bronze;
+        const lines = r.color === "b" && f.bronze ? f.bronze : noMedalTop ? (fmt === "boxing" ? f.lose : f.bronze) : r.finalist || r.color ? f.win : f.lose;
+        const showEnd = (r.finalist || r.color) && !(noMedalTop && fmt === "boxing");
+        return [name + ":" + lines[0]].concat(lines.slice(1), showEnd ? [end] : []);
       });
     }
 
@@ -444,5 +490,5 @@
     return app;
   }
 
-  MD.app = { mount, sceneOf, photoOf };
+  MD.app = { mount, sceneOf, photoOf, formatOf, STAGE_FORMAT };
 })(window.MD);

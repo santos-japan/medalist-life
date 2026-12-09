@@ -400,3 +400,11 @@ test("シェア: まとめの画像は 1200x630、文に禁止の言葉が無く
   }
   ok(!/[#?]/.test(MD.share.url()), MD.share.url());
 });
+test("大会の進み方: 競技の形式に合う言葉(フィギュアは予選・準決勝を使わない、柔道は勝ち上がり、団体球技はリーグ)", () => {
+  const F = MD.app.STAGE_FORMAT, all = k => { const f = F[MD.app.formatOf(k)]; return [].concat(f.win, f.lose, f.bronze || []).join(""); };
+  ok(!/予選|準決勝/.test(all("Figure Skating")), all("Figure Skating")); ok(/ショートプログラム/.test(all("Figure Skating")));
+  ok(/勝ち上がる/.test(all("Judo"))); ok(/一次リーグ/.test(all("Football"))); ok(/1本目/.test(all("Alpine Skiing")));
+  eq(MD.app.formatOf("athletics_sprint"), "heats");
+  // 銅の道があれば、最後は「……」で終わる(結果の行の前のため)
+  Object.values(F).forEach(f => { ok(/……$/.test(f.win[f.win.length - 1])); if (f.bronze) ok(/……$/.test(f.bronze[f.bronze.length - 1])); });
+});
