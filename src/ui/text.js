@@ -6,7 +6,7 @@
   const kindJa = k => MD.life.kindJa(k);
   const cname = (a, year) => MD.names.countryName(a.countryKey, year);
   const sexWord = a => (a.sex === "M" ? "男の子" : "女の子");
-  const NOT_RAN = ["cancelled", "boycott", "notHeld", "noWomen", "tooYoung", "belowQ", "belowR", "banned"];
+  const NOT_RAN = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"];
   const out = (label, title, body, article) => ({ label, title, body: body.filter(Boolean).slice(0, 6), article: !!article });
 
   // ---- 1年ずつ流れる文(2026-12-09) ----
@@ -53,6 +53,7 @@
       case "cancelled": return [y + "年の世界大会、戦争で中止", [sp + "の舞台は、戦火の中に消えた。", ctx.name.last + "は" + age + "歳。次の大会を待つしかない。"]];
       case "boycott": return [c + "、" + y + "年の世界大会に不参加", [c + "はこの大会に選手を送らなかった。", "個人の例外は認められない。", age + "歳の" + ctx.name.last + "は、次の大会を待つことになった。"]];
       case "notHeld": return [sp + "、" + y + "年は行われず", ["この大会では、" + sp + "の種目が行われなかった。", "次の大会で行われるかどうかは、まだ分からない。"]];
+      case "noMen": return ["男子の" + sp + "は、まだ行われていない", ["この時代、男子の" + sp + "は世界大会で行われていない。", "別の道を考えるか、時代が追いつくのを待つことになる。"]];
       case "noWomen": return ["女子の" + sp + "は、まだ行われていない", ["この時代、女子の" + sp + "は世界大会で行われていない。", "別の道を考えるか、時代が追いつくのを待つことになる。"]];
       case "tooYoung": return ["まだ出場できる年齢ではなかった", [age + "歳。世界大会は、もう少し先の目標だ。"]];
       case "banned": return [ctx.name.last + "、資格停止で出場できず", [y + "年の世界大会。" + ctx.name.last + "は資格停止の処分中で、出場が認められなかった。", "仲間たちの戦いを、外から見届けるしかない。"]];

@@ -17,7 +17,7 @@
     if (team) S = MD.judge.teamScore(b, S);
     return S + MD.tuning.M_DEFAULT - MD.judge.borderFor(sportKey, team);
   }
-  // ピークの年齢のころ(W1−3〜W2+3 歳)に、自国が参加し、その区分が行われ、女子も出られる大会の数
+  // ピークの年齢のころ(W1−3〜W2+3 歳)に、自国が参加し、その区分が行われ、その性別の種目がある大会の数
   function chances(a, sportKey, kindKey, fromYear) {
     const b = { sportKey, kindKey, sex: a.sex, type: a.type, birth: a.birth, countryKey: a.countryKey };
     const w = MD.growth.peakWindow(b);
@@ -30,7 +30,8 @@
       y = e.year;
       const age = e.year - a.birth;
       if (age > w.W2 + 3) break;
-      if (!e.cancelled && age >= Math.max(14, w.W1 - 3) && e.year >= wf - 4 && MD.data.participates(a.countryKey, e)) n++;
+      if (!e.cancelled && age >= Math.max(14, w.W1 - 3) && e.year >= wf - 4 && MD.data.participates(a.countryKey, e)
+        && (a.sex !== "M" || MD.life.eventsFor(b, e).length)) n++;   // 男子は男子(か混合)の種目がある大会だけ
     }
     return n;
   }

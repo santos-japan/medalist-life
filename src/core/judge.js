@@ -18,6 +18,7 @@
     if (edition.cancelled) return res("cancelled");
     if (!MD.data.participates(a.countryKey, edition)) return res("boycott");
     if (!heldFor(a, edition)) return res("notHeld");
+    if (a.sex === "M" && !MD.life.eventsFor(a, edition).length) return res("noMen");   // 男子の種目が無い区分(例: 2020年までのアーティスティックスイミング)
     if (a.sex !== "M") {
       const wf = MD.data.womenFrom(a.sportKey);
       if (wf == null || edition.year < wf - 4) return res("noWomen");   // 女子は開始年の4年前から(§3.4 の緩和)

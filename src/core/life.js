@@ -65,12 +65,18 @@
     const done = new Set(a.sports || []);
     return sportOptions(year).filter(o => !done.has(o.kindKey) && !tooOldFor(a, o.sportKey));
   }
+  // 12 年以内の大会に、この区分の男子(または男女混合)の種目があるか
+  function menSoon(o, year) {
+    const ev = MD_DATA.editions.events, kinds = MD_DATA.sports.eventKinds;
+    return editionsOfSport(o.sportKey).some(e => e.year > year && e.year <= year + HORIZON && !e.cancelled &&
+      e.events.some(id => ev[id].sport === o.sportKey && kinds[id] === o.kindKey && ev[id].sex !== "W"));
+  }
   function eventsFor(a, ed) {
     const ev = MD_DATA.editions.events, kinds = MD_DATA.sports.eventKinds;
     const mine = ed.events.filter(id => ev[id].sport === a.sportKey && kinds[id] === a.kindKey);
     const want = a.sex === "M" ? ["M", "X"] : ["W", "X"];
     let list = mine.filter(id => want.includes(ev[id].sex));
-    if (!list.length) list = mine;   // 女子の先取り出場(§3.4)。種目は男子の種目で代用する
+    if (!list.length && a.sex !== "M") list = mine;   // 女子の先取り出場(§3.4)。種目は男子の種目で代用する(男子には無い)
     return list.map(id => ev[id]).sort((x, y) => (x.team === y.team ? x.id - y.id : x.team ? 1 : -1));
   }
 
@@ -170,6 +176,7 @@
       if (!isSwitch && a.age > startAge(o.sportKey, a.sex) + 3) notes.push("始めるには少し遅い。");
       else if (!isSwitch && a.age < 12 && startAge(o.sportKey, a.sex) <= 9) notes.push("早く始めるほど有利。");
       if (a.sex !== "M" && (wf == null || wf > a.year + 8)) notes.push("女子種目がまだない時代。");
+      if (a.sex === "M" && !menSoon(o, a.year)) notes.push("男子種目がまだない時代。");
       return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join("") };
     });
     if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る(全部で" + full + ")" });

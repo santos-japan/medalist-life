@@ -201,3 +201,11 @@ test("大会のあいだ: 2回目以降も「オフの年」と「大会前年�
   }
   ok(groups >= 20, "数えた周期 " + groups);
 });
+test("男子は女子だけの種目に出ない(女子の先取り出場は女子だけ)", () => {
+  const ed = MD_DATA.editions.editions.find(e => e.year === 2008 && e.season === "Summer");
+  const kind = Object.keys(MD_DATA.sports.eventKinds).map(id => MD_DATA.sports.eventKinds[id]).find(k => /Synchronized/.test(k));
+  const a = { sex: "M", sportKey: "Synchronized Swimming", kindKey: kind };
+  eq(MD.life.eventsFor(a, ed).length, 0);
+  const g = MD.judge.gates(Object.assign({ countryKey: "usa", age: 25, birth: 1983 }, a), ed);
+  eq(g.reason, "noMen");
+});

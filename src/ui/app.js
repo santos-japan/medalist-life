@@ -2,7 +2,7 @@
 // 時間の流れ(2026-12-09 OK): 選んだあと、進んだ年を1年ずつ約1秒おきに流し、終わってから次の節目を出す。画面を押すと早送り。
 (function (MD) {
   const COLOR = { g: "金メダル", s: "銀メダル", b: "銅メダル" };
-  const GATE_JA = { cancelled: "中止", boycott: "自国が不参加", notHeld: "区分が行われず", noWomen: "女子種目なし",
+  const GATE_JA = { cancelled: "中止", boycott: "自国が不参加", notHeld: "区分が行われず", noWomen: "女子種目なし", noMen: "男子種目なし",
     tooYoung: "年齢が足りず", belowQ: "出場資格に届かず", belowR: "代表選考で落選", banned: "資格停止", none: "メダルなし" };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   // 遊び方(2026-12-09 サトシさんの依頼で、分類して見出しをつけた。最後はシェアの話で締める)
@@ -29,6 +29,33 @@
     "選べるのは、その一生をどう生きるかだけ。",
   ];
 
+  // 場面の画像(2026-12-09 サトシさん採用: 紙面はA一本、時代の違いは画像の画風で出す)。
+  // 画風は年で3つ: 〜1968 白黒、1969〜1999 色あせたカラー、2000〜 あざやか。同じ場面が続くときは画像を出さない
+  const SCENE_ALT = { opening: "夜空に光る星と、誰もいない競技場", birth: "生まれた町の通り", child: "広場で走りまわる子どもたち",
+    train: "ひとりで練習する選手", games: "世界大会の観客席", podium: "表彰台に立つ選手たち", retire: "大会が終わったあとの競技場" };
+  const MISSING = { "podium-e2": "games-e2" };   // まだ作れていない画像は、近い場面で代える
+  const eraOf = year => year <= 1968 ? "e1" : year <= 1999 ? "e2" : "e3";
+  function sceneOf(s) {
+    if (s.done) return "retire";
+    switch (s.node) {
+      case "birth": return "birth";
+      case "parent": case "child": case "lower": return "child";
+      case "growthA": case "growthB": case "sport": case "train": case "injury": return "train";
+      case "entries": return "games";
+      case "decide": return s.gamesResult && s.gamesResult.results.some(r => r.color) ? "podium" : "games";
+      case "retired": return "retire";
+      default: return null;   // 出来事などは画像なし
+    }
+  }
+  function sceneFile(scene, year, base) {
+    let f = scene === "opening" ? "opening" : scene + "-" + eraOf(year);
+    f = MISSING[f] || f;
+    return (base || "") + "images/scenes/" + f + ".webp";
+  }
+  // 年を漢数字で(縦書きの年の欄)
+  const KAN = "〇一二三四五六七八九";
+  const kanYear = y => String(y).split("").map(d => KAN[d]).join("") + "年";
+
   function mount(root, opts) {
     opts = opts || {};
     const instant = !!opts.instant, TICK = instant ? 0 : (opts.tick || 1000), STAGE = instant ? 0 : 650;
@@ -38,7 +65,7 @@
 
     root.classList.add("md-app");
     root.innerHTML =
-      '<header class="md-head"><span class="md-title">メダリストの一生</span>' +
+      '<header class="md-head"><span class="md-title">メダリストの一生</span><small class="md-head-sub">特別記録面</small>' +
       '<button type="button" class="md-help-btn" aria-label="遊び方">?</button></header>' +
       '<div class="md-main"><p class="md-now"></p><ol class="flow"></ol><div class="md-stages"></div>' +
       '<article class="md-screen"></article><div class="md-choices"></div>' +
@@ -46,7 +73,8 @@
       '<section class="md-lives"></section></div>' +
       '<section class="md-help" hidden><h2>遊び方</h2>' + HELP.map(g => '<h3 class="md-help-h">' + g.h + "</h3><ul>" + g.items.map(x => "<li>" + x + "</li>").join("") + "</ul>").join("") +
       '<button type="button" class="md-help-close">ゲームに戻る</button></section>' +
-      '<section class="md-open" hidden><h1 class="md-open-title">メダリストの一生</h1>' +
+      '<section class="md-open" hidden><img class="md-photo md-open-photo" src="' + sceneFile("opening", 0, opts.base) + '" alt="' + SCENE_ALT.opening + '">' +
+      '<h1 class="md-open-title">メダリストの一生</h1>' +
       OPENING.map((t, i) => '<p class="md-open-line" style="--i:' + i + '">' + t + "</p>").join("") +
       '<p class="md-open-sub" style="--i:' + OPENING.length + '">1896年から2026年までの、本当の世界大会の記録をもとにしたゲームです。1回のプレイで、1人の選手の一生を生きます。</p>' +
       '<div class="md-open-btns" style="--i:' + (OPENING.length + 1) + '"><button type="button" class="md-open-start">はじめる</button>' +
@@ -96,7 +124,7 @@
       const seed = seed0 + lifeNo * 7919;
       app.state = MD.life.start(MD.makeRng(seed));
       textRng = MD.makeRng(seed + 104729);
-      nameFixed = false; app.name = null;
+      nameFixed = false; app.name = null; app.lastScene = null; app.sceneNodes = null;
       $(".flow").innerHTML = ""; $(".md-stages").innerHTML = "";
       makeName();
       render();
@@ -109,9 +137,11 @@
       if (a.kindKey) parts.push(MD.life.kindJa(a.kindKey));
       return parts.join("・");
     }
-    function articleHtml(t) {
+    function articleHtml(t, photo) {
       return '<span class="md-label">' + esc(t.label) + "</span>" +
-        "<h2" + (t.article ? ' class="md-article"' : "") + ">" + esc(t.title) + "</h2>" +
+        '<div class="md-lead"><h2' + (t.article ? ' class="md-article"' : "") + ">" + esc(t.title) + "</h2>" +
+        '<span class="md-tate">' + kanYear(app.state.a.year) + "</span></div>" +
+        (photo ? '<img class="md-photo" src="' + photo.src + '" alt="' + esc(photo.alt) + '">' : "") +
         t.body.map(b => "<p>" + esc(b) + "</p>").join("") +
         (t.tip ? '<aside class="md-tip"><span class="md-tip-label">実は…</span><p>' + esc(t.tip) + "</p></aside>" : "");
     }
@@ -141,8 +171,16 @@
       const s = app.state, c = ctx();
       $(".md-now").textContent = nowLine();
       let html = "";
-      if (s.done && s.a.died) html += articleHtml(MD.text.obituary(s, c));
-      html += articleHtml(MD.text.screen(s, c));
+      // 画像は場面が変わったときだけ(同じ節目を描き直すときは前と同じにする)
+      const scene = sceneOf(s);
+      if (app.sceneNodes !== (s.nodes || 0) || app.sceneLife !== lifeNo) {
+        app.showPhoto = !!scene && scene !== app.lastScene;
+        if (scene) app.lastScene = scene;
+        app.sceneNodes = s.nodes || 0; app.sceneLife = lifeNo;
+      }
+      let photo = app.showPhoto ? { src: sceneFile(scene, s.a.year, opts.base), alt: SCENE_ALT[scene], scene } : null;
+      if (s.done && s.a.died) { html += articleHtml(MD.text.obituary(s, c), photo); photo = null; }
+      html += articleHtml(MD.text.screen(s, c), photo);
       if (s.done) html += resultHtml();
       $(".md-screen").innerHTML = html;
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);

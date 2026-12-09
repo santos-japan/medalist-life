@@ -286,3 +286,35 @@ test("遊び方: 見出しで分かれ、最後はシェアの話", () => {
   const lis = root.querySelectorAll(".md-help li");
   ok(/SNSでシェア/.test(lis[lis.length - 1].textContent), lis[lis.length - 1].textContent); root.remove();
 });
+test("紙面: 誕生の画面に、時代に合った画風の画像と縦書きの年が出る", () => {
+  const root = document.createElement("div"); document.body.appendChild(root);
+  const app = MD.app.mount(root, { seed: 5, instant: true, base: "../../" });
+  const y = app.state.a.year, era = y <= 1968 ? "e1" : y <= 1999 ? "e2" : "e3";
+  const img = root.querySelector(".md-screen img.md-photo");
+  ok(img && img.getAttribute("src").endsWith("images/scenes/birth-" + era + ".webp"), img && img.getAttribute("src"));
+  ok(img.alt.length > 0);
+  ok(/^[〇一二三四五六七八九]{4}年$/.test(root.querySelector(".md-tate").textContent), root.querySelector(".md-tate").textContent);
+  root.remove();
+});
+test("紙面: 同じ場面が続くときは画像を出さず、場面が変わると出す", () => {
+  const root = document.createElement("div"); document.body.appendChild(root);
+  const app = MD.app.mount(root, { seed: 8, instant: true, base: "../../" });
+  let seen = 0, k = 0, prevScene = null, trainRun = 0;
+  while (!app.state.done && k++ < 300) {
+    const node = app.state.node, img = root.querySelector(".md-screen img.md-photo");
+    if (node === "train") { trainRun++; if (trainRun >= 2) ok(!img, "練習が続く2回目に画像 " + k); }
+    else trainRun = 0;
+    if (img) seen++;
+    const bs = [...root.querySelectorAll("button[data-id]:not(:disabled)")].filter(b => b.dataset.id !== "back");
+    app.click(bs[0].dataset.id);
+  }
+  ok(seen >= 3, "画像が出た画面 " + seen);
+  ok(root.querySelector(".md-screen img.md-photo"), "一生の終わりに画像");
+  root.remove();
+});
+test("紙面: 画像のファイルが全部ある", () => {
+  for (const f of ["opening", ...["birth", "child", "train", "games", "podium", "retire"].flatMap(s => ["e1", "e2", "e3"].map(e => s + "-" + e))]) {
+    if (f === "podium-e2") continue;   // まだ作れていない(games-e2 で代える)
+    const x = new XMLHttpRequest(); x.open("HEAD", "../../images/scenes/" + f + ".webp", false); x.send(); eq(x.status, 200, f);
+  }
+});

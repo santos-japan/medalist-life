@@ -7,12 +7,12 @@
   MD.tuning = {
     K: { param: 0.6, tag: 0.9, spec: 0.45 },  // 育つ速さ
     C_MEAN: 80, C_SD: 10.2,                    // 上限 C(40〜100 に収める)
-    M_DEFAULT: 84.85, M_TEAM: 80.85,                 // 決勝のライン(全体・団体)
+    M_DEFAULT: 85.35, M_TEAM: 81.35,                 // 決勝のライン(全体・団体)
     // 競技ごとの決勝のライン(上手な遊び方のメダル率が全体から大きく外れる競技だけ)。団体は "競技/team"
     M: {
-      Shooting: 89.85, Equestrianism: 88.85, "Art Competitions": 88.85, Sailing: 87.85,
-      "Ski Jumping": 86.85, Wrestling: 86.85, Weightlifting: 86.85, Archery: 85.85,
-      Boxing: 83.85, Gymnastics: 82.35, "Synchronized Swimming": 76.85, "Hockey/team": 81.85,
+      Shooting: 90.35, Equestrianism: 89.35, "Art Competitions": 89.35, Sailing: 88.35,
+      "Ski Jumping": 87.35, Wrestling: 87.35, Weightlifting: 87.35, Archery: 86.35,
+      Boxing: 84.35, Gymnastics: 84.35, "Synchronized Swimming": 77.35, "Hockey/team": 82.35,
     },
     GOLD_GAP: 8, S_SCALE: 4,                   // 金のライン M + 8、ばらつき 4
     CHILD_DEATH: 1 / 3,                        // 15 歳未満の死亡率の倍率
