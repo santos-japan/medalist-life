@@ -133,12 +133,13 @@ test("5歳の教室: 雪のある国はスケートも入り、雪氷感覚が�
 function toLower(seed) {
   const s = toChild(seed); if (!s) return null;
   MD.life.choose(s, "child:play");
+  if (s.node === "event") MD.life.choose(s, MD.life.choices(s)[0].id);   // 7歳の前に出来事が入ることがある
   return s.node === "lower" ? s : null;
 }
 test("小学校低学年: 5歳のあと7歳で節目が来る", () => {
   let n = 0;
   for (let i = 0; i < 30; i++) { const s = toChild(72000 + i); if (!s) continue;
-    MD.life.choose(s, "child:play"); if (s.a.died) continue; eq(s.node, "lower"); eq(s.a.age, 7); n++; }
+    MD.life.choose(s, "child:play"); if (s.a.died) continue; ok(s.node === "lower" || s.node === "event", s.node); eq(s.a.age, 7); n++; }
   ok(n >= 10, "7歳まで進んだ人生 " + n);
 });
 test("小学校低学年: 「競技を始める」で、その時代の全競技から選べる", () => {
@@ -283,4 +284,39 @@ test("競技の一覧: 選手の平均年齢と選手寿命の目安が書いて
   MD.life.choose(s, "sport:more");
   const c = MD.life.choices(s).find(x => x.id.startsWith("sport:Gymnastics|gymnastics_artistic"));
   ok(c && /選手の平均年齢19歳・選手寿命の目安15〜24歳/.test(c.note), c && c.note);
+});
+
+test("子ども時代: 5・7・10・11歳の節目は選択肢が4つ以上あり、4つめは国と時代に合う", () => {
+  let n = 0;
+  for (let i = 0; i < 60; i++) {
+    const s = MD.life.start(MD.makeRng(78000 + i)); MD.life.choose(s, "live");
+    let k = 0;
+    while (!s.done && s.node !== "sport" && k++ < 20) {
+      const cs = MD.life.choices(s);
+      if (["child", "lower", "growthA", "growthB"].includes(s.node)) {
+        const base = cs.filter(c => c.id !== "early" && c.id !== "lower:start");
+        ok(base.length >= 3 && cs.length >= 4, s.node + " " + cs.map(c => c.id).join(","));
+        const snowy = MD.data.snowy(s.a.countryKey);
+        if (!snowy) ok(!cs.some(c => ["child:snow", "lower:ice", "ga:ski"].includes(c.id)), "雪の無い国 " + s.a.countryKey);
+        n++;
+      }
+      const pick = cs.filter(c => !c.disabled && c.id !== "early" && c.id !== "lower:start" && !c.id.startsWith("parent:yes"));
+      MD.life.choose(s, pick[pick.length - 1].id);
+    }
+  }
+  ok(n >= 100, "見た節目 " + n);
+});
+test("子ども時代: 4つめの選択肢を選ぶと、書かれた能力が伸びる", () => {
+  for (let i = 0; i < 40; i++) {
+    const s = MD.life.start(MD.makeRng(79000 + i)); MD.life.choose(s, "live");
+    if (s.node === "parent") MD.life.choose(s, "parent:no");
+    if (s.node !== "child") continue;
+    const x = MD.life.choices(s).find(c => !["child:play", "child:music", "child:school", "early"].includes(c.id));
+    ok(!!x, "4つめが無い");
+    const before = JSON.stringify(s.a.params.map(p => p.r)) + JSON.stringify(s.a.tags);
+    MD.life.choose(s, x.id); if (s.a.died) continue;
+    ok(before !== JSON.stringify(s.a.params.map(p => p.r)) + JSON.stringify(s.a.tags), "変化なし " + x.id);
+    return;
+  }
+  ok(false, "5歳に着かなかった");
 });

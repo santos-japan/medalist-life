@@ -1,4 +1,4 @@
-// 出来事23種(仕様 §11、段階4)。1行 = { key, at, cond(s), w(s), choices(s), apply(s, id, h) }。
+// 出来事29種(仕様 §11、段階4)。1行 = { key, at, cond(s), w(s), choices(s), apply(s, id, h) }。
 // at は出す節目: child(幼少期・成長期)、train(育成と練習)、after(大会のあと)、retire(引退のとき)。
 // 選択肢の id は "ev:<key>:<選んだもの>"。効果の大きさは段階2の6種にそろえた仮の値(2026-12-09)。
 (function (MD) {
@@ -113,6 +113,28 @@
         return one("family", s.a.familyNo ? "家族は、競技を続けることに反対している" : "家族の応援で、少し心が軽くなった");
       },
       apply: s => { s.a.cond = clamp(s.a.cond + (s.a.familyNo ? -1 : 1), -2, 2); } },
+    // ---- 子ども時代(2026-12-09 サトシさんの「子供の時の出来事を増やして」で6種追加。効果は小さめの仮の値) ----
+    { key: "kidHero", at: ["child"], cond: s => s.a.year >= 1900, w: () => 1,
+      choices: () => ch("kidHero", [["copy", "まねをして体を動かす", "精神力が少し伸び、気持ちが前を向く"], ["keep", "胸にしまっておく", "何も変わらない"]]),
+      apply: (s, o, h) => { if (o === "copy") { h.grow(s, { focus: h.focusOf({ 精神力: 1, 瞬発力: 0.5 }), F: 0.4, years: 1 }); s.a.cond = clamp(s.a.cond + 1, -2, 2); } } },
+    { key: "kidRace", at: ["child"], cond: () => true, w: () => 1,
+      choices: () => ch("kidRace", [["run", "悔しくて走り込む", "スピード・瞬発力が少し伸びる"], ["laugh", "笑って次を楽しみにする", "気持ちが軽くなる"]]),
+      apply: (s, o, h) => {
+        if (o === "run") h.grow(s, { focus: h.focusOf({ スピード: 1, 瞬発力: 1 }), F: 0.4, years: 1 });
+        if (o === "laugh") s.a.cond = clamp(s.a.cond + 1, -2, 2);
+      } },
+    { key: "kidMentor", at: ["child"], cond: () => true, w: () => 0.8,
+      choices: () => one("kidMentor", "体の使い方のこつを教わった"),
+      apply: s => { MD.growth.addTag(s.a, "技術習得力", 0.5); } },
+    { key: "kidMove", at: ["child"], cond: () => true, w: () => 0.6,
+      choices: () => one("kidMove", "知らない土地で、新しい友だちができた"),
+      apply: s => { MD.growth.addTag(s.a, "適応力", 0.6); } },
+    { key: "kidChores", at: ["child"], cond: s => s.a.year < 1950 || (MD.data.gdp(s.a.countryKey, s.a.year) || 0) < 3000, w: () => 1,
+      choices: () => one("kidChores", "遊ぶ時間は減ったが、体は丈夫になった"),
+      apply: (s, o, h) => { h.grow(s, { focus: h.focusOf({ 筋持久力: 1, 頑丈さ: 0.8 }), F: 0.4, years: 1 }); s.a.fatigue = clamp(s.a.fatigue + 5, 0, 100); } },
+    { key: "kidRival", at: ["child"], cond: s => s.a.age >= 7, w: () => 1,
+      choices: () => ch("kidRival", [["chase", "負けたくないと追いかける", "勝負勘が伸びる"], ["friend", "一緒に遊ぶ仲間になる", "チーム連携が伸びる"]]),
+      apply: (s, o) => { MD.growth.addTag(s.a, o === "chase" ? "勝負勘" : "チーム連携", 0.5); } },
     { key: "career", at: ["retire"], cond: () => true, w: () => 1,
       choices: s => ch("career", s.a.medals.length
         ? [["coach", "指導者になる", "後進を育てる"], ["tv", "解説者になる", "競技の魅力を伝える"], ["away", "競技から離れる", "別の道を歩む"]]

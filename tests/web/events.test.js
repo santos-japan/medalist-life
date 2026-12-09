@@ -1,4 +1,4 @@
-// 出来事23種(仕様 §11、段階4)
+// 出来事29種(仕様 §11、段階4。子ども時代の6種は 2026-12-09 に追加)
 (function () {
   let cache = null;
   function lives() {
@@ -15,11 +15,11 @@
     }
     return cache;
   }
-  test("出来事: 23種がある", () => {
-    eq(MD.events.list.length, 23);
-    eq(new Set(MD.events.list.map(e => e.key)).size, 23);
+  test("出来事: 29種がある", () => {
+    eq(MD.events.list.length, 29);
+    eq(new Set(MD.events.list.map(e => e.key)).size, 29);
   });
-  test("出来事: 1,000人生で23種すべてが出る", () => {
+  test("出来事: 1,000人生で29種すべてが出る", () => {
     const seen = new Set();
     lives().forEach(s => s.evHistory.forEach(k => seen.add(k)));
     const miss = MD.events.list.map(e => e.key).filter(k => !seen.has(k));

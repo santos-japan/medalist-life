@@ -157,7 +157,10 @@
   }
 
   // ---- 節目に入る ----
-  function setNode(s, node, offer) { s.node = node; s.offer = offer || null; }
+  function setNode(s, node, offer) {
+    s.node = node; s.offer = offer || null;
+    if (KID_X_BY[node]) s.kidExtra = pickKidExtra(s, node);
+  }
 
   // 競技を始める目安の年齢(仕様 §5.3)。ピークの窓の始まり − 8 歳を 4〜18 に収める
   function startAge(sportKey, sex) {
@@ -347,7 +350,7 @@
     enterTrain(s);
   }
 
-  // ---- 出来事(23種は src/core/events.js、出す確率は MD.tuning.EVENTS) ----
+  // ---- 出来事(29種は src/core/events.js、出す確率は MD.tuning.EVENTS) ----
   // at の節目で出来事を出せたら true。next は出来事のあとに戻る先
   function tryEvent(s, at, next) {
     const a = s.a, T = MD.tuning.EVENTS;
@@ -360,7 +363,7 @@
     setNode(s, "event", ev.choices(s));
     return true;
   }
-  const evHelpers = { grow, sportFocus, nextGamesYear: s => (nextGames(s.a, s.a.year) || {}).year || null };
+  const evHelpers = { grow, sportFocus, focusOf, nextGamesYear: s => (nextGames(s.a, s.a.year) || {}).year || null };
   function doEvent(s, id) {
     const a = s.a, key = s.evKey;
     MD.events.apply(s, id, evHelpers);
@@ -500,6 +503,46 @@
 
   const EARLY = { id: "early", label: "競技を始める", note: "早く始めるほど有利な競技を、いま選ぶ" };
   const SWIM_ONLY = { id: "child:school", label: "水泳教室に通う", note: "心肺持久力・平衡感覚。水に慣れる" };
+  // 子ども時代の4つめの選択肢(2026-12-09 サトシさんの「子供の時の選択肢が少ない」で追加)。
+  // 国(雪・豊かさ)と時代で出せるものから、節目に入ったときに1つ引く。伸び方は同じ節目のほかの選択肢と同じ強さ
+  const poorOrOld = a => a.year < 1950 || (MD.data.gdp(a.countryKey, a.year) || 0) < 3000;
+  const snowyA = a => MD.data.snowy(a.countryKey);
+  const KID_X_BY = {
+    child: [
+      { id: "child:snow", label: "雪の中で、そりや雪遊びをする", note: "平衡感覚・筋持久力。雪に慣れる", cond: snowyA, f: { 平衡感覚: 1, 筋持久力: 0.8, 心肺持久力: 0.6 }, tag: ["雪氷感覚", 0.5] },
+      { id: "child:field", label: "畑や家畜の世話を手伝う", note: "筋持久力・頑丈さ・体幹", cond: poorOrOld, f: { 筋持久力: 1, 頑丈さ: 1, 体幹: 0.6 } },
+      { id: "child:hills", label: "山や野原を歩き回る", note: "心肺持久力・頑丈さ。風や地形を感じる", f: { 心肺持久力: 1, 頑丈さ: 0.8, 平衡感覚: 0.6 }, tag: ["風・環境読み", 0.3] },
+      { id: "child:catch", label: "家の人とキャッチボールをする", note: "器用さ・動体視力。距離をつかむ", f: { 器用さ: 1, 動体視力: 1 }, tag: ["距離感", 0.4] },
+      { id: "child:book", label: "絵本や図鑑に夢中になる", note: "精神力・美的感覚。考える力がつく", f: { 精神力: 1, 美的感覚: 0.6 }, tag: ["戦術眼", 0.3] }],
+    lower: [
+      { id: "lower:dojo", label: "近所の道場に通う", note: "精神力・体幹・筋力。相手の動きを読む", f: { 精神力: 1, 体幹: 0.8, 筋力: 0.5 }, tag: ["対人の読み", 0.5] },
+      { id: "lower:race", label: "かけっこで一番を目指す", note: "スピード・瞬発力。スタートが速くなる", f: { スピード: 1, 瞬発力: 1 }, tag: ["スタート反応", 0.5] },
+      { id: "lower:rope", label: "なわとびに夢中になる", note: "リズム感覚・敏捷性・筋持久力", f: { リズム感覚: 1, 敏捷性: 1, 筋持久力: 0.5 }, tag: ["リズム感", 0.5] },
+      { id: "lower:chores", label: "水くみや薪運びを手伝う", note: "筋力・筋持久力・頑丈さ", cond: poorOrOld, f: { 筋力: 1, 筋持久力: 1, 頑丈さ: 0.6 } },
+      { id: "lower:ice", label: "凍った池や湖ですべる", note: "平衡感覚・敏捷性。氷に慣れる", cond: snowyA, f: { 平衡感覚: 1, 敏捷性: 0.6 }, tag: ["雪氷感覚", 0.5] }],
+    growthA: [
+      { id: "ga:swim", label: "泳ぎを本格的に習う", note: "心肺持久力・筋持久力・柔軟性。水に慣れる", f: { 心肺持久力: 1, 筋持久力: 0.8, 柔軟性: 0.5 }, tag: ["水感覚", 0.6] },
+      { id: "ga:ski", label: "スキーやそりで斜面を滑る", note: "平衡感覚・体幹。雪に慣れる", cond: snowyA, f: { 平衡感覚: 1, 体幹: 0.8 }, tag: ["雪氷感覚", 0.6] },
+      { id: "ga:wrestle", label: "取っ組み合いや相撲で遊ぶ", note: "筋力・体幹・頑丈さ。当たりに強くなる", f: { 筋力: 1, 体幹: 0.8, 頑丈さ: 0.6 }, tag: ["当たりの強さ", 0.5] },
+      { id: "ga:team", label: "チームの球技に入る", note: "敏捷性・心肺持久力。仲間と動く", f: { 敏捷性: 1, 心肺持久力: 0.8 }, tag: ["チーム連携", 0.5] },
+      { id: "ga:bike", label: "自転車で遠くまで走り回る", note: "心肺持久力・筋持久力。ペースをつかむ", cond: a => a.year >= 1900, f: { 心肺持久力: 1, 筋持久力: 1 }, tag: ["ペース配分", 0.4] }],
+    growthB: [
+      { id: "gb:stage", label: "発表会で舞台に立つ", note: "美的感覚・リズム感覚。見せる力がつく", f: { 美的感覚: 1, リズム感覚: 0.6 }, tag: ["表現力", 0.5] },
+      { id: "gb:watch", label: "強い選手の試合を見に行く", note: "精神力。試合の流れが分かるようになる", f: { 精神力: 0.8 }, tag: ["戦術眼", 0.6] },
+      { id: "gb:climb", label: "木登りや岩登りに挑む", note: "筋力・器用さ・平衡感覚", f: { 筋力: 1, 器用さ: 0.8, 平衡感覚: 0.6 }, tag: ["空中感覚", 0.3] },
+      { id: "gb:board", label: "盤の上の遊びに打ち込む", note: "精神力。本番で集中できるようになる", f: { 精神力: 1 }, tag: ["本番集中力", 0.5] },
+      { id: "gb:target", label: "的当てで遊ぶ", note: "器用さ・動体視力。狙いが正確になる", f: { 器用さ: 1, 動体視力: 0.8 }, tag: ["精密照準", 0.5] }],
+  };
+  const KID_X = Object.fromEntries(Object.values(KID_X_BY).flat().map(x => [x.id, x]));
+  // 節目ごとの伸び方(F と年数)。固定の選択肢と同じ値
+  const KID_STAGE = { child: [1, 2], lower: [1, 1], growthA: [1.1, 2], growthB: [1.1, 1] };
+  function pickKidExtra(s, node) {
+    const xs = KID_X_BY[node].filter(x => !x.cond || x.cond(s.a));
+    const x = xs[s.rng.int(xs.length)];
+    return { node, opt: { id: x.id, label: x.label, note: x.note } };
+  }
+  const kidExtra = s => (s.kidExtra && s.kidExtra.node === s.node ? [s.kidExtra.opt] : []);
+
   const FIXED = {
     child: [{ id: "child:play", label: "外で思いきり遊ばせる", note: "体全体がまんべんなく育つ" },
       { id: "child:music", label: "音楽や踊りに親しむ", note: "リズム感覚・美的感覚・柔軟性" },
@@ -520,16 +563,16 @@
       { id: "live", label: "この人生を生きる", note: "幼少期へ進む" },
       { id: "reroll", label: "引き直す（あと" + s.rerolls + "回）", note: "国・時代・性別・体格がまとめて変わる", disabled: s.rerolls <= 0 },
     ];
-    if (s.node === "lower" && !sportOptions(s.a.year).length) return FIXED.lower.slice(1);   // 始められる競技が無い時代
+    if (s.node === "lower" && !sportOptions(s.a.year).length) return FIXED.lower.slice(1).concat(kidExtra(s));   // 始められる競技が無い時代
     if (FIXED[s.node]) {
       // 5歳の教室は、生まれた国に雪があるかで中身が変わる(2026-12-09 サトシさん OK)
       if (s.node === "child" && !MD.data.snowy(s.a.countryKey)) {
         const fixed = FIXED.child.map(c => c.id === "child:school" ? SWIM_ONLY : c);
-        return earlyList(s.a).length ? fixed.concat(EARLY) : fixed;
+        return earlyList(s.a).length ? fixed.concat(kidExtra(s), EARLY) : fixed.concat(kidExtra(s));
       }
       if ((s.node === "child" || s.node === "growthA") && earlyList(s.a).length)
-        return FIXED[s.node].concat(EARLY);
-      return FIXED[s.node];
+        return FIXED[s.node].concat(kidExtra(s), EARLY);
+      return FIXED[s.node].concat(kidExtra(s));
     }
     return (s.offer && s.offer.length) ? s.offer : [{ id: "end", label: "おわり", note: "" }];
   }
@@ -541,6 +584,8 @@
     if (!c || c.disabled) throw new Error("選べない選択肢: " + s.node + " / " + id);
     s.nodes = (s.nodes || 0) + 1;
     const g = (focus, F, years) => grow(s, { focus, F, years });
+    const kx = KID_X[id];
+    if (kx) { g(focusOf(kx.f), KID_STAGE[s.node][0], KID_STAGE[s.node][1]); if (kx.tag) MD.growth.addTag(a, kx.tag[0], kx.tag[1]); }
     switch (s.node) {
       case "birth":
         if (id === "reroll") { s.rerolls--; s.a = newLifeAthlete(s.rng, s.opts); return s; }
@@ -572,7 +617,7 @@
           g(focusOf({ 心肺持久力: 1, 平衡感覚: 1, 筋持久力: 0.6 }), 1, 2); MD.growth.addTag(a, "水感覚", 0.6);
           if (MD.data.snowy(a.countryKey)) MD.growth.addTag(a, "雪氷感覚", 0.6);
         }
-        if (advance(s, 2)) setNode(s, "lower");
+        if (advance(s, 2) && !tryEvent(s, "child", "lower")) setNode(s, "lower");
         return s;
       case "lower":   // 小学校低学年(7歳)。その時代の全競技から始められる(2026-12-09 サトシさん OK)
         if (id === "lower:start") { pushBack(s); enterSport(s, false); return s; }
