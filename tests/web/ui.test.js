@@ -128,3 +128,65 @@
     }
   });
 })();
+
+// 画面の組み立て
+(function () {
+  function mount(seed) {
+    const root = document.createElement("div"); root.style.width = "360px"; document.body.appendChild(root);
+    return { root, app: MD.app.mount(root, { seed, instant: true, base: "../../" }) };
+  }
+  function playUI(seed, pick) {
+    const { root, app } = mount(seed); let k = 0;
+    while (!app.state.done && k++ < 300) {
+      const bs = [...root.querySelectorAll("button[data-id]:not(:disabled)")];
+      app.click(pick(bs, k).dataset.id);
+    }
+    return { app, root };
+  }
+  test("画面: 30人生が最後まで遊べる", () => {
+    for (let i = 0; i < 30; i++) {
+      const { app, root } = playUI(i, (bs, k) => bs[k % bs.length]);
+      ok(app.state.done, "seed " + i); ok(root.textContent.includes("もう一度"), "もう一度 " + i); root.remove();
+    }
+  });
+  test("画面: 禁止の言葉・undefined・NaN が出ない", () => {
+    for (let i = 0; i < 10; i++) {
+      const { root } = playUI(100 + i, bs => bs[0]);
+      ok(!/オリンピ|Olympic|undefined|NaN/.test(root.textContent), root.textContent.slice(0, 80)); root.remove();
+    }
+  });
+  test("画面: 2回押しても1回分しか進まない", () => {
+    const { root, app } = mount(7);
+    const b = root.querySelector('button[data-id="live"]');
+    app.busyHold = true;             // 描き直しの前の、押せない時間を作る
+    b.click(); b.click();
+    eq(app.clicks, 1); root.remove();
+  });
+  test("画面: 選んだあと、進んだ年の数だけ1年の文が並ぶ", () => {
+    const { root, app } = mount(12);
+    const before = app.state.timeline.length;
+    app.click("live");
+    eq(root.querySelectorAll(".flow li").length, app.state.timeline.length - before);
+    ok(root.querySelector(".flow li").textContent.includes("歳")); root.remove();
+  });
+  test("画面: 競技前に亡くなっても結果画面が出る", () => {
+    for (let i = 0; i < 600; i++) {
+      const { app, root } = playUI(2000 + i, bs => bs[0]);
+      if (app.state.a.died && !app.state.a.sportKey) { ok(root.textContent.includes("競技なし")); ok(root.textContent.includes("訃報")); root.remove(); return; }
+      root.remove();
+    }
+    ok(false, "競技前に亡くなる人生が見つからなかった");
+  });
+  test("画面: 幅360pxで文字がはみ出さない", () => {
+    for (let i = 0; i < 10; i++) {
+      const { root, app } = mount(500 + i); let k = 0;
+      while (!app.state.done && k++ < 300) {
+        root.querySelectorAll("details").forEach(d => { d.open = true; });
+        for (const el of root.querySelectorAll("*")) ok(el.scrollWidth <= el.clientWidth + 1 || el.clientWidth === 0 || getComputedStyle(el).overflowX !== "visible", (el.className || el.tagName) + " " + el.textContent.slice(0, 30));
+        const bs = [...root.querySelectorAll("button[data-id]:not(:disabled)")];
+        app.click(bs[bs.length - 1].dataset.id);
+      }
+      root.remove();
+    }
+  });
+})();

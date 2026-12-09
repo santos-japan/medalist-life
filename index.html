@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メダリストの一生</title>
+<link rel="stylesheet" href="src/ui/style.css">
+<style>body { margin: 0; background: #fff; }</style>
+</head>
+<body>
+<div id="app"></div>
+<!-- データ → 計算の部品 → 画面の部品 の順に読む。名前のデータは国が決まってから読む -->
+<script src="data/game/js/editions.js"></script>
+<script src="data/game/js/sports.js"></script>
+<script src="data/game/js/strength.js"></script>
+<script src="data/game/js/env.js"></script>
+<script src="data/game/js/countriesJa.js"></script>
+<script src="src/core/ns.js"></script>
+<script src="src/core/rng.js"></script>
+<script src="src/core/defs.js"></script>
+<script src="src/core/data.js"></script>
+<script src="src/core/tuning.js"></script>
+<script src="src/core/growth.js"></script>
+<script src="src/core/score.js"></script>
+<script src="src/core/judge.js"></script>
+<script src="src/core/transfer.js"></script>
+<script src="src/core/mortality.js"></script>
+<script src="src/core/life.js"></script>
+<script src="src/ui/names.js"></script>
+<script src="src/ui/text.js"></script>
+<script src="src/ui/status.js"></script>
+<script src="src/ui/app.js"></script>
+<script>
+  // ?seed=数字 で同じ人生を出せる(確かめる用)
+  const q = new URLSearchParams(location.search);
+  window.mdApp = MD.app.mount(document.getElementById("app"), q.has("seed") ? { seed: Number(q.get("seed")) } : {});
+</script>
+</body>
+</html>
