@@ -227,7 +227,9 @@
     const yearsLeft = s.games.year - a.year;
     if (yearsLeft <= 0 || (s.cycle === 0 && yearsLeft <= 1 && s.trainInCycle > 0)) return enterGames(s);
     // 圧縮(§5.5): 1周目は残り年数で詰め、2周目以降は1節目にまとめる
-    s.step = s.cycle >= 2 ? yearsLeft
+    // 2周目以降は「オフの年」と「大会前年」の2節目(2026-12-09 サトシさん OK)。節目が多い人生は1節目にまとめる
+    const squeeze = s.cycle >= 2 && (s.nodes || 0) >= MD.tuning.NODE_SOFT;
+    s.step = squeeze ? yearsLeft : s.cycle >= 2 ? (yearsLeft >= 2 ? yearsLeft - 1 : 1)
       : yearsLeft >= 4 ? Math.ceil((yearsLeft - 1) / 2) : yearsLeft === 3 ? 2 : 1;
     if (!noEvent && tryEvent(s, "train", "train")) return;
     setNode(s, "train", trainingChoices(s, yearsLeft <= 2));
@@ -298,8 +300,6 @@
   }
   function afterTrain(s) {
     if (s.games && s.a.year >= s.games.year) return enterGames(s);
-    // 2周目以降は1節目にまとめているので、ここで大会へ
-    if (s.cycle >= 2) return enterGames(s);
     enterTrain(s);
   }
 

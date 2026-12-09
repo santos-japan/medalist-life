@@ -183,3 +183,21 @@ test("戻る: 12歳で必ず選ぶ一覧には出ない", () => {
     ok(!MD.life.choices(s).some(c => c.id === "back")); return; }
   ok(false, "12歳の一覧に着かなかった");
 });
+test("大会のあいだ: 2回目以降も「オフの年」と「大会前年」の2回選べる", () => {
+  let groups = 0;
+  for (let i = 0; i < 40; i++) {
+    const s = MD.life.start(MD.makeRng(78000 + i), { countryKey: "usa", birth: 1960 }), prng = MD.makeRng(i);
+    const per = {}; let n = 0;
+    while (!s.done && n++ < 500) {
+      const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
+      if (s.node === "train" && s.cycle >= 2) {
+        const k = s.games.year;
+        // 間隔が1年しかない大会と、途中で節目が NODE_SOFT に届きそうな周期は数えない
+        if (!(k in per)) per[k] = { n: 0, skip: k - s.a.year < 2 || s.nodes + 3 >= MD.tuning.NODE_SOFT };
+        per[k].n++; }
+      MD.life.choose(s, MD.policies.good(cs, s, prng));
+    }
+    for (const k in per) { if (per[k].skip) continue; ok(per[k].n >= 2, "seed " + (78000 + i) + " " + k + "年の前 " + per[k].n); groups++; }
+  }
+  ok(groups >= 20, "数えた周期 " + groups);
+});
