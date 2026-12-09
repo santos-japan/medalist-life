@@ -11,7 +11,20 @@ test("遅く生まれても止まらない", () => {
 test("早く生まれても止まらない", () => {
   for (let i = 0; i < 20; i++) { const { s } = play(30 + i, cs => cs[cs.length - 1], { birth: 1874 }); ok(s.done); } });
 test("節目の数は 1人生 40 以下(仕様 §5.1、引き直し・種目数の選択も数える)", () => {
-  for (let i = 0; i < 100; i++) { const { n } = play(1000 + i, cs => cs[0]); ok(n <= 40, "seed " + (1000 + i) + " n=" + n); } });
+  // 大会の年の一呼吸(eve。選ぶものが無い確認の画面、2026-12-09 サトシさんの依頼)は数えない
+  for (let i = 0; i < 100; i++) { let eve = 0; const { n } = play(1000 + i, (cs, s) => { if (s.node === "eve") eve++; return cs[0]; });
+    ok(n - eve <= 40, "seed " + (1000 + i) + " n=" + n + " eve=" + eve); } });
+test("世界大会の年: 種目数を選ばない大会でも、結果の前にいったん止まる", () => {
+  let seen = 0;
+  for (let i = 0; i < 30 && !seen; i++) {
+    const s = MD.life.start(MD.makeRng(81000 + i)); let k = 0;
+    while (!s.done && k++ < 300) {
+      if (s.node === "eve") { const y = s.games.year; eq(s.a.year, y); eq(s.gamesResult && s.gamesResult.year === y ? "済" : "前", "前"); seen++; break; }
+      MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id);
+    }
+  }
+  ok(seen >= 1, "大会の年の画面が出なかった");
+});
 test("メダルと記録の形", () => {
   let medals = 0;
   for (let i = 0; i < 100 && !medals; i++) { const { s } = play(500 + i, cs => cs[0], { countryKey: "usa", sex: "M" });

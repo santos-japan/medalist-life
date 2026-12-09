@@ -402,9 +402,19 @@
     const a = s.a, g = s.games;
     if (g.year > a.year && !advance(s, g.year - a.year)) return;   // 1年ごとの流れを途切れさせない
     a.year = g.year; a.age = g.year - a.birth;
-    s.cycle++;
     // 資格停止中(出来事のアマチュア規定・八百長)は出られない
     const gate = a.banUntil && g.year <= a.banUntil ? { ok: false, reason: "banned", S: null } : MD.judge.gates(a, g);
+    // 大会の年に着いたら、いったん止まる。年の流れのまま結果まで進まないように(2026-12-09 サトシさんの依頼)。
+    // 種目数を選ぶ画面で止まるときは、そこが一呼吸になるので出さない
+    if (s.eveFor !== g.year) {
+      const nEv = gate.ok ? Math.min(eventsFor(a, g).length, Math.max(1, MD.data.sport(a.sportKey).maxEventsPerGames || 1)) : 0;
+      const willAsk = nEv > 1 && !(s.cycle + 1 >= 3 && (s.nodes || 0) >= 24 && s.lastEntries);
+      if (!willAsk) {
+        s.eveFor = g.year;
+        return setNode(s, "eve", [{ id: "eve:go", label: "世界大会に臨む", note: "結果は、このあとの紙面で" }]);
+      }
+    }
+    s.cycle++;
     s.gamesResult = { year: g.year, gate: gate.reason || "ok", S: gate.S, results: [] };
     if (!gate.ok) {
       a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S });
@@ -680,6 +690,7 @@
       case "train": doTraining(s, id); return s;
       case "event": doEvent(s, id); return s;
       case "injury": afterTrain(s); return s;
+      case "eve": s.nodes--; enterGames(s); return s;   // 大会の前の一呼吸は、節目に数えない
       case "entries": s.lastEntries = Number(id.split(":")[1]); runFinals(s, s.lastEntries); return s;
       case "decide":
         if (id === "retire") { retire(s); return s; }
