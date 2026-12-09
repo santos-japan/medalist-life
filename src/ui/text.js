@@ -145,7 +145,13 @@
     const left = state.games ? state.games.year - state.a.year : 0;
     return (state.cycle === 0 ? "育成期" : left >= 2 ? "オフの年" : "大会前年") + "(" + state.a.age + "歳)";
   }
+  // 画面の文に「実は…」の豆知識(src/ui/tips.js)を添える
   function screen(state, ctx) {
+    const t = baseScreen(state, ctx);
+    t.tip = MD.tips ? MD.tips.pick(state) : null;
+    return t;
+  }
+  function baseScreen(state, ctx) {
     const a = state.a, g = MD.growth;
     switch (state.node) {
       case "birth": {

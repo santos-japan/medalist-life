@@ -82,7 +82,8 @@
     function articleHtml(t) {
       return '<span class="md-label">' + esc(t.label) + "</span>" +
         "<h2" + (t.article ? ' class="md-article"' : "") + ">" + esc(t.title) + "</h2>" +
-        t.body.map(b => "<p>" + esc(b) + "</p>").join("");
+        t.body.map(b => "<p>" + esc(b) + "</p>").join("") +
+        (t.tip ? '<aside class="md-tip"><span class="md-tip-label">実は…</span><p>' + esc(t.tip) + "</p></aside>" : "");
     }
     function resultHtml() {
       const a = app.state.a;
