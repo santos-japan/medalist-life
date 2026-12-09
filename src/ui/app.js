@@ -2,9 +2,9 @@
 // 時間の流れ(2026-12-09 OK): 選んだあと、進んだ年を1年ずつ約1秒おきに流し、終わってから次の節目を出す。画面を押すと早送り。
 (function (MD) {
   const COLOR = { g: "金メダル", s: "銀メダル", b: "銅メダル" };
-  const NOT_RAN_UI = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"];   // 出場していない結果
+  const NOT_RAN_UI = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned", "pro"];   // 出場していない結果
   const GATE_JA = { cancelled: "中止", boycott: "自国が不参加", notHeld: "区分が行われず", noWomen: "女子種目なし", noMen: "男子種目なし",
-    tooYoung: "年齢が足りず", belowQ: "出場資格に届かず", belowR: "代表選考で落選", banned: "資格停止", none: "メダルなし" };
+    tooYoung: "年齢が足りず", belowQ: "出場資格に届かず", belowR: "代表選考で落選", banned: "資格停止", pro: "プロのため出られず", none: "メダルなし" };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   // 遊び方(2026-12-09 サトシさんの依頼で、分類して見出しをつけた。最後はシェアの話で締める)
   const HELP = [
@@ -112,6 +112,8 @@
     hard: [["体の力", "↑↑"], ["疲れ", "↑↑"], ["ケガ", "?"]], basic: [["体の力", "↑"], ["疲れ", "↑"]],
     tech: [["専門技術", "↑"], ["スキル", "↑"], ["疲れ", "↑"]], match: [["専門技術", "↑↑"], ["スキル", "↑↑"], ["疲れ", "↑↑"], ["資金", "↓"]],
     rest: [["疲れ", "↓↓"], ["調子", "↑"], ["自己管理", "↑"]], adjust: [["疲れ", "↓"], ["調子", "↑↑"]],
+    // プロ・アマ(2026-12-10)。資金はプロなら人気しだい
+    pro: [["伸び", "↑"], ["スキル", "↑"], ["資金", "?"]], amateur: [["伸び", "↓"], ["資金", "↑"]],
     work: [["資金", "↑"], ["伸び", "↓"]], camp: [["体の力", "↑"], ["専門技術", "↑"], ["資金", "↓↓"], ["疲れ", "↑"]],
     mental: [["本番集中力", "↑"], ["度胸", "↑"]], rival: [["戦術眼", "↑"], ["対人の読み", "↑"], ["勝負勘", "↑"]],
     sponsor: [["資金", "?"], ["伸び", "↓"]], teach: [["資金", "↑"], ["技術習得力", "↑"]], cross: [["体全体", "↑"], ["適応力", "↑"], ["疲れ", "↑"]],
@@ -314,13 +316,14 @@
     function snapshot(a) {
       // 限界(0.995)に届いた能力は数値でなく null(状態の欄の「限界」と同じ)
       return { p: a.params.map(x => (x.r >= 0.995 ? null : MD.growth.display(x.r))), t: Object.fromEntries(Object.entries(a.tags).map(([k, v]) => [k, tagShown(v)])),
-        fatigue: Math.round(a.fatigue), funds: Math.round(a.funds), h: Math.round(MD.growth.height(a) * 10) / 10 };
+        fatigue: Math.round(a.fatigue), funds: Math.round(a.funds), h: Math.round(MD.growth.height(a) * 10) / 10, sp: (a.specials || []).slice() };
     }
     function deltaOf(x, y) {
       const params = MD.PARAMS.map((name, i) => ({ name, d: y.p[i] == null || x.p[i] == null ? 0 : y.p[i] - x.p[i] })).filter(o => o.d !== 0).sort((m, n) => Math.abs(n.d) - Math.abs(m.d));
       const limit = MD.PARAMS.filter((_, i) => y.p[i] == null && x.p[i] != null);
       const tags = Object.keys(y.t).filter(k => y.t[k] > (x.t[k] || 0)).map(k => ({ name: k, lv: y.t[k], first: !x.t[k] }));
-      return { params, limit, tags, fatigue: y.fatigue - x.fatigue, funds: y.funds - x.funds, h: Math.round((y.h - x.h) * 10) / 10 };
+      const sp = y.sp.filter(k => !x.sp.includes(k)).map(k => MD.special.BY[k].name);
+      return { params, limit, tags, sp, fatigue: y.fatigue - x.fatigue, funds: y.funds - x.funds, h: Math.round((y.h - x.h) * 10) / 10 };
     }
     function deltaHtml(d) {
       if (!d) return "";
@@ -331,6 +334,7 @@
       d.params.slice(0, MAX).forEach(o => out.push(chip(o.name + " " + sign(o.d), o.d > 0 ? "up" : "down")));
       if (d.params.length > MAX) out.push(chip("ほか" + (d.params.length - MAX) + "項目", "more"));
       d.limit.forEach(n => out.push(chip(n + " 限界に到達", "skill")));
+      (d.sp || []).forEach(n => out.push(chip("スペシャル " + n, "skill")));
       // スキルは短くまとめる(2026-12-09 サトシさん「冗長」): 新しく身についたものは2つまで名前を出し、Lvが上がったものは1枚の札にする
       const fresh = d.tags.filter(o => o.first), lvUp = d.tags.filter(o => !o.first);
       if (fresh.length) out.push(chip("新スキル " + fresh.slice(0, 2).map(o => o.name).join("・") + (fresh.length > 2 ? " ほか" + (fresh.length - 2) : ""), "skill"));
@@ -394,7 +398,7 @@
       let msg = "競技を決めると、大会の年とピークの年齢がここに出ます。";
       if (a.sportKey && a.kindKey) {
         const rec = {}; a.records.forEach(r => { const R = { g: 3, s: 2, b: 1 }; if (!(r.year in rec) || (R[r.result] || 0) > (R[rec[r.year]] || 0)) rec[r.year] = r.result; });
-        const RAN = r => r && !["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"].includes(r);
+        const RAN = r => r && !NOT_RAN_UI.includes(r);
         let y = a.birth - 1, chances = 0;
         for (let k = 0; k < 40; k++) {
           const e = MD.life.nextGames(a, y); if (!e) break;
@@ -446,6 +450,9 @@
         // スキルを能力(パラメータ)より上に出す(2026-12-09 サトシさんの依頼)
         (v.talents.length ? '<p class="md-sub md-talents">素質:' + v.talents.map(t => '<b class="md-talent">' + esc(t.name) + "</b>(" + esc(t.p.join("・")) + "が伸びやすい)").join("・") + "</p>" : "") +
         // 獲得スキルは札で見せる(2026-12-09 サトシさん「獲得スキル表示がほしい」)
+        // スペシャルスキルとプロ・アマ(2026-12-10)
+        (v.pro ? '<p class="md-sub">' + esc(v.pro) + "</p>" : "") +
+        (v.specials.length ? '<span class="md-label">スペシャルスキル</span><p class="md-tags">' + v.specials.map(x => '<i class="md-tag md-special" title="' + esc(x.effect) + '">' + esc(x.name) + "</i>").join("") + "</p>" : "") +
         rivalHtml() +
         '<span class="md-label">獲得スキル</span>' + (v.tags.length ? '<p class="md-tags">' + v.tags.map(t => '<i class="md-tag">' + esc(t.name) + " <b>Lv" + t.lv + "</b></i>").join("") + "</p>"
           : '<p class="md-sub">まだ身についていない</p>') +

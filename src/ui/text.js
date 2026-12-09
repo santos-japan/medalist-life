@@ -6,7 +6,7 @@
   const kindJa = k => MD.life.kindJa(k);
   const cname = (a, year) => MD.names.countryName(a.countryKey, year);
   const sexWord = a => (a.sex === "M" ? "男の子" : "女の子");
-  const NOT_RAN = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"];
+  const NOT_RAN = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned", "pro"];
   const out = (label, title, body, article) => ({ label, title, body: body.filter(Boolean).slice(0, 6), article: !!article });
 
   // ---- 1年ずつ流れる文(2026-12-09) ----
@@ -68,6 +68,7 @@
       case "noMen": return ["男子の" + sp + "は、まだ行われていない", ["この時代、男子の" + sp + "は世界大会で行われていない。", "別の道を考えるか、時代が追いつくのを待つことになる。"]];
       case "noWomen": return ["女子の" + sp + "は、まだ行われていない", ["この時代、女子の" + sp + "は世界大会で行われていない。", "別の道を考えるか、時代が追いつくのを待つことになる。"]];
       case "tooYoung": return ["まだ出場できる年齢ではなかった", [age + "歳。世界大会は、もう少し先の目標だ。"]];
+      case "pro": return [ctx.name.last + "、プロのため出場できず", [y + "年の世界大会。この時代、世界大会はアマチュアの選手だけのものだった。", "プロとして生きる道を選んだ" + ctx.name.last + "に、出場の資格はない。"]];
       case "banned": return [ctx.name.last + "、資格停止で出場できず", [y + "年の世界大会。" + ctx.name.last + "は資格停止の処分中で、出場が認められなかった。", "仲間たちの戦いを、外から見届けるしかない。"]];
       case "belowQ": {
         const gap = g.S == null ? 0 : MD.judge.Q - g.S;
@@ -280,6 +281,8 @@
           else if (fm < 1) body.push("資金が心もとない。練習の質を少し削っている。");
           else if (fm > 1.04) body.push("資金に余裕があり、よい道具と環境で練習できている。");
         }
+        // 身についたスペシャルスキル(2026-12-10)
+        if (state.newSpecial) body.push("スペシャルスキル「" + state.newSpecial.name + "」を身につけた。" + state.newSpecial.effect + "。");
         body.push("この" + (state.step === 1 ? "1年" : state.step + "年間") + "、何に力を入れよう。");
         return out(trainLabel(state), title, body);
       }
@@ -297,6 +300,7 @@
           noWomen: ["この時代、女子の" + sp + "は世界大会で行われていない。", "時代が追いつくのを待つことになる。"],
           noMen: ["この時代、男子の" + sp + "は世界大会で行われていない。", "時代が追いつくのを待つことになる。"],
           banned: ["資格停止の処分が、まだ解けていない。", "今回の大会には出られない。"],
+          pro: ["この時代、世界大会に出られるのはアマチュアの選手だけだ。", "プロの" + ctx.name.last + "は、今回の大会には出られない。"],
           cancelled: ["この年の大会は、戦争のため中止になった。", "目指してきた舞台が、消えてしまった。"],
         };
         if (NOT[why]) return out(y + "年の世界大会", y + "年、世界大会の年が来た。", NOT[why]);

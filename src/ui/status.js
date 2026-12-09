@@ -40,6 +40,9 @@
       // 見つかった素質だけを見せる(見つかっていないものは本人にも分からない)
       talents: MD.talent ? MD.talent.found(a).map(t => ({ name: MD.talent.BY[t.key].name, p: MD.talent.BY[t.key].p })) : [],
       condN: Math.max(-2, Math.min(2, Math.round(a.cond))),
+      // スペシャルスキルとプロ・アマ(2026-12-10)
+      specials: (a.specials || []).map(k => MD.special.BY[k]),
+      pro: a.sportKey && a.age >= MD.tuning.PRO.age ? (a.pro ? "プロの選手" : "アマチュアの選手") : "",
       tier: a.sportKey && TIER_WORD[MD.data.knownTier(a.sportKey, a.countryKey, a.year) || "D"] ? MD.data.knownTier(a.sportKey, a.countryKey, a.year) : null,
     };
   }

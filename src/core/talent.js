@@ -65,3 +65,43 @@
   }
   MD.talent = { LIST, BY, T, roll, reveal, growMul, byKid, fitMul, hidden, found };
 })(window.MD);
+
+// スペシャルスキル(2026-12-10 サトシさん「国の豊かさ・コーチ・資金はスペシャルスキルの獲得に寄与するように」)。
+// 練習の1年ごとに、環境がよいほど身につきやすい。身につくと、能力の上限や本番の点数など、伸びる速さ以外にも効く。
+// 環境の点 = 0.4 + 国の豊かさ(0〜1) + コーチ 0.5 + 資金50以上 0.4 + プロ 0.7 + 合宿の年 0.6。確率 = base × 環境の点。数値は仮の値
+(function (MD) {
+  "use strict";
+  const PI = n => MD.PARAMS.indexOf(n);
+  const gdpNorm = a => Math.max(0, Math.min(1, (Math.log10(MD.data.gdp(a.countryKey, a.year) || 1000) - 3.0) / 1.3));
+  const LIST = [
+    { key: "sci", name: "科学的トレーニング", effect: "競技で使う能力の上限が上がる",
+      cond: a => a.year >= 1970 && gdpNorm(a) >= 0.5, w: a => 1 + gdpNorm(a) + (a.pro ? 0.5 : 0),
+      on: a => { for (const n of Object.keys(MD.defs.kind(a.kindKey).p)) { const p = a.params[PI(n)]; p.C = Math.min(100, p.C + 3); } } },
+    { key: "mentor", name: "名伯楽の教え", effect: "専門技術とスキルが伸びやすい", cond: a => !!a.coach, w: () => 2 },
+    { key: "intl", name: "国際経験", effect: "本番の点数 +2", cond: (a, camp) => camp || a.pro || a.funds >= 40, w: (a, camp) => (camp ? 2 : 1) },
+    { key: "trainer", name: "専属トレーナー", effect: "ケガをしにくい", cond: a => a.pro || a.funds >= 50, w: () => 1 },
+    { key: "nutrition", name: "栄養管理", effect: "回復力と頑丈さの上限が上がる", cond: a => a.year >= 1960 && gdpNorm(a) >= 0.4, w: a => 0.5 + gdpNorm(a),
+      on: a => { const r = a.params[PI("回復力")], t = a.params[PI("頑丈さ")]; r.C = Math.min(100, r.C + 5); t.C = Math.min(100, t.C + 3); } },
+    { key: "gear", name: "最新の道具", effect: "本番の点数 +2(道具の差が出る競技)", cond: a => !!MD.life.costTier(a.sportKey) && a.funds >= 40, w: () => 1.5 },
+  ];
+  const BY = Object.fromEntries(LIST.map(x => [x.key, x]));
+  const T = { base: 0.05 };
+  const has = (a, k) => (a.specials || []).includes(k);
+  const envPoint = (a, camp) => 0.4 + gdpNorm(a) + (a.coach ? 0.5 : 0) + (a.funds >= 50 ? 0.4 : 0) + (a.pro ? 0.7 : 0) + (camp ? 0.6 : 0);
+  // 練習の1年のあとに呼ぶ。身についたスキルを返す(無ければ null)
+  function tryGain(a, rng, camp) {
+    if (!a.sportKey || !a.kindKey || a.age < 12) return null;
+    const cand = LIST.filter(x => !has(a, x.key) && x.cond(a, camp));
+    if (!cand.length || rng.next() >= T.base * envPoint(a, camp)) return null;
+    const ws = cand.map(x => x.w(a, camp));
+    let r = rng.next() * ws.reduce((x, y) => x + y, 0), i = 0;
+    for (; i < cand.length - 1; i++) { r -= ws[i]; if (r <= 0) break; }
+    const x = cand[i];
+    (a.specials = a.specials || []).push(x.key);
+    if (x.on) x.on(a);
+    return x;
+  }
+  // 本番の点数への上乗せ
+  const scoreBonus = a => (has(a, "intl") ? 2 : 0) + (has(a, "gear") && MD.life.costTier(a.sportKey) ? 2 : 0);
+  MD.special = { LIST, BY, T, has, envPoint, tryGain, scoreBonus };
+})(window.MD);

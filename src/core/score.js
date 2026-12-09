@@ -37,7 +37,9 @@
 
   function total(a, { eventIndex = 0 } = {}) {
     const multi = eventIndex * Math.max(0, 2 - 0.4 * (a.tags["連戦耐性"] || 0));
-    return base(a) + body(a) + env(a) + condition(a) - (a.injured ? 10 : 0) + (a.doped ? 6 : 0) - multi;
+    // スペシャルスキルの上乗せ(国際経験・最新の道具。2026-12-10)
+    const sp = MD.special ? MD.special.scoreBonus(a) : 0;
+    return base(a) + body(a) + env(a) + condition(a) - (a.injured ? 10 : 0) + (a.doped ? 6 : 0) - multi + sp;
   }
 
   MD.score = { base, body, env, condition, total };

@@ -23,7 +23,7 @@
     if (m >= 2) acc.multi++;
     if (g >= 1) acc.gold1++;
     if (a.died && a.deathAge < 15) acc.childDeath++;
-    if (a.records.some(r => !["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"].includes(r.result))) acc.entered++;
+    if (a.records.some(r => !["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned", "pro"].includes(r.result))) acc.entered++;
     const k = (a.sports && a.sports[0]) || "(競技前)";
     const sp = acc.bySport[k] = acc.bySport[k] || { n: 0, medal1: 0, multi: 0, gold1: 0, medals: 0 };
     sp.n++; sp.medals += m; if (m >= 1) sp.medal1++; if (m >= 2) sp.multi++; if (g >= 1) sp.gold1++;

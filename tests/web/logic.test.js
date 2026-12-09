@@ -49,3 +49,49 @@
     }
   });
 })();
+
+// スペシャルスキルとプロ・アマ(2026-12-10 サトシさん)
+(function () {
+  const life = (seed, opts) => MD.life.start(MD.makeRng(seed), opts);
+  const setup = (s, year) => {
+    const a = s.a; a.sportKey = "Athletics"; a.kindKey = "athletics_sprint"; a.year = year; a.age = year - a.birth; return a;
+  };
+  test("プロ: 1987年までは世界大会に出られない", () => {
+    const s = life(21, { birth: 1950 }), a = setup(s, 1976);
+    const ed = MD_DATA.editions.editions.find(e => e.year === 1976 && e.season === "Summer");
+    a.pro = true; eq(MD.judge.gates(a, ed).reason, "pro");
+    a.pro = false; ok(MD.judge.gates(a, ed).reason !== "pro");
+  });
+  test("プロ: 1988年からは出られる", () => {
+    const s = life(22, { birth: 1965 }), a = setup(s, 1988);
+    const ed = MD_DATA.editions.editions.find(e => e.year === 1988 && e.season === "Summer");
+    a.pro = true; ok(MD.judge.gates(a, ed).reason !== "pro");
+  });
+  test("プロ: 16歳からの練習の選択肢に出て、プロは働くを出さない", () => {
+    const s = life(23, { birth: 1980 }), a = setup(s, 1998);
+    s.games = MD_DATA.editions.editions.find(e => e.year === 2000 && e.season === "Summer");
+    s.node = "train"; s.offer = null;
+    MD.life.enterTrain(s, true);
+    ok(MD.life.choices(s).some(c => c.id === "pro"), "プロになる");
+    a.pro = true; MD.life.enterTrain(s, true);
+    const ids = MD.life.choices(s).map(c => c.id);
+    ok(ids.includes("amateur") && !ids.includes("work"), ids.join(","));
+  });
+  test("スペシャルスキル: 環境がよいほど身につきやすい", () => {
+    const run = (gdpRich, pro) => {
+      let n = 0;
+      for (let i = 0; i < 400; i++) {
+        const s = life(100 + i, { birth: 1980, countryKey: gdpRich ? "usa" : "ethiopia" }), a = setup(s, 2000);
+        a.pro = pro; a.coach = pro; a.funds = pro ? 60 : 0;
+        if (MD.special.tryGain(a, s.rng, pro)) n++;
+      }
+      return n;
+    };
+    const lo = run(false, false), hi = run(true, true);
+    ok(hi > lo * 2, "lo " + lo + " / hi " + hi);
+  });
+  test("スペシャルスキル: 国際経験は本番の点数を2上げる", () => {
+    const s = life(31, { birth: 1980 }), a = setup(s, 2000);
+    const S0 = MD.score.total(a); a.specials = ["intl"]; near(MD.score.total(a), S0 + 2, 1e-9);
+  });
+})();

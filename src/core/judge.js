@@ -18,6 +18,8 @@
     const res = (reason, S) => ({ ok: !reason, reason: reason || null, S: S === undefined ? null : S, Q, R });
     if (edition.cancelled) return res("cancelled");
     if (!MD.data.participates(a.countryKey, edition)) return res("boycott");
+    // アマチュア規定の時代(1987年まで)は、プロは出られない(2026-12-10)
+    if (a.pro && MD.era.amateur(edition.year)) return res("pro");
     if (!heldFor(a, edition)) return res("notHeld");
     // 性別による出場の差はなし(2026-12-09 サトシさん)。種目は MD.life.eventsFor が、無ければもう一方の性別の種目で代用する
     if (a.age < 14) return res("tooYoung");
