@@ -3,7 +3,7 @@
 (function (MD) {
   const COLOR = { g: "金メダル", s: "銀メダル", b: "銅メダル" };
   const GATE_JA = { cancelled: "中止", boycott: "自国が不参加", notHeld: "区分が行われず", noWomen: "女子種目なし",
-    tooYoung: "年齢が足りず", belowQ: "出場資格に届かず", belowR: "代表選考で落選", none: "メダルなし" };
+    tooYoung: "年齢が足りず", belowQ: "出場資格に届かず", belowR: "代表選考で落選", banned: "資格停止", none: "メダルなし" };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const HELP = [
     "1回のプレイで、1人の選手の一生を生きます。目標は、一生のうちにメダルをいくつ取れるかです。",

@@ -101,6 +101,34 @@
       if (t.article) ok(!/[!！]/.test(t.title), t.title);
     }
   });
+  test("文章: 出来事23種すべてに専用の文がある", () => {
+    MD.events.list.forEach(e => ok(typeof MD.text.EVENTS[e.key] === "function", e.key));
+    const seen = {};
+    for (let i = 0; i < 1500 && Object.keys(seen).length < MD.events.list.length; i++) {
+      const s = MD.life.start(MD.makeRng(20000 + i)), prng = MD.makeRng(i), ctx = { name: NAME, rng: MD.makeRng(i) };
+      let k = 0;
+      while (!s.done && k++ < 400) {
+        if (s.node === "event" && !seen[s.evKey]) seen[s.evKey] = MD.text.screen(s, ctx);
+        const cs = MD.life.choices(s).filter(c => !c.disabled);
+        MD.life.choose(s, i % 2 ? MD.policies.good(cs, s, prng) : prng.pick(cs).id);
+      }
+    }
+    eq(MD.events.list.map(e => e.key).filter(k => !seen[k]).join("・"), "");
+    for (const [k, t] of Object.entries(seen)) {
+      const all = [t.label, t.title, ...t.body].join("");
+      ok(t.title && t.body.length >= 1 && t.body.length <= 6, k);
+      ok(!/オリンピ|Olympic|undefined|NaN|null|[!！]/.test(all), k + " " + all);
+    }
+    ok(seen.star.article && seen.regime.article && seen.scandal.article && seen.career.article, "記事風の4種");
+  });
+  test("文章: 資格停止の大会の記事がある", () => {
+    const s = MD.life.start(MD.makeRng(5));
+    Object.assign(s.a, { age: 22, sportKey: "Boxing", kindKey: "Boxing" });
+    s.node = "decide"; s.nextGames = null;
+    s.gamesResult = { year: s.a.birth + 22, gate: "banned", results: [] };
+    const t = MD.text.screen(s, { name: NAME, rng: MD.makeRng(1) });
+    ok(/資格停止/.test(t.title), t.title);
+  });
   test("文章: 親の出来事に競技名が入る", () => {
     for (let i = 0; i < 200; i++) {
       const s = MD.life.start(MD.makeRng(6000 + i)); MD.life.choose(s, "live");
