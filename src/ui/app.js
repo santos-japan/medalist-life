@@ -2,6 +2,7 @@
 // 時間の流れ(2026-12-09 OK): 選んだあと、進んだ年を1年ずつ約1秒おきに流し、終わってから次の節目を出す。画面を押すと早送り。
 (function (MD) {
   const COLOR = { g: "金メダル", s: "銀メダル", b: "銅メダル" };
+  const NOT_RAN_UI = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"];   // 出場していない結果
   const GATE_JA = { cancelled: "中止", boycott: "自国が不参加", notHeld: "区分が行われず", noWomen: "女子種目なし", noMen: "男子種目なし",
     tooYoung: "年齢が足りず", belowQ: "出場資格に届かず", belowR: "代表選考で落選", banned: "資格停止", none: "メダルなし" };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -265,19 +266,46 @@
     function resultHtml() {
       const a = app.state.a;
       const cnt = (c, team) => a.medals.filter(m => m.color === c && m.team === team).length;
-      const evJa = r => (window.MD_DATA.eventJa && r.eventId != null ? " " + window.MD_DATA.eventJa[r.eventId] : "");
+      const evJa = r => { const t = MD.names.eventName(r.eventId); return t ? " " + t : ""; };
       const rows = a.records.map(r => "<tr><td>" + r.year + "</td><td>" + esc(MD.life.kindJa(r.kindKey) + evJa(r)) + "</td><td>" +
         esc(COLOR[r.result] || GATE_JA[r.result] || r.result) + "</td></tr>").join("");
       return '<p class="md-medals">金 ' + a.medals.filter(m => m.color === "g").length + "・銀 " + a.medals.filter(m => m.color === "s").length +
         "・銅 " + a.medals.filter(m => m.color === "b").length + "</p>" +
         '<p class="md-sub">個人 金' + cnt("g", false) + "・銀" + cnt("s", false) + "・銅" + cnt("b", false) +
         "／団体 金" + cnt("g", true) + "・銀" + cnt("s", true) + "・銅" + cnt("b", true) + "</p>" +
+        chartHtml(a) + rivalHtml() +
         '<span class="md-label">世界大会の記録</span>' +
         (rows ? '<table class="md-records"><tr><th>年</th><th>競技</th><th>結果</th></tr>' + rows + "</table>" : "<p>出場なし</p>") +
         // 一生のまとめの画像とシェア(2026-12-09 サトシさんOK)
         (MD.share ? '<div class="md-share"><span class="md-label">一生のまとめの画像</span><div class="md-share-img"></div>' +
           '<div class="md-share-btns"><button type="button" class="md-share-btn" data-share="share">シェアする</button>' +
           '<button type="button" class="md-share-btn" data-share="save">画像を保存</button></div></div>' : "");
+    }
+    // 能力の移り変わり(2026-12-09 サトシさん OK)。大事な能力3つを、1つずつ小さなグラフにする(線は墨の1色。色の決まりの3色に収めるため)。
+    // 縦の目盛りは3つで共通(比べられるように)。下の点は出た世界大会で、メダルは金・銀・銅の色。数値の表も付ける
+    function chartHtml(a) {
+      const h = a.hist || [];
+      if (h.length < 3) return "";
+      const wts = a.kindKey ? MD.defs.kind(a.kindKey).p : null, last = h[h.length - 1].v;
+      const idx = MD.PARAMS.map((n, i) => i).sort((x, y) => (wts ? (wts[MD.PARAMS[y]] || 0) - (wts[MD.PARAMS[x]] || 0) : 0) || last[y] - last[x]).slice(0, 3);
+      const a0 = h[0].age, a1 = h[h.length - 1].age, top = Math.max(50, ...h.flatMap(e => idx.map(i => e.v[i])));
+      const W = 200, H = 96, L = 4, R = 4, T = 8, B = 18;
+      const X = age => L + (W - L - R) * (age - a0) / Math.max(1, a1 - a0), Y = v => T + (H - T - B) * (1 - v / top);
+      const games = a.records.filter(r => !NOT_RAN_UI.includes(r.result)).map(r => ({ age: r.year - a.birth, c: r.result }));
+      const one = i => {
+        const pts = h.map(e => X(e.age).toFixed(1) + "," + Y(e.v[i]).toFixed(1)).join(" ");
+        const peak = h.reduce((m, e) => (e.v[i] > m.v ? { v: e.v[i], age: e.age } : m), { v: -1, age: 0 });
+        const marks = games.map(g => '<circle cx="' + X(g.age).toFixed(1) + '" cy="' + (H - B) + '" r="4" class="md-ch-g ' + (["g", "s", "b"].includes(g.c) ? g.c : "") + '"><title>' + (a.birth + g.age) + "年(" + g.age + "歳)の世界大会 " + esc(COLOR[g.c] || GATE_JA[g.c] || g.c) + "</title></circle>").join("");
+        const hits = h.map(e => '<rect x="' + (X(e.age) - 2).toFixed(1) + '" y="0" width="4" height="' + H + '" class="md-ch-hit"><title>' + e.age + "歳 " + MD.PARAMS[i] + " " + e.v[i] + "</title></rect>").join("");
+        return '<figure class="md-ch"><figcaption>' + MD.PARAMS[i] + (wts && wts[MD.PARAMS[i]] ? (wts[MD.PARAMS[i]] >= 3 ? " ◎" : " ○") : "") + ' <small>いちばん高いとき ' + peak.v + "(" + peak.age + "歳)</small></figcaption>" +
+          '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + MD.PARAMS[i] + "の移り変わり。" + a0 + "歳から" + a1 + "歳まで。いちばん高いのは" + peak.age + "歳の" + peak.v + '">' +
+          '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" class="md-ch-axis"/>' +
+          '<polyline points="' + pts + '" class="md-ch-line"/>' + marks + hits +
+          '<text x="' + L + '" y="' + (H - 1) + '" class="md-ch-t">' + a0 + '歳</text><text x="' + (W - R) + '" y="' + (H - 1) + '" class="md-ch-t" text-anchor="end">' + a1 + "歳</text></svg></figure>";
+      };
+      const rows = h.filter((e, k) => e.age % 2 === 0 || k === h.length - 1).map(e => "<tr><td>" + e.age + "歳</td>" + idx.map(i => "<td>" + e.v[i] + "</td>").join("") + "</tr>").join("");
+      return '<span class="md-label">能力の移り変わり(大事な能力3つ)</span><div class="md-charts">' + idx.map(one).join("") + "</div>" +
+        '<details class="md-ch-table"><summary>数値の表で見る</summary><table class="md-records"><tr><th>年齢</th>' + idx.map(i => "<th>" + MD.PARAMS[i] + "</th>").join("") + "</tr>" + rows + "</table></details>";
     }
     // 選んだ結果の見える化(2026-12-09 サトシさんOK)。選ぶ前と後の、表示値・スキルLv・疲れ・資金の差
     const tagShown = v => (v < 0.5 ? 0 : Math.min(5, Math.max(1, Math.round(v))));
@@ -356,6 +384,7 @@
         // スキルを能力(パラメータ)より上に出す(2026-12-09 サトシさんの依頼)
         (v.talents.length ? '<p class="md-sub md-talents">素質:' + v.talents.map(t => '<b class="md-talent">' + esc(t.name) + "</b>(" + esc(t.p.join("・")) + "が伸びやすい)").join("・") + "</p>" : "") +
         // 獲得スキルは札で見せる(2026-12-09 サトシさん「獲得スキル表示がほしい」)
+        rivalHtml() +
         '<span class="md-label">獲得スキル</span>' + (v.tags.length ? '<p class="md-tags">' + v.tags.map(t => '<i class="md-tag">' + esc(t.name) + " <b>Lv" + t.lv + "</b></i>").join("") + "</p>"
           : '<p class="md-sub">まだ身についていない</p>') +
         // 能力は横棒(紙面その3)。棒の長さは、自分の能力の一番高い値を 100% にした割合。限界は 100%
@@ -387,7 +416,41 @@
         '<span class="md-dash-row md-dash-sk">' + v.talents.map(t => '<i class="md-dash-tl">素質 ' + esc(t.name) + "</i>").join("") + top.map(p => '<i class="md-dash-p">' + esc(p.name) + " " + esc(p.shown) + "</i>").join("") +
         (v.tags.length ? v.tags.slice().sort((x, y) => y.lv - x.lv).slice(0, 3).map(t => '<i class="md-dash-t">' + esc(t.name) + " Lv" + t.lv + "</i>").join("") : '<i class="md-dash-none">スキルはまだない</i>') + (v.tags.length > 3 ? '<i class="md-dash-none">ほか' + (v.tags.length - 3) + "</i>" : "") + "</span>";
     }
+    // ライバルの名前: その国の名前のデータを読んでから付ける(読み終わる前は名前を出さない)
+    function rivalName() {
+      const s = app.state, r = s.rival;
+      if (!r || r.name || r.loading) return;
+      const set = (n, later) => { r.loading = false; if (r.name) return; r.name = MD.names.make(MD.makeRng(r.seed), n || null, s.a.sex, r.birth, app.used).full; if (later && !app.busy && app.state === s) render(); };
+      const have = window.MD_DATA.names && window.MD_DATA.names[r.countryKey];
+      if (have) set(have, false); else { r.loading = true; MD.data.loadNames(r.countryKey, n => set(n, true), opts.base || ""); }
+    }
+    function rivalHtml() {
+      const r = app.state.rival;
+      if (!r || !r.name) return "";
+      const n = c => r.medals.filter(m => m.res === c).length;
+      return '<span class="md-label">ライバル</span><p class="md-sub md-rival"><b>' + esc(r.name) + "</b>(" + esc(MD.names.countryName(r.countryKey, app.state.a.year)) + ")" +
+        (r.medals.length ? " 金" + n("g") + "・銀" + n("s") + "・銅" + n("b") : " メダルなし") + (r.retired ? "・引退" : "") + "</p>";
+    }
+    // 最初の人生だけの案内(2026-12-09 サトシさん OK)。場面の種類ごとに1回だけ、記事の上に短く出す
+    const GUIDE = {
+      birth: "国・時代・体格は、生まれたときに決まります。気になるときは「引き直す」で変えられます(3回まで)。",
+      kid: "子どものころの選び方で、伸びる能力とスキルが変わります。合う遊びを選ぶと、隠れた素質が見つかることもあります。",
+      sport: "「おすすめ」は、いまの能力に合う競技です。自国が強い競技ほど、代表に選ばれる基準が高くなります。",
+      train: "上の「目標との距離」で、代表・決勝・メダルまでの近さが分かります。疲れがたまるほど、ケガをしやすくなります。",
+      eve: "世界大会の年です。結果は、次の紙面で分かります。",
+      decide: "大会のあとは、続ける・転向する・引退するを選べます。ピークの年齢を過ぎると、能力は少しずつ落ちていきます。",
+    };
+    const GUIDE_OF = { birth: "birth", parent: "kid", child: "kid", lower: "kid", growthA: "kid", growthB: "kid", sport: "sport", train: "train", eve: "eve", decide: "decide" };
+    app.guide = {};
+    function guideHtml(s) {
+      const key = GUIDE_OF[s.node];
+      if (lifeNo !== 0 || s.done || !key) return "";
+      if (app.guide[key] == null) app.guide[key] = s.nodes || 0;
+      if (app.guide[key] !== (s.nodes || 0)) return "";   // 同じ場面を描き直すときだけ出し続ける
+      return '<aside class="md-guide"><span class="md-guide-k">はじめての人へ</span><p>' + GUIDE[key] + "</p></aside>";
+    }
     function render() {
+      rivalName();
       const s = app.state, c = ctx();
       $(".md-date").innerHTML = dateHtml(s.a.year, s.a.age);
       $(".md-band").innerHTML = bandHtml();
@@ -404,6 +467,7 @@
         app.sceneNodes = s.nodes || 0; app.sceneLife = lifeNo;
       }
       let photo = app.showPhoto ? photoOf(scene, s.a.year, opts.base) : null;
+      html += guideHtml(s);
       if (!s.done) html += deltaHtml(app.delta);
       if (!s.done && s.a.sportKey && s.games && (["train", "eve", "injury", "entries"].includes(s.node) || (s.node === "event" && s.evNext === "train"))) html += goalHtml(s.a);
       if (s.done && s.a.died) { html += articleHtml(MD.text.obituary(s, c), photo); photo = null; }
@@ -494,7 +558,7 @@
     function stageLines(s) {
       const g = s.gamesResult, kind = MD.life.kindJa(s.a.kindKey);
       return g.results.flatMap((r, i) => {
-        const ja = window.MD_DATA.eventJa && r.eventId != null ? window.MD_DATA.eventJa[r.eventId] : "";
+        const ja = MD.names.eventName(r.eventId);
         const name = kind + (ja ? " " + ja : (g.results.length > 1 ? " 第" + (i + 1) + "種目" : "") + (r.team ? "(団体)" : ""));
         // 決勝まで進んだときは「決勝……」を通ってから結果を出す(2026-12-09 サトシさんの指摘)。
         // 進み方は競技の形式で変える(2026-12-09 サトシさん「フィギュアは予選・準決勝・決勝で進まない」)

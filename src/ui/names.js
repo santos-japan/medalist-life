@@ -35,5 +35,10 @@
     return hit ? hit[2] : c.ja;
   }
 
-  MD.names = { eraOf, make, countryName };
+  // 種目名。性別の差はなしにしたので、頭の「男子」「女子」は出さない(2026-12-09 サトシさん)
+  function eventName(id) {
+    const t = window.MD_DATA.eventJa && id != null ? window.MD_DATA.eventJa[id] : "";
+    return t ? t.replace(/^(男子|女子)/, "") : "";
+  }
+  MD.names = { eraOf, make, countryName, eventName };
 })(window.MD);

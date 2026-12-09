@@ -424,3 +424,14 @@ test("素質: 見つかった能力は、同じ条件で伸びやすい", () => 
   const f = { [MD.PARAMS.indexOf("瞬発力")]: 1 };
   MD.growth.grow(x, { focus: f, F: 1, years: 2 }, 1); MD.growth.grow(y, { focus: f, F: 1, years: 2 }, 1);
   const i = MD.PARAMS.indexOf("瞬発力"); ok(y.params[i].r > x.params[i].r); ok(MD.growth.lv(y, "スタート反応") > 0); });
+// ライバル(2026-12-09)
+test("ライバル: 競技を決めると外国に同じ年ごろの選手ができ、自分と同じ色のメダルは取らず、16歳より前は出ない", () => {
+  let made = 0, games = 0;
+  for (let i = 0; i < 150; i++) { const s = MD.life.start(MD.makeRng(i)); let k = 0;
+    while (!s.done && k++ < 300) {
+      if (s.node === "decide" && s.gamesResult && s.gamesResult.rival) { games++;
+        const x = s.gamesResult.rival, mine = s.gamesResult.results.map(r => r.color).filter(Boolean);
+        ok(!mine.includes(x.res), "同じ色 seed " + i); ok(x.age >= 16, "年齢 " + x.age); }
+      MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "back")[0].id); }
+    if (s.rival) { made++; ok(s.rival.countryKey !== s.a.countryKey); ok(Math.abs(s.rival.birth - s.a.birth) <= 2); } }
+  ok(made > 100, "ライバル " + made); ok(games > 50, "大会 " + games); });

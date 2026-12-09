@@ -164,6 +164,15 @@
     const root = document.createElement("div"); root.style.width = "360px"; document.body.appendChild(root);
     return { root, app: MD.app.mount(root, { seed, instant: true, base: "../../" }) };
   }
+  // 最初の人生だけの案内(2026-12-09)
+  test("画面: 最初の人生だけ、場面ごとに1回「はじめての人へ」が出る", () => {
+    const { root, app } = mount(4242); let shown = 0, k = 0;
+    ok(/はじめての人へ/.test(root.querySelector(".md-screen").textContent), "誕生で出ない");
+    while (!app.state.done && k++ < 300) {
+      if (root.querySelector(".md-guide")) shown++;
+      const bs = [...root.querySelectorAll("button[data-id]:not(:disabled)")]; app.click(bs[0].dataset.id); }
+    ok(shown >= 3 && shown <= 7, "出た回数 " + shown);
+    app.click("ui:again"); ok(!root.querySelector(".md-guide"), "2人目でも出た"); root.remove(); });
   function playUI(seed, pick) {
     const { root, app } = mount(seed); let k = 0;
     while (!app.state.done && k++ < 300) {

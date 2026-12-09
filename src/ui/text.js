@@ -32,6 +32,7 @@
     for (const n of entry.notes) {
       if (n.t === "war") lines.push("戦争が始まった。");
       if (n.t === "spurt") lines.push("背がぐんと伸びた。服がすぐに小さくなる。");
+      if (n.t === "rival" && state.rival && state.rival.name) lines.push("ライバルの" + state.rival.name + "が、世界大会で" + RIVAL_JA[n.res] + "を取った。");
       if (n.t === "talent") lines.push("素質「" + MD.talent.BY[n.key].name + "」が見つかった。");
       // 競技を選んだあとは、その大会で自分の競技が行われたとき(中止の大会は競技の季節)だけ書く
       const mySeason = !a.sportKey ? seasons.includes(n.season) : n.cancelled ? seasons.includes(n.season) : n.held;
@@ -86,7 +87,7 @@
     const times = new Set(a.records.filter(r => !NOT_RAN.includes(r.result)).map(r => r.year)).size;
     const won = rs.filter(r => r.color).length;
     const stripped = (a.stripped || []).some(m => m.year === g.year);
-    const evName = r => (window.MD_DATA.eventJa && r && r.eventId != null ? window.MD_DATA.eventJa[r.eventId] : "");
+    const evName = r => (r ? MD.names.eventName(r.eventId) : "");
     if (best && best.color) {
       const head = last + "、" + (best.color === "g" ? "金メダル" : COLOR[best.color] + "獲得") + " ―― " + sp + (evName(best) ? " " + evName(best) : "");
       const body = [g.year + "年の世界大会、" + sp + (evName(best) ? " " + evName(best) : "") + "。" + c + "の" + last + "(" + age + ")が" + COLOR[best.color] + "を手にした。",
@@ -160,6 +161,21 @@
     return null;
   }
 
+  // ライバル(2026-12-09)
+  const RIVAL_JA = { g: "金メダル", s: "銀メダル", b: "銅メダル", final: "決勝まで進んだ", out: "早い段階で敗れた" };
+  const RANK = { g: 0, s: 1, b: 2 };
+  function rivalLine(state) {
+    const r = state.rival, g = state.gamesResult;
+    if (!r || !r.name || !g) return "";
+    if (r.retired && r.retiredYear === g.year) return "ライバルの" + r.name + "は、この大会を前に現役を退いた。";
+    const x = g.rival;
+    if (!x) return "";
+    const res = RIVAL_JA[x.res], who = "ライバルの" + r.name + "(" + MD.names.countryName(r.countryKey, g.year) + ")は、" + (x.res === "final" || x.res === "out" ? res + "。" : res + "。");
+    if (g.gate !== "ok") return who;
+    const mine = Math.min(...g.results.map(y => (y.color in RANK ? RANK[y.color] : y.finalist ? 3 : 4)));
+    const theirs = x.res in RANK ? RANK[x.res] : x.res === "final" ? 3 : 4;
+    return who + (mine < theirs ? "ついに、その背中を越えた。" : mine > theirs ? "その背中は、まだ遠い。" : "互角の勝負だった。");
+  }
   function trainLabel(state) {
     const left = state.games ? state.games.year - state.a.year : 0;
     return (state.cycle === 0 ? "育成期" : left >= 2 ? "オフの年" : "大会前年") + "(" + state.a.age + "歳)";
@@ -234,6 +250,8 @@
         const body = [state.games ? "次の世界大会は" + state.games.year + "年。あと" + left + "年です。" : ""];
         if (state.games && state.games.cancelled) body.push("報せ:" + state.games.year + "年の世界大会は、戦争のため中止になるらしい。");
         else if (state.games && !MD.data.participates(a.countryKey, state.games)) body.push("報せ:" + cname(a, state.games.year) + "は、" + state.games.year + "年の世界大会に選手を送らない見込みだ。");
+        const rv0 = state.rival;
+        if (state.rivalNew && rv0 && rv0.name) body.push("同じ年ごろの" + rv0.name + "(" + MD.names.countryName(rv0.countryKey, a.year) + ")が、" + kindJa(a.kindKey) + "で頭角を現しているらしい。いつか、同じ舞台で戦う相手だ。");
         body.push("この" + (state.step === 1 ? "1年" : state.step + "年間") + "、何に力を入れよう。");
         return out(trainLabel(state), title, body);
       }
@@ -268,7 +286,9 @@
       case "decide": {
         const art = gamesArticle(state, ctx);
         const w = g.peakWindow(a), nxt = state.nextGames;
-        const body = art ? art[1].slice(0, 4) : [];
+        const body = art ? art[1].slice(0, 3) : [];
+        const rv = rivalLine(state);
+        if (rv) body.push(rv);
         if (a.age > w.W2) body.push("ピークの自覚:体の切れが、少しずつ落ちてきた気がする。");
         body.push(nxt ? "次の" + kindJa(a.kindKey) + "の世界大会は" + nxt.year + "年。これから、どうする。"
           : state.kindEnded ? kindJa(a.kindKey) + "は、" + state.gamesResult.year + "年を最後に世界大会から外れた。続けるなら、別の競技に移るしかない。"

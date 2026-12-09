@@ -354,3 +354,21 @@
 .md-app .md-tag b { font-weight: 700; }
 .md-app details.md-lives-d { margin-top: 16px; padding-top: 8px; border-top: 1px dotted var(--sub); }
 .md-app details.md-lives-d > summary { font-size: 13px; color: var(--label); cursor: pointer; }
+/* 能力の移り変わり(一生のまとめ): 小さなグラフを並べる。線は墨、メダルの大会は金・銀・銅 */
+.md-app .md-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 16px; margin: 8px 0; }
+.md-app .md-ch { margin: 0; }
+.md-app .md-ch figcaption { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--ink); text-align: left; }
+.md-app .md-ch figcaption small { font-weight: 400; font-size: 11px; color: var(--sub); }
+.md-app .md-ch svg { display: block; width: 100%; height: auto; overflow: visible; }
+.md-app .md-ch-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.md-app .md-ch-axis { stroke: rgba(29, 28, 26, .3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.md-app .md-ch-g { fill: var(--paper); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.md-app .md-ch-g.g { fill: var(--gold); } .md-app .md-ch-g.s { fill: var(--silver); } .md-app .md-ch-g.b { fill: var(--bronze); }
+.md-app .md-ch-t { font-size: 9px; fill: var(--sub); }
+.md-app .md-ch-hit { fill: transparent; }
+.md-app .md-ch-hit:hover { fill: rgba(29, 28, 26, .08); }
+.md-app details.md-ch-table > summary { font-size: 13px; color: var(--label); cursor: pointer; }
+/* 最初の人生だけの案内 */
+.md-app .md-guide { margin: 8px 0; padding: 8px 12px; border: 1px dashed var(--red); font-size: 13px; line-height: 1.4; }
+.md-app .md-guide-k { display: block; font-size: 11px; color: var(--red); }
+.md-app .md-guide p { margin: 2px 0 0; }

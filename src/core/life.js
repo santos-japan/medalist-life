@@ -135,6 +135,7 @@
       const entry = { year: a.year, age: a.age, h: MD.growth.height(a), notes: yearNotes(s).concat(i === 0 ? skillNotes(s) : []) };
       s.timeline.push(entry);
       MD.growth.decline(a, 1);
+      record(a);
       let q = MD.mortality.deathProb(a);
       if (a.age < 15) q *= MD.tuning.CHILD_DEATH;
       if (s.rng.next() < q) { entry.notes.push({ t: "death" }); die(s); return false; }
@@ -248,7 +249,8 @@
   // 選手として出られる年(14歳〜)のあいだに、自国がその競技の大会に選手を送るか。
   // データの先(まだ無い大会)しか残っていないときは、送るものとして扱う
   function sends(a, sportKey, isSwitch) {
-    const from = a.year + Math.max(1, 14 - a.age), to = a.year + (isSwitch ? 12 : 26);
+    // 終わりは、生まれる国の選び方(14〜40歳のあいだに大会に出ている国)とそろえて40歳まで。転向は12年先まで
+    const from = a.year + Math.max(1, 14 - a.age), to = isSwitch ? a.year + 12 : a.birth + 40;
     const eds = editionsOfSport(sportKey).filter(e => e.year >= from && e.year <= to && !e.cancelled);
     return !eds.length || eds.some(e => MD.data.participates(a.countryKey, e));
   }
@@ -292,7 +294,40 @@
     if (s.startedAt == null) s.startedAt = a.age;
     s.games = nextGames(a, a.year);
     s.trainInCycle = 0;
+    makeRival(s);
     enterTrain(s);
+  }
+
+  // ---- ライバル(2026-12-09 サトシさん OK「同じ時代のライバルを物語の軸に」) ----
+  // 競技を決めたとき、その区分が強い外国に、同じ年ごろ(±2歳)の架空の選手を1人置く。名前は画面の側で、その国の名前から付ける。
+  // 大会ごとの結果は、ライバルの力(base)・ピーク年齢からのずれ・その年の運で決める。数値は仮の値
+  function makeRival(s) {
+    const a = s.a, others = MD.data.countries().filter(c => c.key !== a.countryKey);
+    const strong = others.filter(c => "SA".includes(MD.data.tier(a.sportKey, c.key)));
+    const pool = strong.length ? strong : others;
+    const c = pool[s.rng.int(pool.length)];
+    s.rival = { countryKey: c.key, birth: a.birth + s.rng.int(5) - 2, sportKey: a.sportKey, kindKey: a.kindKey,
+      seed: Math.floor(s.rng.next() * 1e9), base: 2.4 + 1.0 * s.rng.gauss(), medals: [], retired: false, name: null };
+    s.rivalNew = true;
+  }
+  const RIVAL_RANK = ["g", "s", "b", "final", "out"];
+  function rivalGames(s, ed, skipped) {
+    const r = s.rival, a = s.a;
+    if (!r || r.retired || r.kindKey !== a.kindKey || ed.cancelled) return null;
+    const age = ed.year - r.birth, w = MD.growth.peakWindow({ sportKey: r.sportKey, sex: a.sex, type: "標準" });
+    if (age > w.W2 + 4) { r.retired = true; r.retiredYear = ed.year; return null; }
+    if (age < 16 || !MD.data.participates(r.countryKey, ed)) return null;
+    const rng = MD.makeRng(r.seed + ed.year);
+    const z = r.base - 0.12 * Math.pow(age - w.P, 2) + 1.2 * rng.gauss();
+    let i = z > 3 ? 0 : z > 1.8 ? 1 : z > 0.8 ? 2 : z > -1.5 ? 3 : 4;
+    // 自分が取った色とは重ならない(同じ種目に金が2人いないように)
+    const mine = new Set(((s.gamesResult && s.gamesResult.year === ed.year && s.gamesResult.results) || []).map(x => x.color).filter(Boolean));
+    while (i < 3 && mine.has(RIVAL_RANK[i])) i++;
+    const res = { year: ed.year, age, res: RIVAL_RANK[i] };
+    if (i < 3) r.medals.push(res);
+    // 自分が大会に出ない年(子どものうちに通り過ぎるなど)は、年の流れの行に書く
+    if (skipped && i < 3) { const e = s.timeline[s.timeline.length - 1]; if (e) e.notes.push({ t: "rival", res: res.res }); }
+    return res;
   }
 
   function enterTrain(s, noEvent) {
@@ -441,7 +476,7 @@
     if (!gate.ok && a.age < 14) {
       const nxt = nextGames(a, g.year);
       if (nxt) {
-        s.cycle++; s.eveFor = g.year;
+        s.cycle++; s.eveFor = g.year; rivalGames(s, g, true);
         a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S });
         if (!advance(s, 1)) return;
         s.games = nxt; s.trainInCycle = 0;
@@ -504,6 +539,7 @@
   }
   function afterGames(s) {
     const a = s.a;
+    if (s.gamesResult) s.gamesResult.rival = rivalGames(s, s.games, false);
     // ドーピングの発覚(その大会のメダルを剥奪)
     if (a.doped && a.medals.some(m => m.year === s.games.year) && s.rng.next() < MD.era.detectProb(s.games.year)) {
       const lost = a.medals.filter(m => m.year === s.games.year);
@@ -572,7 +608,12 @@
     const a = MD.growth.newAthlete(rng, { countryKey, sex, birth });
     a.events = 0; a.popular = 0;
     MD.talent.roll(rng, a);   // 隠れた素質(生まれた時点では見えない)
+    record(a);
     return a;
+  }
+  // 能力の移り変わり(一生のまとめのグラフ用、2026-12-09)。1年ごとの表示値
+  function record(a) {
+    (a.hist || (a.hist = [])).push({ age: a.age, v: a.params.map(p => Math.round(MD.growth.display(p.r))) });
   }
   function start(rng, opts) {
     opts = opts || {};
@@ -681,6 +722,7 @@
     return s;
   }
   function chooseMain(s, id) {
+    if (s.node === "train") s.rivalNew = false;   // ライバルの紹介は、競技を決めたあとの最初の練習の画面だけ
     const a = s.a;
     if (s.done) return s;
     const c = choices(s).find(x => x.id === id);
