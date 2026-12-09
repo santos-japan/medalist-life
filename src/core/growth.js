@@ -10,6 +10,9 @@
   // 最終身長への到達率(男子。女子は1年早い)
   const REACH = [[0, .29], [2, .49], [4, .60], [6, .68], [8, .75], [10, .81], [12, .87], [14, .94], [16, .985], [18, 1]];
   const DEFAULT_PEAK = { p25: 22, med: 25, p75: 28 };
+  // 生まれつきのスキル(2026-12-10): 能力 → 結びつくスキル
+  const INNATE = { 瞬発力: "スタート反応", 心肺持久力: "ペース配分", 筋力: "当たりの強さ", 柔軟性: "空中感覚", 動体視力: "精密照準",
+    リズム感覚: "表現力", 精神力: "度胸", 平衡感覚: "バランス感覚", 器用さ: "フォーム再現性", 回復力: "連戦耐性" };
 
   function newAthlete(rng, { countryKey, sex, birth }) {
     const T = MD.tuning;
@@ -20,14 +23,20 @@
     const bmi = Math.round(clamp(21.5 + 0.3 * (bmiNat - 22) + rng.gauss() * 1.6, 17.5, 28) * 10) / 10;
     const u = rng.next();
     const type = u < 0.25 ? "早熟" : u < 0.75 ? "標準" : "晩成";
-    const params = MD.PARAMS.map(() => ({
-      C: Math.round(clamp(T.C_MEAN + rng.gauss() * T.C_SD, 40, 100) * 10) / 10,
-      r: 0.04 + rng.next() * 0.06,
-    }));
-    // 頑丈さは素質寄り(仕様 §7: 遺伝上限の影響を強く)。前は全員 0.25〜0.45 から始まり、生まれた時点でいつも突出していた
-    // (2026-12-09 サトシさんの指摘)。ほかと同じ始まりに、上限 C が高い人だけ最大 +0.05 を足す(仮の値)
-    { const p = params[PI("頑丈さ")]; p.r += 0.05 * clamp((p.C - T.C_MEAN) / (2 * T.C_SD), 0, 1); }
-    return { countryKey, sex, birth, finalH, bmi, type, params, tags: {}, spec: 0,
+    // 遺伝は「伸びる速さ」に効く(2026-12-10 サトシさん「遺伝は成長スピードや先天的獲得スキルに影響させたい。時間がたてば、パラメータが一緒になるのはほとんど」)。
+    // 前は遺伝で上限 C(40〜100)が決まり、生まれの運が天井を決めていた。いまは上限は全員 C_CEIL で、
+    // 遺伝の値 z(平均0・ばらつき1、前の上限と同じ形で −3.9〜+2)から、伸びる速さの倍率 g を決める
+    const G = T.GENE;
+    const params = MD.PARAMS.map(() => {
+      const z = (clamp(T.C_MEAN + rng.gauss() * T.C_SD, 40, 100) - T.C_MEAN) / T.C_SD;
+      return { C: T.C_CEIL, r: 0.04 + rng.next() * 0.06, z: Math.round(z * 100) / 100, g: Math.round(clamp(1 + G.sd * z, G.lo, G.hi) * 100) / 100 };
+    });
+    // 頑丈さは素質寄り(仕様 §7)。遺伝に恵まれた人だけ、始まりに最大 +0.05 を足す(仮の値)
+    { const p = params[PI("頑丈さ")]; p.r += 0.05 * clamp(p.z / 2, 0, 1); }
+    // 生まれつきのスキル: 特に恵まれた能力(z が innateZ 以上)に結びつくスキルを、少し持って生まれる
+    const tags = {}, innate = [];
+    params.forEach((p, i) => { const t = INNATE[MD.PARAMS[i]]; if (t && p.z >= G.innateZ && !tags[t]) { tags[t] = G.innateLv; innate.push(t); } });
+    return { countryKey, sex, birth, finalH, bmi, type, params, tags, innate, spec: 0,
       sportKey: null, kindKey: null, age: 0, year: birth, fatigue: 10, cond: 0, funds: 30,
       injured: false, doped: false, coach: false, medals: [], records: [] };
   }
@@ -69,7 +78,8 @@
         // 1年で残りの伸びしろの何割が埋まるか。大きいときは上限 PARAM_CAP に向けてゆるやかに頭打ち
         // (前は 1 を超えることがあり、ハードトレーニングで16歳までに限界に届いていた。2026-12-09 サトシさんOK)
         // 見つかった素質の能力は伸びやすい(src/core/talent.js)
-        const rate = K.param * w * ageCoef(a, i, age) * E * F * (MD.talent ? MD.talent.growMul(a, i) : 1), cap = MD.tuning.PARAM_CAP;
+        // 遺伝の倍率 g(伸びる速さ。2026-12-10)
+        const rate = K.param * w * ageCoef(a, i, age) * E * F * (p.g || 1) * (MD.talent ? MD.talent.growMul(a, i) : 1), cap = MD.tuning.PARAM_CAP;
         p.r = Math.min(p.r + cap * (1 - Math.exp(-rate / cap)) * (1 - p.r), 0.995);
       });
       const learn = 1 + 0.06 * lv(a, "技術習得力");

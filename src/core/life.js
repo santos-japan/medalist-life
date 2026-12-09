@@ -770,7 +770,7 @@
   function choices(s) {
     if (s.node === "birth") return [
       { id: "live", label: "この人生を生きる", note: "幼少期へ進む" },
-      { id: "reroll", label: "引き直す（あと" + s.rerolls + "回）", note: "国・時代・性別・体格がまとめて変わる", disabled: s.rerolls <= 0 },
+      { id: "reroll", label: "引き直す（あと" + s.rerolls + "回）", note: "国・時代・体格・生まれつきの才がまとめて変わる", disabled: s.rerolls <= 0 },
     ];
     if (s.node === "lower" && !sportOptions(s.a.year).length) return FIXED.lower.slice(1).concat(kidExtra(s));   // 始められる競技が無い時代
     if (FIXED[s.node]) {

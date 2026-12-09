@@ -75,7 +75,7 @@ test("親の出来事: 習うとその年齢で競技が決まり、断ると幼
   }
   ok(yes && no);
 });
-test("競技の候補は8つ+「ほかの競技を見る」、自国の強い競技が先頭", () => {
+test("競技の候補は8つ+「ほかの競技を見る」、自国の強い競技が入る", () => {
   for (let i = 0; i < 40; i++) {
     const s = MD.life.start(MD.makeRng(7000 + i), { countryKey: "usa", birth: 1980 });
     let k = 0;
@@ -84,8 +84,8 @@ test("競技の候補は8つ+「ほかの競技を見る」、自国の強い競
     const cs = MD.life.choices(s);
     ok(cs.length <= 9, "候補 " + cs.length);
     eq(cs[cs.length - 1].id, "sport:more");
-    const [sk] = cs[0].id.slice(6).split("|");
-    ok("SAB".includes(MD.data.tier(sk, "usa")), "先頭 " + cs[0].id);
+    // 先頭は「いまの能力が合う」競技。そのあとに、その時点で分かる実績で自国が強い競技が入る(2026-12-10)
+    ok(cs.some(c => c.id.startsWith("sport:") && "SAB".includes(MD.data.knownTier(c.id.slice(6).split("|")[0], "usa", s.a.year) || "D")), cs.map(c => c.id).join(","));
     const all = MD.life.sportOptions(s.a.year).length;
     MD.life.choose(s, "sport:more");
     eq(s.node, "sport"); eq(MD.life.choices(s).filter(c => c.id !== "back").length, all, "全部");

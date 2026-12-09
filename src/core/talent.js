@@ -1,5 +1,5 @@
 // 隠れた素質(2026-12-09 サトシさん OK「生まれていきなり分かるのはおかしいので、後で分かるようにする」)。
-// 生まれたときに 1〜2 個持つ人がいる。持っているだけで、関係する能力の上限 C が少し高い(本人には見えない)。
+// 生まれたときに 1〜2 個持つ人がいる。持っているだけで、関係する能力の伸びる速さが少し高い(本人には見えない。2026-12-10 前は上限 C)。
 // 子ども時代に合う遊びを選んだときや、12歳までの競技選びでコーチが見抜いたときに見つかる。
 // 見つかると、関係する能力が伸びやすくなり、スキルが少し身につき、競技のおすすめにも効く。数値は仮の値
 (function (MD) {
@@ -25,9 +25,9 @@
       who: "クラブのコーチ", see: "転びそうになっても、ひらりと立て直す。" },
   ];
   const BY = Object.fromEntries(LIST.map(t => [t.key, t]));
-  // any: 素質を持って生まれる割合 / two: そのうち2個の割合 / C: 上限の上乗せ / grow: 見つかったあとの伸びやすさ
+  // any: 素質を持って生まれる割合 / two: そのうち2個の割合 / g: 伸びる速さの上乗せ / grow: 見つかったあとの伸びやすさ
   // tag: 見つかったときのスキル / kidP: 合う遊びで見つかる確率 / coachP: 競技選びでコーチが見抜く確率
-  const T = { any: 0.4, two: 0.25, C: 8, grow: 1.3, tag: 0.8, kidP: 0.5, coachP: 0.6 };
+  const T = { any: 0.4, two: 0.25, g: 0.3, grow: 1.3, tag: 0.8, kidP: 0.5, coachP: 0.6 };
   const PI = n => MD.PARAMS.indexOf(n);
 
   function roll(rng, a) {
@@ -36,7 +36,8 @@
     const pool = LIST.slice(), n = rng.next() < T.two ? 2 : 1;
     for (let k = 0; k < n; k++) {
       const t = pool.splice(rng.int(pool.length), 1)[0];
-      for (const name of t.p) { const p = a.params[PI(name)]; p.C = Math.min(100, Math.round((p.C + T.C) * 10) / 10); }
+      // 素質のある能力は、伸びる速さが上がる(2026-12-10。前は上限 C を +8)
+      for (const name of t.p) { const p = a.params[PI(name)]; p.g = Math.round(Math.min(MD.tuning.GENE.hi + T.g, (p.g || 1) + T.g) * 100) / 100; }
       a.talents.push({ key: t.key, found: false });
     }
   }
