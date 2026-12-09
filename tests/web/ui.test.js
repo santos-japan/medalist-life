@@ -267,3 +267,12 @@ test("状態: 上限まで伸びた能力は「限界」と出す(2026-12-09 OK)
     ok(!shown(root, ".md-open") && shown(root, ".md-main"), "すぐゲーム"); root.remove();
   });
 })();
+
+test("状態の欄: スキルは能力の表より上に出る", () => {
+  const root = document.createElement("div"); document.body.appendChild(root);
+  const app = MD.app.mount(root, { seed: 3, instant: true });
+  app.state.a.tags = { "自己管理": 2 }; app.click("live");
+  const body = root.querySelector(".md-status-body"), tags = body.querySelector(".md-tags"), table = body.querySelector(".md-params");
+  ok(tags && table, "両方ある");
+  ok(tags.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING, "スキルが先"); root.remove();
+});

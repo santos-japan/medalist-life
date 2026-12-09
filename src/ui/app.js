@@ -125,9 +125,10 @@
       const v = MD.status.view(app.state, MD.makeRng((app.state.nodes || 0) + seed0));
       return '<p class="md-sub">' + esc(v.body) + "・疲れ " + esc(v.fatigue) + "・調子 " + esc(v.cond) + "・資金 " + esc(v.funds) +
         (v.country ? "・" + esc(v.country) : "") + "</p>" +
+        // スキルを能力(パラメータ)より上に出す(2026-12-09 サトシさんの依頼)
+        (v.tags.length ? '<p class="md-sub md-tags">スキル:' + v.tags.map(t => esc(t.name) + " Lv" + t.lv).join("・") + "</p>" : "") +
         '<table class="md-params">' + v.params.map(p => "<tr><td>" + p.name + "</td><td>" + p.shown + "</td><td>" + (p.rank || "") +
-          '</td><td class="md-sub">' + p.word + "</td></tr>").join("") + "</table>" +
-        (v.tags.length ? '<p class="md-sub">スキル:' + v.tags.map(t => esc(t.name) + " Lv" + t.lv).join("・") + "</p>" : "");
+          '</td><td class="md-sub">' + p.word + "</td></tr>").join("") + "</table>";
     }
     function render() {
       const s = app.state, c = ctx();
