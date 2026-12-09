@@ -62,10 +62,11 @@
     ok(/^身長 \d+\.\dcm・体重 \d+kg$/.test(v.body), v.body);
     eq(v.cond, "とても良い");
   });
-  test("状態: スキルは Lv 0.5 以上だけ、高い順", () => {
-    const s = athleteState(3); s.a.tags = { "自己管理": 3, "水感覚": 1.26, "勝負勘": 0.2 };
+  test("状態: スキルは Lv 0.5 以上だけ、高い順、Lv は 1〜5 の整数", () => {
+    const s = athleteState(3); s.a.tags = { "自己管理": 4.6, "水感覚": 1.26, "雪氷感覚": 0.5, "勝負勘": 0.2 };
     const v = MD.status.view(s, MD.makeRng(1));
-    eq(v.tags.length, 2); eq(v.tags[0].name, "自己管理"); eq(v.tags[1].lv, 1.3);
+    eq(v.tags.length, 3); eq(v.tags[0].name, "自己管理");
+    eq(v.tags.map(t => t.lv).join(","), "5,1,1");
   });
 })();
 

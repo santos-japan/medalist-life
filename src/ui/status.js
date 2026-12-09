@@ -25,7 +25,8 @@
     const tags = Object.entries(a.tags)
       .filter(([, v]) => v >= 0.5)
       .sort((x, y) => y[1] - x[1])
-      .map(([name, v]) => ({ name, lv: Math.round(v * 10) / 10 }));
+      // Lv は 1〜5 の整数で見せる(中の値は小数のまま計算に使う。2026-12-09 サトシさん指示)
+      .map(([name, v]) => ({ name, lv: Math.min(5, Math.max(1, Math.round(v))) }));
     return {
       body: "身長 " + g.height(a).toFixed(1) + "cm・体重 " + g.weight(a) + "kg",
       params, tags,
