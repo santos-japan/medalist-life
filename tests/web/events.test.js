@@ -42,3 +42,17 @@
     lives().forEach((s, i) => ok((s.nodes || 0) <= 40, "seed " + (20000 + i) + " " + s.nodes));
   });
 })();
+test("出来事: 大会のあとの出来事は、記事と判断の画面のあとに出る", () => {
+  let n = 0;
+  for (let i = 0; i < 300; i++) {
+    const s = MD.life.start(MD.makeRng(40000 + i)), prng = MD.makeRng(i);
+    let k = 0, prev = null;
+    while (!s.done && k++ < 400) {
+      if (s.node === "event" && s.evNext && s.evNext.startsWith("decide")) { n++; eq(prev, "decide"); }
+      prev = s.node;
+      const cs = MD.life.choices(s).filter(c => !c.disabled);
+      MD.life.choose(s, MD.policies.good(cs, s, prng));
+    }
+  }
+  ok(n > 0, "大会のあとの出来事が出なかった");
+});

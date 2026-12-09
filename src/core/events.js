@@ -43,7 +43,7 @@
       choices: () => one("ill", "しばらく体調がすぐれない"),
       apply: s => { s.a.cond = clamp(s.a.cond - 2, -2, 2); s.a.fatigue = clamp(s.a.fatigue + 10, 0, 100); } },
     { key: "peak", at: ["after"], cond: s => !s.a.peakSeen && s.a.age > MD.growth.peakWindow(s.a).W2, w: () => 3,
-      choices: () => one("peak", "引退か、ピークの遅い競技への転向も考えどきだ"),
+      choices: () => one("peak", "これからの道を考える"),
       apply: s => { s.a.peakSeen = true; } },
     // ---- お金・支援 ----
     { key: "sponsor", at: ["after"], cond: s => won(s) && !MD.era.amateur(s.a.year) && (s.a.popular || 0) < 3, w: () => 2,

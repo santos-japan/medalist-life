@@ -318,7 +318,7 @@
     const next = s.evNext;
     s.evKey = null; s.evNext = null;
     if (next === "train") return enterTrain(s, true);
-    if (next === "decide") return enterDecide(s);
+    if (next.startsWith("decide:")) return afterDecide(s, next.slice(7));
     if (next === "retired") return setNode(s, "retired", [{ id: "result", label: "結果を見る", note: "" }]);
     setNode(s, next);   // growthA / growthB
   }
@@ -381,7 +381,6 @@
       a.stripped = (a.stripped || []).concat(lost);
       s.log.push({ year: s.games.year, text: "メダル剥奪 " + lost.length });
     }
-    if (tryEvent(s, "after", "decide")) return;
     enterDecide(s);
   }
 
@@ -398,6 +397,12 @@
       { id: "switch", label: "別の競技に転向する", note: "体の力は残る。専門技術はほぼ一から", disabled: !canSwitch || !nxt },
       { id: "retire", label: "引退する", note: "引き際も、選択の一部" },
     ]);
+  }
+
+  function afterDecide(s, id) {
+    if (!advance(s, 1)) return;
+    if (id === "continue") { s.games = s.nextGames; s.trainInCycle = 0; return enterTrain(s); }
+    enterSport(s, true);
   }
 
   // ---- 引退と結果 ----
@@ -534,9 +539,9 @@
       case "entries": s.lastEntries = Number(id.split(":")[1]); runFinals(s, s.lastEntries); return s;
       case "decide":
         if (id === "retire") { retire(s); return s; }
-        if (!advance(s, 1)) return s;
-        if (id === "continue") { s.games = s.nextGames; s.trainInCycle = 0; enterTrain(s); return s; }
-        enterSport(s, true);
+        // 大会のあとの出来事は、記事と判断を見たあと(続ける・転向を選んだとき)に出す
+        if (tryEvent(s, "after", "decide:" + id)) return s;
+        afterDecide(s, id);
         return s;
       case "retired": toResult(s); return s;
       default: toResult(s); return s;
