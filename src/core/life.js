@@ -445,6 +445,8 @@
     return s;
   }
 
+  const EARLY = { id: "early", label: "競技を始める", note: "早く始めるほど有利な競技を、いま選ぶ" };
+  const SWIM_ONLY = { id: "child:school", label: "水泳教室に通う", note: "心肺持久力・平衡感覚。水に慣れる" };
   const FIXED = {
     child: [{ id: "child:play", label: "外で思いきり遊ばせる", note: "体全体がまんべんなく育つ" },
       { id: "child:music", label: "音楽や踊りに親しむ", note: "リズム感覚・美的感覚・柔軟性" },
@@ -463,8 +465,13 @@
       { id: "reroll", label: "引き直す（あと" + s.rerolls + "回）", note: "国・時代・性別・体格がまとめて変わる", disabled: s.rerolls <= 0 },
     ];
     if (FIXED[s.node]) {
+      // 5歳の教室は、生まれた国に雪があるかで中身が変わる(2026-12-09 サトシさん OK)
+      if (s.node === "child" && !MD.data.snowy(s.a.countryKey)) {
+        const fixed = FIXED.child.map(c => c.id === "child:school" ? SWIM_ONLY : c);
+        return earlyList(s.a).length ? fixed.concat(EARLY) : fixed;
+      }
       if ((s.node === "child" || s.node === "growthA") && earlyList(s.a).length)
-        return FIXED[s.node].concat({ id: "early", label: "競技を始める", note: "早く始めるほど有利な競技を、いま選ぶ" });
+        return FIXED[s.node].concat(EARLY);
       return FIXED[s.node];
     }
     return (s.offer && s.offer.length) ? s.offer : [{ id: "end", label: "おわり", note: "" }];
@@ -504,7 +511,10 @@
         if (id === "early") { enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
         if (id === "child:play") g(allFocus(0.6), 1, 2);
         if (id === "child:music") g(focusOf({ リズム感覚: 1, 美的感覚: 1, 柔軟性: 0.8 }), 1, 2);
-        if (id === "child:school") { g(focusOf({ 心肺持久力: 1, 平衡感覚: 1, 筋持久力: 0.6 }), 1, 2); MD.growth.addTag(a, "水感覚", 0.6); MD.growth.addTag(a, "雪氷感覚", 0.6); }
+        if (id === "child:school") {
+          g(focusOf({ 心肺持久力: 1, 平衡感覚: 1, 筋持久力: 0.6 }), 1, 2); MD.growth.addTag(a, "水感覚", 0.6);
+          if (MD.data.snowy(a.countryKey)) MD.growth.addTag(a, "雪氷感覚", 0.6);
+        }
         if (advance(s, 5)) {
           if (s.rng.next() < 0.25) {   // 急に背が伸びる
             a.finalH = Math.round((a.finalH + 3 + s.rng.next() * 4) * 10) / 10;

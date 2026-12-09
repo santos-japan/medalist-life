@@ -101,3 +101,31 @@ test("生まれた国は、14〜40歳のあいだに一度は大会に参加し�
     ok(MD.era.participatedBetween(a.countryKey, a.birth + 14, a.birth + 40), "seed " + (30000 + i) + " " + a.countryKey + " " + a.birth);
   }
 });
+// 5歳の節目まで進める(親の出来事は断る)
+function toChild(seed, countryKey) {
+  const s = MD.life.start(MD.makeRng(seed), { countryKey }); MD.life.choose(s, "live");
+  if (s.node === "parent") MD.life.choose(s, "parent:no");
+  return s.node === "child" ? s : null;
+}
+test("5歳の教室: 雪の無い国は水泳だけ、雪氷感覚はつかない", () => {
+  let n = 0;
+  for (let i = 0; i < 20 && n < 3; i++) {
+    const s = toChild(70000 + i, "south_sudan"); if (!s) continue;
+    const c = MD.life.choices(s).find(x => x.id === "child:school");
+    ok(!/スケート/.test(c.label), c.label); ok(/水泳/.test(c.label), c.label);
+    MD.life.choose(s, "child:school");
+    eq(MD.growth.lv(s.a, "雪氷感覚"), 0); ok(MD.growth.lv(s.a, "水感覚") > 0); n++;
+  }
+  ok(n >= 1, "5歳まで進んだ人生 " + n);
+});
+test("5歳の教室: 雪のある国はスケートも入り、雪氷感覚がつく", () => {
+  let n = 0;
+  for (let i = 0; i < 20 && n < 3; i++) {
+    const s = toChild(71000 + i, "japan"); if (!s) continue;
+    const c = MD.life.choices(s).find(x => x.id === "child:school");
+    ok(/スケート/.test(c.label), c.label);
+    MD.life.choose(s, "child:school");
+    ok(MD.growth.lv(s.a, "雪氷感覚") > 0); n++;
+  }
+  ok(n >= 1, "5歳まで進んだ人生 " + n);
+});

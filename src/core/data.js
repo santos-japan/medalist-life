@@ -131,6 +131,25 @@
       if (!c || !t) return 0;
       return c.nocs.reduce((sum, n) => sum + (t[n] ? t[n][0] : 0), 0);
     },
+    // いちばん寒い月の平均気温(℃、1991〜2020年の平均。World Bank CCKP / CRU TS 4.08)。無ければ null
+    coldestC(countryKey) {
+      const c = country(countryKey), cl = D().climate || {};
+      if (!c) return null;
+      let best = null;
+      for (const noc of c.nocs) {
+        if (cl[noc] == null) continue;
+        if (best == null || D().env[noc].iso3 === noc) best = cl[noc];
+        if (D().env[noc].iso3 === noc) break;
+      }
+      return best;
+    },
+    // 雪のある国か(5歳の教室の出し分けに使う。仮の値は MD.tuning.SNOW)
+    snowy(countryKey) {
+      const T = MD.tuning.SNOW, cold = MD.data.coldestC(countryKey);
+      if (cold != null && cold <= T.coldC) return true;
+      // 冬の大会で行われたことがある競技(フィギュアとアイスホッケーは夏の大会でも行われた)
+      return D().sports.sports.some(sp => sp.seasons.includes("Winter") && MD.data.share(sp.key, countryKey) >= T.share);
+    },
     tier(sportKey, countryKey) {
       const s = MD.data.share(sportKey, countryKey);
       return s >= 0.20 ? "S" : s >= 0.10 ? "A" : s >= 0.04 ? "B" : s >= 0.01 ? "C" : "D";

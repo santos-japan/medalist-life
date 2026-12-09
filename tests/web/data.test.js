@@ -20,3 +20,8 @@ test("E は 0.7〜1.3", () => {
   for (const c of MD.data.countries()) for (const y of [1900, 1960, 2020]) {
     const e = MD.data.efficiency({ countryKey: c.key, sportKey: "Swimming", year: y });
     ok(e >= 0.7 && e <= 1.3, c.key + y); } });
+test("雪のある国: 寒い月の気温か、冬の競技のメダル記録で決まる", () => {
+  eq(MD.data.snowy("south_sudan"), false); eq(MD.data.snowy("jamaica"), false); eq(MD.data.snowy("brazil"), false);
+  eq(MD.data.snowy("japan"), true); eq(MD.data.snowy("kosovo"), true);
+  ok(MD.data.coldestC("australia") > 8, "オーストラリアは気温では雪なし"); eq(MD.data.snowy("australia"), true);
+});
