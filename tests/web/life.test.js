@@ -209,3 +209,38 @@ test("男子は女子だけの種目に出ない(女子の先取り出場は女�
   const g = MD.judge.gates(Object.assign({ countryKey: "usa", age: 25, birth: 1983 }, a), ed);
   eq(g.reason, "noMen");
 });
+// 練習の節目(ケガなし・指定の年齢以上)まで進める
+function toTrain(seed, minAge, opts) {
+  const s = MD.life.start(MD.makeRng(seed), opts), prng = MD.makeRng(seed); let n = 0;
+  while (!s.done && n++ < 500) {
+    if (s.node === "train" && !s.a.injured && s.a.age >= (minAge || 0)) return s;
+    const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
+    MD.life.choose(s, MD.policies.good(cs, s, prng));
+  }
+  return null;
+}
+test("練習: ケガがなければ選択肢は4つ", () => {
+  let n = 0;
+  for (let i = 0; i < 30; i++) { const s = toTrain(79000 + i); if (!s) continue; eq(MD.life.choices(s).length, 4, "seed " + (79000 + i)); n++; }
+  ok(n >= 10, "練習に着いた人生 " + n);
+});
+test("練習: 新しい5つの選択肢が、どれも出ることがある", () => {
+  const NEW = ["mental", "rival", "sponsor", "teach", "cross"], seen = new Set();
+  for (let i = 0; i < 300 && seen.size < 5; i++) {
+    const s = toTrain(80000 + i, 20, { birth: 1980 }); if (!s) continue;
+    MD.life.choices(s).forEach(c => { if (NEW.includes(c.id)) seen.add(c.id); });
+  }
+  ["mental", "rival", "sponsor", "teach", "cross"].forEach(id => ok(seen.has(id), id));
+});
+test("練習: 新しい選択肢の効き目", () => {
+  const run = (id, f) => { for (let i = 0; i < 300; i++) { const s = toTrain(81000 + i, 20, { birth: 1980 });
+    if (!s || !MD.life.choices(s).some(c => c.id === id)) continue; const before = JSON.parse(JSON.stringify(s.a)); MD.life.choose(s, id); f(before, s.a); return; }
+    ok(false, id + " が出なかった"); };
+  run("mental", (b, a) => ok(MD.growth.lv(a, "本番集中力") > (b.tags["本番集中力"] || 0)));
+  run("teach", (b, a) => ok(a.funds > b.funds || a.funds === 999, "資金 " + b.funds + "→" + a.funds));
+  run("cross", (b, a) => ok(MD.growth.lv(a, "適応力") > (b.tags["適応力"] || 0)));
+});
+test("練習: アマチュア規定の時代は、スポンサー探しと教えてお金をもらうことは出ない", () => {
+  for (let i = 0; i < 100; i++) { const s = toTrain(82000 + i, 18, { birth: 1930 }); if (!s || !MD.era.amateur(s.a.year)) continue;
+    ok(!MD.life.choices(s).some(c => c.id === "sponsor" || c.id === "teach"), s.a.year + "年"); }
+});

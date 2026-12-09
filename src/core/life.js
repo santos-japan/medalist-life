@@ -259,8 +259,15 @@
     if (gamesSoon) pool.push({ w: 3, c: { id: "adjust", label: "コンディション調整", note: "大会に向けて調子を整える" } });
     pool.push({ w: a.funds < 20 ? 4 : 1.5, c: { id: "work", label: "働く・学業", note: "資金が増える。練習の時間は減る" } });
     if (a.funds >= 25) pool.push({ w: gamesSoon ? 2.5 : 1.5, c: { id: "camp", label: "合宿・海外遠征", note: "よい環境で集中して伸ばす。資金を多く使う" } });
+    // 大会のあいだにできることを増やす(2026-12-09 サトシさん OK、案B)。重みは仮の値
+    pool.push({ w: gamesSoon ? 2 : 1.5, c: { id: "mental", label: "心を鍛える練習", note: "本番集中力と度胸が伸びる" } });
+    if (a.age >= 15) pool.push({ w: 1.5, c: { id: "rival", label: "相手選手の研究", note: "戦術眼・対人の読み・勝負勘が伸びる" } });
+    // アマチュア規定の時代は、お金をもらう選択は出さない
+    if (a.age >= 16 && !MD.era.amateur(a.year)) pool.push({ w: a.funds < 30 ? 2 : 1, c: { id: "sponsor", label: "スポンサーを探す", note: "うまくいけば資金が大きく増える。練習の時間は減る" } });
+    if (a.age >= 20 && !MD.era.amateur(a.year)) pool.push({ w: 1, c: { id: "teach", label: "子どもたちに教える", note: "資金と技術習得力が少し伸びる" } });
+    if (!gamesSoon) pool.push({ w: 1.2, c: { id: "cross", label: "別の競技で体をつくる", note: "体全体と適応力が伸びる" } });
     const out = [], bag = pool.slice();
-    while (out.length < 3 && bag.length) {
+    while (out.length < 4 && bag.length) {   // 1回に4つ見せる(案B)
       const sum = bag.reduce((x, y) => x + y.w, 0);
       let r = rng.next() * sum, i = 0;
       for (; i < bag.length; i++) { r -= bag[i].w; if (r <= 0) break; }
@@ -268,7 +275,7 @@
     }
     if (a.kindKey && rng.next() < 0.25) {
       const t = rng.pick(Object.keys(MD.defs.kind(a.kindKey).t));
-      out[2] = { id: "tag:" + t, label: "特訓：" + t, note: "このスキルだけを集中して伸ばす" };
+      out[3] = { id: "tag:" + t, label: "特訓：" + t, note: "このスキルだけを集中して伸ばす" };
     }
     if (out.every(c => c.disabled)) out[0] = pool[1].c;
     return out;
@@ -288,6 +295,15 @@
       case "adjust": F = 0.5; a.fatigue = Math.max(0, a.fatigue - 20); a.cond = clamp(a.cond + 2, -2, 2); break;
       case "work": F = 0.6; grow(s, { focus: sf(0.3), F: 0.6, years: st, tagGain: 0.3, specGain: 0.3 }); a.funds += 25; break;
       case "camp": F = 1.2; grow(s, { focus: sf(1), F, years: st, tagGain: 1, specGain: 1 }, true); a.funds -= 25; a.fatigue += 18; break;
+      case "mental": F = 0.5; grow(s, { focus: sf(0.2), F: 0.6, years: st }); MD.growth.addTag(a, "本番集中力", 0.5); MD.growth.addTag(a, "度胸", 0.3);
+        a.fatigue += 6; break;
+      case "rival": F = 0.6; grow(s, { focus: sf(0.3), F: 0.7, years: st, specGain: 0.6 });
+        MD.growth.addTag(a, "戦術眼", 0.35); MD.growth.addTag(a, "対人の読み", 0.3); MD.growth.addTag(a, "勝負勘", 0.25); a.fatigue += 8; break;
+      case "sponsor": F = 0.4; grow(s, { focus: sf(0.3), F: 0.5, years: st, tagGain: 0.3, specGain: 0.3 });
+        a.funds += s.rng.next() < 0.5 + 0.1 * (a.popular || 0) ? 35 : 5; break;
+      case "teach": F = 0.4; grow(s, { focus: sf(0.3), F: 0.6, years: st, tagGain: 0.3, specGain: 0.3 });
+        a.funds += 15; MD.growth.addTag(a, "技術習得力", 0.4); break;
+      case "cross": F = 0.8; grow(s, { focus: allFocus(0.6), F: 0.9, years: st }); MD.growth.addTag(a, "適応力", 0.5); a.fatigue += 12; break;
       case "treat": F = 0.3; a.injured = false; a.funds -= 5; a.fatigue = Math.max(0, a.fatigue - 30); break;
       case "pain": F = 1.4; grow(s, { focus: sf(0.6), F: 1, years: st, tagGain: 0.6, specGain: 0.6 }); a.fatigue += 20;
         if (s.rng.next() < 0.5) a.injured = false; break;

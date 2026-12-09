@@ -174,7 +174,7 @@
       // 画像は場面が変わったときだけ(同じ節目を描き直すときは前と同じにする)
       const scene = sceneOf(s);
       if (app.sceneNodes !== (s.nodes || 0) || app.sceneLife !== lifeNo) {
-        app.showPhoto = !!scene && scene !== app.lastScene;
+        app.showPhoto = !!scene && (scene !== app.lastScene || s.done);   // 一生のまとめには必ず出す
         if (scene) app.lastScene = scene;
         app.sceneNodes = s.nodes || 0; app.sceneLife = lifeNo;
       }
