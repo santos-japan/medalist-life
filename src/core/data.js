@@ -99,6 +99,20 @@
     }
   }
 
+  const tierOf = s => (s >= 0.20 ? "S" : s >= 0.10 ? "A" : s >= 0.04 ? "B" : s >= 0.01 ? "C" : "D");
+  // 大会の年の並び ys で、year にいちばん近い位置(端は端の値)と、year より前の最後の位置(無ければ -1)
+  function nearestIdx(ys, year) {
+    let best = 0;
+    for (let i = 1; i < ys.length; i++) if (Math.abs(ys[i] - year) < Math.abs(ys[best] - year)) best = i;
+    return best;
+  }
+  function pastIdx(ys, year) { let i = -1; while (i + 1 < ys.length && ys[i + 1] < year) i++; return i; }
+  // その年の大会で、その NOC がその競技に選手を出したか(大会の参加国と、競技が行われたかで近似)
+  function editionEntered(sportKey, noc, year) {
+    initEditions();
+    return (sportEditions[sportKey] || []).some(ed => ed.year === year && ed.nocs.includes(noc));
+  }
+
   MD.data = {
     regionKey,
     countries() { initCountries(); return countryList; },
@@ -125,11 +139,61 @@
     },
     sport(sportKey) { return D().sports.sports.find(x => x.key === sportKey) || null; },
 
-    // region 内の NOC の share を足して段階を決める(段階1と同じ区切り)
-    share(sportKey, countryKey) {
-      const c = country(countryKey), t = D().strength[sportKey];
-      if (!c || !t) return 0;
+    // region 内の NOC の share を足して段階を決める(段階1と同じ区切り)。
+    // year を渡すと、その年の前後の大会で数えた「その時代の本当の強さ」(判定に使う。2026-12-10 サトシさん「国の強さを時代によって変更して」)。
+    // year を省くと全時代の合計(前と同じ)
+    share(sportKey, countryKey, year) {
+      const c = country(countryKey);
+      if (!c) return 0;
+      const e = year != null && D().strengthEra && D().strengthEra[sportKey];
+      if (e) {
+        const i = nearestIdx(e.y, year);
+        return c.nocs.reduce((sum, n) => sum + (e.t[n] ? e.t[n][i] : 0), 0) / 1000;
+      }
+      const t = D().strength[sportKey];
+      if (!t) return 0;
       return c.nocs.reduce((sum, n) => sum + (t[n] ? t[n][0] : 0), 0);
+    },
+    // その年の時点で分かっている実績(year より前の大会、さかのぼって 11 年まで)。画面のヒント用で、未来の結果を含まない。
+    // 一度も出ていない・その競技の大会がまだ無いときは null
+    knownShare(sportKey, countryKey, year) {
+      const c = country(countryKey), e = D().strengthEra && D().strengthEra[sportKey];
+      if (!c || !e) return null;
+      const i = pastIdx(e.y, year);
+      if (i < 0) return null;
+      let sum = 0, any = false;
+      for (const n of c.nocs) { const v = e.p[n] ? e.p[n][i] : -1; if (v >= 0) { sum += v; any = true; } }
+      // メダルが無い国は p に載っていない。その大会に選手を出していれば 0 として扱う
+      if (!any && c.nocs.some(n => editionEntered(sportKey, n, e.y[i]))) return 0;
+      return any ? sum / 1000 : null;
+    },
+    knownTier(sportKey, countryKey, year) {
+      const s = MD.data.knownShare(sportKey, countryKey, year);
+      return s == null ? null : tierOf(s);
+    },
+    // 勢い: 今わかる実績と、その 12 年前に分かっていた実績の差。1 伸びている / 0 / -1 落ちている。比べられなければ null
+    trend(sportKey, countryKey, year) {
+      const now = MD.data.knownShare(sportKey, countryKey, year);
+      if (now == null) return null;
+      const before = MD.data.knownShare(sportKey, countryKey, year - 12);
+      if (before == null) return now >= 0.01 ? 1 : null;
+      const d = now - before, th = Math.max(0.02, 0.3 * before);
+      return d >= th ? 1 : d <= -th ? -1 : 0;
+    },
+    // その競技に選手を出した国の数(大会の年。year に近い大会の値、データの先は最後の値)。known なら year より前の大会
+    field(sportKey, year, known) {
+      const e = D().strengthEra && D().strengthEra[sportKey];
+      if (!e) return null;
+      const i = known ? pastIdx(e.y, year) : nearestIdx(e.y, year);
+      return i < 0 ? null : e.f[i];
+    },
+    // 時代による難しさ: 出場国が少ない時代ほどメダルのラインが下がる(作る人の判断。値は MD.tuning.ERA)
+    fieldShift(sportKey, year) {
+      const e = D().strengthEra && D().strengthEra[sportKey], T = MD.tuning.ERA;
+      if (!e || year == null) return 0;
+      const last = e.f.slice(-3), ref = last.reduce((x, y) => x + y, 0) / last.length;
+      const f = MD.data.field(sportKey, year);
+      return clamp(T.k * Math.log(f / ref), T.lo, T.hi);
     },
     // いちばん寒い月の平均気温(℃、1991〜2020年の平均。World Bank CCKP / CRU TS 4.08)。無ければ null
     coldestC(countryKey) {
@@ -150,10 +214,7 @@
       // 冬の大会で行われたことがある競技(フィギュアとアイスホッケーは夏の大会でも行われた)
       return D().sports.sports.some(sp => sp.seasons.includes("Winter") && MD.data.share(sp.key, countryKey) >= T.share);
     },
-    tier(sportKey, countryKey) {
-      const s = MD.data.share(sportKey, countryKey);
-      return s >= 0.20 ? "S" : s >= 0.10 ? "A" : s >= 0.04 ? "B" : s >= 0.01 ? "C" : "D";
-    },
+    tier(sportKey, countryKey, year) { return tierOf(MD.data.share(sportKey, countryKey, year)); },
 
     // 1896 未満は 1896、1996 より後は 1996 の値(配列の端)
     heightMean(countryKey, sex, birthYear) {
@@ -170,7 +231,7 @@
     efficiency({ countryKey, sportKey, year, coach, camp }) {
       const g = MD.data.gdp(countryKey, year);
       const gdpNorm = clamp((Math.log10(g) - 3.0) / 1.3, 0, 1);
-      const e = 0.75 + 0.35 * gdpNorm + TIER_BONUS[MD.data.tier(sportKey, countryKey)]
+      const e = 0.75 + 0.35 * gdpNorm + TIER_BONUS[MD.data.tier(sportKey, countryKey, year)]
         + (coach ? 0.08 : 0) + (camp ? 0.10 : 0);
       return clamp(e, 0.7, 1.3);
     },

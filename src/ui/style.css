@@ -136,7 +136,7 @@
 .md-app .md-help li { margin-bottom: 8px; }
 .md-app .md-help-close { margin-top: 24px; }
 
-/* 競技の一覧の「おすすめ」(今の能力に合う競技)。墨の枠の小さな札 */
+/* 競技の一覧の「いまの能力が合う」。墨の枠の小さな札 */
 .md-app .md-rec { display: inline-block; margin-left: 8px; padding: 0 8px; font-size: 12px; font-weight: 400; line-height: 1.6; vertical-align: 2px; border: 1px solid var(--ink); }
 
 /* 英語版(段階のあと)で崩れないための指定。lang="en" のときだけ効く(2026-12-09 サトシさんの依頼)
@@ -208,7 +208,7 @@
 .md-app .md-extra { background: var(--red); }
 .md-app .md-x { color: var(--red); }
 .md-app .md-fact-bad { background: var(--red); border-color: var(--red); }
-.md-app .md-rec { color: var(--red); border-color: var(--red); font-weight: 700; }
+/* 「いまの能力が合う」は答えではなく手がかりなので、朱ではなく墨の札のまま(2026-12-10) */
 .md-app .md-dchip.skill { color: var(--red); }
 /* 目標との距離(2026-12-09): 区切りの帯と、今の位置の朱の三角 */
 .md-app .md-goal { margin: 12px 0 8px; font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }

@@ -26,6 +26,8 @@ def main():
     total = 0
     for key, fn in CORE.items():
         text = f"{HEAD}MD_DATA.{key}={_dump(GAME / fn)};\n"
+        if key == "strength":   # 時代ごとの強さも同じファイルに入れる(読み込むページを増やさないため。2026-12-10)
+            text += f"MD_DATA.strengthEra={_dump(GAME / 'country_strength_era.json')};\n"
         (out / f"{key}.js").write_text(text, encoding="utf-8")
         total += len(text.encode("utf-8"))
     for p in sorted((GAME / "names").glob("*.json")):

@@ -238,15 +238,17 @@
     const rec = list.filter(o => sexOk(o) && fitOf(a, o.kindKey) != null)
       .sort((x, y) => fitT(y) - fitT(x)).slice(0, REC);
     if (!opts.all && list.length > PICKS) {
-      const share = o => MD.data.share(o.sportKey, a.countryKey);
-      const strong = list.filter(o => !rec.includes(o) && "SAB".includes(MD.data.tier(o.sportKey, a.countryKey)))
+      // 候補に入れる「自国が強い競技」は、その時点で分かっている実績で選ぶ(未来に強くなる競技を明かさない。2026-12-10)
+      const share = o => MD.data.knownShare(o.sportKey, a.countryKey, a.year) || 0;
+      const strong = list.filter(o => !rec.includes(o) && "SAB".includes(MD.data.knownTier(o.sportKey, a.countryKey, a.year) || "D"))
         .sort((x, y) => share(y) - share(x)).slice(0, STRONG);
       const rest = list.filter(o => !strong.includes(o) && !rec.includes(o)), pick = [];
       while (rec.length + strong.length + pick.length < PICKS && rest.length) pick.push(rest.splice(s.rng.int(rest.length), 1)[0]);
       list = rec.concat(strong, pick);
     }
     const offer = list.map(o => {
-      const tier = MD.data.tier(o.sportKey, a.countryKey);
+      const tier = MD.data.knownTier(o.sportKey, a.countryKey, a.year) || "D";
+      const trend = MD.data.trend(o.sportKey, a.countryKey, a.year);
       const wf = MD.data.womenFrom(o.sportKey);
       const notes = [];
       const ng = nextGames({ sportKey: o.sportKey, kindKey: o.kindKey }, a.year);
@@ -255,7 +257,13 @@
       // 世界大会に出た選手の年齢(1960年以降。data/game/sport_ages.json)。2026-12-09 サトシさんの依頼
       const ag = ((MD_DATA.sportAges || {})[o.sportKey] || {})[a.sex === "M" ? "M" : "W"];
       if (ag) notes.push("選手の平均年齢" + Math.round(ag.mean) + "歳・選手寿命の目安" + ag.p10 + "〜" + ag.p90 + "歳。");
-      if (TIER_WORD[tier]) notes.push("自国は" + TIER_WORD[tier] + "。");
+      // ここに出すのは「その時点で分かること」だけ。答え(未来の強さ)は出さず、読み解くヒントにする(2026-12-10 サトシさん)
+      const known = MD.data.knownShare(o.sportKey, a.countryKey, a.year), fieldNow = MD.data.field(o.sportKey, a.year, true);
+      if (known == null) notes.push("自国はこの競技で、まだ世界大会の実績がない。");
+      else if (TIER_WORD[tier]) notes.push("最近の大会では、自国は" + TIER_WORD[tier] + "。");
+      if (trend === 1) notes.push("自国はこの競技で、ここ10年ほど力を伸ばしている。");
+      else if (trend === -1) notes.push("自国はこの競技で、ここ10年ほど力を落としている。");
+      if (fieldNow) notes.push("前の大会には" + fieldNow + "の国と地域が選手を送った。");
       const ol = outlook(a, o);
       if (ol && ol.join) notes.push(ol.join + "年から大会に加わる。");
       if (ol && ol.end) notes.push(ol.end + "年を最後に大会から外れる。");
@@ -268,6 +276,9 @@
         next: ng ? ng.year : null,
         age: ag ? { mean: Math.round(ag.mean), p10: ag.p10, p90: ag.p90 } : null,
         tier: TIER_WORD[tier] ? tier : null,
+        unknown: known == null,       // 自国にまだ実績がない(2026-12-10)
+        trend,                        // 自国の勢い 1/0/-1(その時点で分かる範囲。2026-12-10)
+        field: fieldNow,              // 前の大会の出場国の数(2026-12-10)
         start: isSwitch ? null : a.age > startAge(o.sportKey, a.sex) + 3 ? "late" : a.age < 12 && startAge(o.sportKey, a.sex) <= 9 ? "early" : null,
         women: null, noMen: false,   // 性別の差はなし(2026-12-09)
         // 次の大会に自国が選手を送らない(ボイコットなど)。2026-12-09 サトシさん「不参加の年を分かりやすく」
@@ -308,7 +319,7 @@
     let pool = all.filter(o => startAge(o.sportKey, a.sex) <= 9);
     if (!pool.length) pool = all.filter(o => startAge(o.sportKey, a.sex) <= 12);
     if (!pool.length) return null;
-    const w = pool.map(o => TIER_W[MD.data.tier(o.sportKey, a.countryKey)]);
+    const w = pool.map(o => TIER_W[MD.data.knownTier(o.sportKey, a.countryKey, a.year) || "D"]);
     let r = s.rng.next() * w.reduce((x, y) => x + y, 0), i = 0;
     for (; i < pool.length - 1; i++) { r -= w[i]; if (r <= 0) break; }
     return pool[i];
@@ -343,7 +354,7 @@
   // 大会ごとの結果は、ライバルの力(base)・ピーク年齢からのずれ・その年の運で決める。数値は仮の値
   function makeRival(s) {
     const a = s.a, others = MD.data.countries().filter(c => c.key !== a.countryKey);
-    const strong = others.filter(c => "SA".includes(MD.data.tier(a.sportKey, c.key)));
+    const strong = others.filter(c => "SA".includes(MD.data.tier(a.sportKey, c.key, a.year + 4)));
     const pool = strong.length ? strong : others;
     const c = pool[s.rng.int(pool.length)];
     s.rival = { countryKey: c.key, birth: a.birth + s.rng.int(5) - 2, sportKey: a.sportKey, kindKey: a.kindKey,

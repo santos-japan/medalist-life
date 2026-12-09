@@ -77,8 +77,9 @@
           : [y + "年の世界大会。" + ctx.name.last + "は、出場資格の基準に遠く及ばなかった。", "世界の舞台は、まだずっと先にある。"]];
       }
       case "belowR": {
-        const w = TIER_WORD[MD.data.tier(a.sportKey, a.countryKey)];
-        const R = MD.judge.Q + ({ S: 18, A: 12, B: 7, C: 3, D: 0 })[MD.data.tier(a.sportKey, a.countryKey)], near = g.S != null && R - g.S <= 4;
+        // 落ちて初めて分かる、その時代の本当の層の厚さ(判定と同じ値。2026-12-10)
+        const w = TIER_WORD[MD.data.tier(a.sportKey, a.countryKey, y)];
+        const R = g.R != null ? g.R : MD.judge.lines(a).R, near = g.S != null && R - g.S <= 4;
         return ["代表選考で落選", ["出場資格は満たした。", "けれど" + c + "の代表争いは厳しかった。" + (w ? w + "の層は厚い。" : ""),
           near ? "代表の座まで、あと少しだった。" : "代表の座までは、まだ距離がある。"]];
       }
@@ -240,7 +241,7 @@
         const saw = state.coachSaw && MD.talent.BY[state.coachSaw];
         return out(sw ? "転向(" + a.age + "歳)" : "競技選択(" + a.age + "歳)", sw ? "新しい競技に挑む。" : "打ち込む競技を、1つ選ぶ。", [
           // 12歳までの競技選びで、コーチが素質を見抜いたとき(隠れた素質、2026-12-09)
-          saw ? "コーチの目:体力測定のあと、コーチが言った。「この子には、" + saw.name + "がある」。" + saw.p.join("・") + "が伸びやすい。おすすめの競技にも、それを入れて考えた。" : "",
+          saw ? "コーチの目:体力測定のあと、コーチが言った。「この子には、" + saw.name + "がある」。" + saw.p.join("・") + "が伸びやすい。競技を選ぶときの手がかりになる。" : "",
           "いま選べるのは、この時代に世界大会で行われている競技です。",
           sw ? "体の力はそのまま残りますが、競技の専門技術はほぼ一からです。" : "どの競技が合うかは、自分の体と能力から考えてください。"]);
       }

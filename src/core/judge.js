@@ -12,7 +12,8 @@
 
   // 判定の順: cancelled → boycott → notHeld → noWomen → tooYoung → belowQ → belowR
   function gates(a, edition) {
-    const tier = MD.data.tier(a.sportKey, a.countryKey);
+    // 国の強さは、その大会の年の前後で数えた値(2026-12-10)
+    const tier = MD.data.tier(a.sportKey, a.countryKey, edition.year);
     const R = Q + R_BONUS[tier];
     const res = (reason, S) => ({ ok: !reason, reason: reason || null, S: S === undefined ? null : S, Q, R });
     if (edition.cancelled) return res("cancelled");
@@ -34,12 +35,13 @@
     return { medal, gold, silver: rest * 0.45, bronze: rest * 0.55 };
   }
 
-  function borderFor(sportKey, team) {
+  // year を渡すと、出場国の少ない時代ほどラインを下げる(時代による難しさ、2026-12-10)
+  function borderFor(sportKey, team, year) {
     const T = MD.tuning, v = T.M[team ? sportKey + "/team" : sportKey];
-    return v != null ? v : team ? T.M_TEAM : T.M_DEFAULT;
+    return (v != null ? v : team ? T.M_TEAM : T.M_DEFAULT) + MD.data.fieldShift(sportKey, year);
   }
 
-  const teamScore = (a, S) => 0.35 * S + 0.65 * TEAM_COUNTRY[MD.data.tier(a.sportKey, a.countryKey)];
+  const teamScore = (a, S) => 0.35 * S + 0.65 * TEAM_COUNTRY[MD.data.tier(a.sportKey, a.countryKey, a.year)];
 
   // team を省くと、区分がいつも団体の競技かどうかで決める
   // 決勝の結果。メダルと同じ乱数で、決勝まで進んだかも決める(決勝のラインはメダルのラインより FINAL_GAP 低い)
@@ -47,7 +49,7 @@
     if (team === undefined) team = MD.defs.kind(a.kindKey).team === true;
     let S = MD.score.total(a, { eventIndex });
     if (team) S = teamScore(a, S);
-    const M = borderFor(a.sportKey, team), p = medalProbs(S, M);
+    const M = borderFor(a.sportKey, team, a.year), p = medalProbs(S, M);
     const u = rng.next();
     const color = u < p.gold ? "g" : u < p.gold + p.silver ? "s" : u < p.medal ? "b" : null;
     const reach = 1 / (1 + Math.exp(-(S - M + MD.tuning.FINAL_GAP) / MD.tuning.S_SCALE));
@@ -58,10 +60,10 @@
   // 目標との距離の目盛り(2026-12-09 サトシさんOK)。今の力 S と、出場資格・代表・決勝・メダル・金のライン。
   // 団体の区分は、大会の判定と同じく国の強さを混ぜた値で比べる
   function lines(a) {
-    const tier = MD.data.tier(a.sportKey, a.countryKey), team = MD.defs.kind(a.kindKey).team === true;
+    const tier = MD.data.tier(a.sportKey, a.countryKey, a.year), team = MD.defs.kind(a.kindKey).team === true;
     let S = MD.score.total(a);
     if (team) S = teamScore(a, S);
-    const M = borderFor(a.sportKey, team), T = MD.tuning;
+    const M = borderFor(a.sportKey, team, a.year), T = MD.tuning;
     return { S, Q, R: Q + R_BONUS[tier], F: M - T.FINAL_GAP, M, G: M + T.GOLD_GAP };
   }
   MD.judge = { lines, Q, gates, medalProbs, borderFor, teamScore, final, finalResult };

@@ -11,7 +11,7 @@
   const won = s => s.gamesResult && s.gamesResult.results.some(r => r.color);
   const wonGold = s => s.gamesResult && s.gamesResult.results.some(r => r.color === "g");
   const gdpNorm = s => clamp((Math.log10(MD.data.gdp(s.a.countryKey, s.a.year)) - 3.0) / 1.3, 0, 1);
-  const tierW = s => ({ S: 2, A: 1.6, B: 1.3, C: 1.1, D: 1 })[s.a.sportKey ? MD.data.tier(s.a.sportKey, s.a.countryKey) : "D"];
+  const tierW = s => ({ S: 2, A: 1.6, B: 1.3, C: 1.1, D: 1 })[s.a.sportKey ? MD.data.tier(s.a.sportKey, s.a.countryKey, s.a.year) : "D"];
   // 世界大会に実際に出たことがあるか(出られなかった大会は数えない)
   const NOT_RAN = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"];
   const competed = s => s.a.records.some(r => !NOT_RAN.includes(r.result));

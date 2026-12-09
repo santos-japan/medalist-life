@@ -33,13 +33,14 @@
       fatigue: fatigueText(a, rng),
       cond: COND_WORD[Math.max(-2, Math.min(2, Math.round(a.cond)))],
       funds: String(Math.round(a.funds)),
-      country: a.sportKey ? TIER_WORD[MD.data.tier(a.sportKey, a.countryKey)] : "",
+      // 自国の強さは、その時点で分かっている実績(2026-12-10)
+      country: a.sportKey ? TIER_WORD[MD.data.knownTier(a.sportKey, a.countryKey, a.year) || "D"] : "",
       // 画面でアイコンの札にするための値(2026-12-09 サトシさんの依頼)
       height: g.height(a).toFixed(1), weight: g.weight(a),
       // 見つかった素質だけを見せる(見つかっていないものは本人にも分からない)
       talents: MD.talent ? MD.talent.found(a).map(t => ({ name: MD.talent.BY[t.key].name, p: MD.talent.BY[t.key].p })) : [],
       condN: Math.max(-2, Math.min(2, Math.round(a.cond))),
-      tier: a.sportKey && TIER_WORD[MD.data.tier(a.sportKey, a.countryKey)] ? MD.data.tier(a.sportKey, a.countryKey) : null,
+      tier: a.sportKey && TIER_WORD[MD.data.knownTier(a.sportKey, a.countryKey, a.year) || "D"] ? MD.data.knownTier(a.sportKey, a.countryKey, a.year) : null,
     };
   }
 

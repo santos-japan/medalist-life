@@ -500,7 +500,7 @@
     const GUIDE = {
       birth: "国・時代・体格は、生まれたときに決まります。気になるときは「引き直す」で変えられます(3回まで)。",
       kid: "子どものころの選び方で、伸びる能力とスキルが変わります。合う遊びを選ぶと、隠れた素質が見つかることもあります。",
-      sport: "「おすすめ」は、いまの能力に合う競技です。自国が強い競技ほど、代表に選ばれる基準が高くなります。",
+      sport: "札は答えではなく手がかりです。自国が強い競技ほど代表に選ばれにくく、選ばれればメダルに近づけます。国の強さは時代で変わるので、最近の実績と勢いから先を読んでください。",
       train: "上の「目標との距離」で、代表・決勝・メダルまでの近さが分かります。疲れがたまるほど、ケガをしやすくなります。",
       eve: "世界大会の年です。結果は、次の紙面で分かります。",
       decide: "大会のあとは、続ける・転向する・引退するを選べます。ピークの年齢を過ぎると、能力は少しずつ落ちていきます。",
@@ -548,7 +548,7 @@
       if (box) { const cv = MD.share.card(s, c); cv.className = "md-share-cv"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "一生のまとめの画像"); box.appendChild(cv); }
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
       $(".md-choices").innerHTML = cs.map(o => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
-        "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">おすすめ</span>' : "") + "</b>" +
+        "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">いまの能力が合う</span>' : "") + "</b>" +
         (o.facts ? factsHtml(o.facts, o.note) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + fxHtml(o.id) + "</button>").join("");
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
@@ -603,7 +603,12 @@
           '<circle cx="' + x(f.age.mean) + '" cy="6" r="3.2"/></svg>';
         out.push(chip(bar, "平均" + f.age.mean + "歳(" + f.age.p10 + "〜" + f.age.p90 + ")"));
       }
-      if (f.tier) out.push(chip(tierDots(f.tier), "自国の強さ"));
+      // 自国の強さは「その時点までの実績」。答えではなく手がかり(2026-12-10 サトシさん)
+      if (f.unknown) out.push(chip(tierDots("D"), "自国の実績はまだない"));
+      else if (f.tier) out.push(chip(tierDots(f.tier), "自国の最近の実績"));
+      if (f.trend === 1) out.push(chip(ico('<path d="M2 12l4.5-4.5 3 3L14 4M10 4h4v4"/>'), "自国が伸びている", "md-fact-good"));
+      else if (f.trend === -1) out.push(chip(ico('<path d="M2 4l4.5 4.5 3-3L14 12M10 12h4V8"/>'), "自国が落ちている", "md-fact-warn"));
+      if (f.field) out.push(chip(ico('<circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-2.5 3-2.5 10 0 13M8 1.5c2.5 3 2.5 10 0 13"/>'), "前の大会 " + f.field + "の国と地域"));
       // 大会での見通しと、お金のかかり方(2026-12-10)
       const ol = f.outlook;
       if (ol && ol.join) out.push(chip(ico('<path d="M8 2v12M2 8h12"/>'), ol.join + "年から大会に加わる", "md-fact-good"));

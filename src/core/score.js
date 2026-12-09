@@ -32,7 +32,7 @@
     return -Math.min(10, out / width * 6);
   }
 
-  function env(a) { return ENV[MD.data.tier(a.sportKey, a.countryKey)]; }
+  function env(a) { return ENV[MD.data.tier(a.sportKey, a.countryKey, a.year)]; }
   function condition(a) { return clamp(a.cond * 2 - Math.max(0, a.fatigue - 40) / 4, -15, 5); }
 
   function total(a, { eventIndex = 0 } = {}) {
