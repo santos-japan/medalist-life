@@ -65,6 +65,15 @@
     const done = new Set(a.sports || []);
     return sportOptions(year).filter(o => !done.has(o.kindKey) && !tooOldFor(a, o.sportKey));
   }
+  // 今の能力で見た、区分との合い方: その区分で大事な能力(◎=3・○=2)の表示値の重みつき平均。重みが無い区分は null
+  const REC = 2;
+  function fitOf(a, kindKey) {
+    const p = MD.defs.kind(kindKey).p;
+    let sw = 0, sv = 0;
+    for (const n in p) { const i = MD.PARAMS.indexOf(n); if (i < 0) continue; sw += p[n]; sv += p[n] * MD.growth.display(a.params[i].r); }
+    return sw ? sv / sw : null;
+  }
+  function womenSoon(o, year) { const wf = MD.data.womenFrom(o.sportKey); return wf != null && wf <= year + 8; }
   // 12 年以内の大会に、この区分の男子(または男女混合)の種目があるか
   function menSoon(o, year) {
     const ev = MD_DATA.editions.events, kinds = MD_DATA.sports.eventKinds;
@@ -160,24 +169,31 @@
     let list = isSwitch ? switchOptions(a, a.year) : sportOptions(a.year);
     if (opts.maxStart != null) list = list.filter(o => startAge(o.sportKey, a.sex) <= opts.maxStart);
     const full = list.length;
+    // 能力に合う競技(今の能力で見たおすすめ)を上から REC 個。自分の性別の種目が無い区分は除く(2026-12-09 サトシさんの依頼)
+    const sexOk = o => a.sex === "M" ? menSoon(o, a.year) : womenSoon(o, a.year);
+    const rec = list.filter(o => sexOk(o) && fitOf(a, o.kindKey) != null)
+      .sort((x, y) => fitOf(a, y.kindKey) - fitOf(a, x.kindKey)).slice(0, REC);
     if (!opts.all && list.length > PICKS) {
       const share = o => MD.data.share(o.sportKey, a.countryKey);
-      const strong = list.filter(o => "SAB".includes(MD.data.tier(o.sportKey, a.countryKey)))
+      const strong = list.filter(o => !rec.includes(o) && "SAB".includes(MD.data.tier(o.sportKey, a.countryKey)))
         .sort((x, y) => share(y) - share(x)).slice(0, STRONG);
-      const rest = list.filter(o => !strong.includes(o)), pick = [];
-      while (strong.length + pick.length < PICKS && rest.length) pick.push(rest.splice(s.rng.int(rest.length), 1)[0]);
-      list = strong.concat(pick);
+      const rest = list.filter(o => !strong.includes(o) && !rec.includes(o)), pick = [];
+      while (rec.length + strong.length + pick.length < PICKS && rest.length) pick.push(rest.splice(s.rng.int(rest.length), 1)[0]);
+      list = rec.concat(strong, pick);
     }
     const offer = list.map(o => {
       const tier = MD.data.tier(o.sportKey, a.countryKey);
       const wf = MD.data.womenFrom(o.sportKey);
       const notes = [];
+      const ng = nextGames({ sportKey: o.sportKey, kindKey: o.kindKey }, a.year);
+      if (ng) notes.push("次の大会は" + ng.year + "年。");
       if (TIER_WORD[tier]) notes.push("自国は" + TIER_WORD[tier] + "。");
       if (!isSwitch && a.age > startAge(o.sportKey, a.sex) + 3) notes.push("始めるには少し遅い。");
       else if (!isSwitch && a.age < 12 && startAge(o.sportKey, a.sex) <= 9) notes.push("早く始めるほど有利。");
-      if (a.sex !== "M" && (wf == null || wf > a.year + 8)) notes.push("女子種目がまだない時代。");
+      if (a.sex !== "M" && wf == null) notes.push("女子種目は、まだ一度も行われていない。");
+      else if (a.sex !== "M" && wf > a.year + 8) notes.push("女子種目は" + wf + "年から。");
       if (a.sex === "M" && !menSoon(o, a.year)) notes.push("男子種目がまだない時代。");
-      return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join("") };
+      return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join(""), rec: rec.includes(o) };
     });
     if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る(全部で" + full + ")" });
     if (s.backStack && s.backStack.length) offer.push({ id: "back", label: "戻る", note: "ひとつ前の選択肢に戻る" });
@@ -606,5 +622,5 @@
     }
   }
 
-  MD.life = { start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
+  MD.life = { fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
 })(window.MD);

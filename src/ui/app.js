@@ -185,7 +185,7 @@
       $(".md-screen").innerHTML = html;
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
       $(".md-choices").innerHTML = cs.map(o => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
-        "<b>" + esc(o.label) + "</b>" + (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</button>").join("");
+        "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">おすすめ</span>' : "") + "</b>" + (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</button>").join("");
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
       if (s.node === "birth") st.open = true;

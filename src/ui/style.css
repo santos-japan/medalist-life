@@ -93,3 +93,6 @@
 .md-app .md-help ul { margin: 0; }
 .md-app .md-help li { margin-bottom: 8px; }
 .md-app .md-help-close { margin-top: 24px; }
+
+/* 競技の一覧の「おすすめ」(今の能力に合う競技)。墨の枠の小さな札 */
+.md-app .md-rec { display: inline-block; margin-left: 8px; padding: 0 8px; font-size: 12px; font-weight: 400; line-height: 1.6; vertical-align: 2px; border: 1px solid var(--ink); }

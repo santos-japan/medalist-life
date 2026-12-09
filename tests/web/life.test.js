@@ -250,3 +250,31 @@ test("大会: メダルを取ったら決勝に出ている。決勝に出ても
     s.a.records.forEach(r => { if (!("finalist" in r)) return; if (r.result !== "none") { ok(r.finalist); medal++; } else if (r.finalist) finalNoMedal++; }); }
   ok(medal > 0 && finalNoMedal > 0, "メダル " + medal + "・決勝でメダルなし " + finalNoMedal);
 });
+// 12歳で必ず選ぶ競技の一覧まで進める
+function toSport(seed, opts) {
+  const s = MD.life.start(MD.makeRng(seed), opts); let k = 0;
+  while (s.node !== "sport" && !s.done && k++ < 20) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && c.id !== "lower:start" && !c.id.startsWith("parent:yes"))[0].id);
+  return s.node === "sport" ? s : null;
+}
+test("競技の一覧: 次の大会の年が書いてある", () => {
+  const s = toSport(84000, { birth: 1990 }); ok(s);
+  MD.life.choices(s).filter(c => c.id.startsWith("sport:") && c.id !== "sport:more").forEach(c => ok(/次の大会は\d{4}年/.test(c.note), c.id + " " + c.note));
+});
+test("競技の一覧: 女子のノルディック複合は「まだ一度も行われていない」と書く", () => {
+  for (let i = 0; i < 40; i++) { const s = toSport(85000 + i, { birth: 2000, sex: "F" }); if (!s) continue;
+    MD.life.choose(s, "sport:more");
+    const c = MD.life.choices(s).find(x => x.id.startsWith("sport:Nordic Combined")); if (!c) continue;
+    ok(/女子種目は、まだ一度も行われていない/.test(c.note), c.note); return; }
+  ok(false, "ノルディック複合が候補に出なかった");
+});
+test("競技の一覧: 能力に合う競技に「おすすめ」が2つつき、絞った候補にも入る", () => {
+  for (let i = 0; i < 20; i++) { const s = toSport(86000 + i, { birth: 1990, sex: "M" }); if (!s) continue;
+    const short = MD.life.choices(s).filter(c => c.rec);
+    eq(short.length, 2, "絞った候補のおすすめ seed " + (86000 + i));
+    MD.life.choose(s, "sport:more");
+    const all = MD.life.choices(s).filter(c => c.id.startsWith("sport:") && c.id !== "sport:more");
+    const fit = c => { const [sk, kk] = c.id.slice(6).split("|"); return MD.life.fitOf(s.a, kk); };
+    const recs = all.filter(c => c.rec), best = Math.max(...all.filter(c => fit(c) != null && !/種目がまだない|一度も行われていない/.test(c.note)).map(fit));
+    eq(recs.length, 2); ok(recs.some(c => fit(c) === best));
+  }
+});

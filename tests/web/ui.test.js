@@ -333,3 +333,16 @@ test("大会の途中経過: メダルなら「決勝」(団体の銅は3位決�
   }
   ok(false, "メダルの大会に着かなかった");
 });
+test("競技の一覧: おすすめの印が画面に出る", () => {
+  for (let seed = 1; seed < 40; seed++) {
+    const root = document.createElement("div"); document.body.appendChild(root);
+    const app = MD.app.mount(root, { seed, instant: true, base: "../../" }); let k = 0;
+    while (app.state.node !== "sport" && !app.state.done && k++ < 20) {
+      const bs = [...root.querySelectorAll("button[data-id]:not(:disabled)")].filter(b => !["early", "lower:start", "back"].includes(b.dataset.id) && !b.dataset.id.startsWith("parent:yes"));
+      app.click(bs[0].dataset.id);
+    }
+    if (app.state.node === "sport") { eq(root.querySelectorAll(".md-choice .md-rec").length, 2); root.remove(); return; }
+    root.remove();
+  }
+  ok(false, "競技の一覧に着かなかった");
+});
