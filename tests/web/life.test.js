@@ -320,3 +320,21 @@ test("子ども時代: 4つめの選択肢を選ぶと、書かれた能力が�
   }
   ok(false, "5歳に着かなかった");
 });
+
+test("年表: 身についた・上がったスキルが、その次の年の行に書かれる", () => {
+  for (let i = 0; i < 40; i++) {
+    const s = MD.life.start(MD.makeRng(80000 + i)); MD.life.choose(s, "live");
+    if (s.node === "parent") MD.life.choose(s, "parent:no");
+    if (s.node !== "child") continue;
+    const before = s.timeline.length;
+    MD.life.choose(s, "child:school"); if (s.a.died) continue;
+    const e = s.timeline[before];
+    const n = e.notes.find(x => x.t === "skill" && x.name === "水感覚");
+    ok(!!n && n.first && n.lv === 1, JSON.stringify(e.notes));
+    const line = MD.text.yearLine(e, s.timeline[before - 1] || null, s, { name: { first: "", last: "A", full: "A" }, rng: MD.makeRng(1) });
+    ok(/スキル「水感覚」.*を身につけた。/.test(line), line);
+    ok(!s.timeline[before + 1].notes.some(x => x.t === "skill"), "2年目にも書かれた");
+    return;
+  }
+  ok(false, "5歳に着かなかった");
+});

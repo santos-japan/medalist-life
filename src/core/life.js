@@ -116,11 +116,21 @@
     }
     return notes;
   }
+  // 画面に出すスキルの Lv(status.js と同じ決まり。0.5 未満は出さない)
+  const tagLv = v => (v < 0.5 ? 0 : Math.min(5, Math.max(1, Math.round(v))));
+  const tagLevels = a => Object.fromEntries(Object.entries(a.tags).map(([k, v]) => [k, tagLv(v)]));
+  // 前の年表の行から、身についた・上がったスキル(2026-12-09 サトシさんの依頼で年表に書く)
+  function skillNotes(s) {
+    const now = tagLevels(s.a), was = s.tagSeen || {}, out = [];
+    for (const [name, lv] of Object.entries(now)) if (lv > (was[name] || 0)) out.push({ t: "skill", name, lv, first: !was[name] });
+    s.tagSeen = now;
+    return out;
+  }
   function advance(s, years) {
     const a = s.a;
     for (let i = 0; i < years; i++) {
       a.year++; a.age++;
-      const entry = { year: a.year, age: a.age, h: MD.growth.height(a), notes: yearNotes(s) };
+      const entry = { year: a.year, age: a.age, h: MD.growth.height(a), notes: yearNotes(s).concat(i === 0 ? skillNotes(s) : []) };
       s.timeline.push(entry);
       MD.growth.decline(a, 1);
       let q = MD.mortality.deathProb(a);
@@ -498,6 +508,7 @@
     const s = { rng, opts, a: newLifeAthlete(rng, opts), node: "birth", rerolls: 3, games: null, log: [], done: false,
       cycle: 0, trainInCycle: 0, offer: null, timeline: [], startedAt: null, evHistory: [], evLog: [] };
     setNode(s, "birth", null);
+    s.tagSeen = tagLevels(s.a);
     return s;
   }
 
@@ -588,7 +599,7 @@
     if (kx) { g(focusOf(kx.f), KID_STAGE[s.node][0], KID_STAGE[s.node][1]); if (kx.tag) MD.growth.addTag(a, kx.tag[0], kx.tag[1]); }
     switch (s.node) {
       case "birth":
-        if (id === "reroll") { s.rerolls--; s.a = newLifeAthlete(s.rng, s.opts); return s; }
+        if (id === "reroll") { s.rerolls--; s.a = newLifeAthlete(s.rng, s.opts); s.tagSeen = tagLevels(s.a); return s; }
         {
           const P = MD.tuning.PARENT;
           if (s.rng.next() < P.p) {

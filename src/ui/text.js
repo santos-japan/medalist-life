@@ -41,11 +41,17 @@
         else lines.push(season + "世界大会が開かれた。");
       }
     }
+    // 身についた・上がったスキル(2026-12-09 サトシさんの依頼)。ほかの出来事の行とは別に、最後に1文で添える
+    const got = entry.notes.filter(n => n.t === "skill");
+    const skill = !got.length ? "" : [
+      got.filter(n => n.first).length ? "スキル" + got.filter(n => n.first).map(n => "「" + n.name + "」").join("") + "を身につけた。" : "",
+      got.filter(n => !n.first).map(n => "「" + n.name + "」がLv" + n.lv + "に上がった。").join("")].join("");
+    if (!lines.length && skill) return skill;
     if (!lines.length) {
       const pool = entry.age < 6 ? FILL.baby : entry.age < 13 ? FILL.kid : a.sportKey ? FILL.train : entry.age < 18 ? FILL.teen : FILL.adult;
       lines.push(ctx.rng.pick(pool));
     }
-    return lines.slice(0, 2).join("");
+    return lines.slice(0, 2).join("") + skill;
   }
 
   // ---- 世界大会の記事 ----
