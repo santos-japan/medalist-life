@@ -42,3 +42,11 @@
 .md-app .md-lives ul, .md-app .md-help ul { padding-left: 24px; }
 .md-app .md-help { padding: 16px 0; }
 .md-app .md-help-close { width: 100%; min-height: 48px; font: inherit; background: transparent; border: 1px solid var(--ink); border-radius: 4px; cursor: pointer; }
+
+/* 合言葉の画面 */
+.md-app .md-gate { display: grid; gap: 8px; padding-top: 48px; }
+.md-app .md-gate h1 { margin: 0 0 16px; font-size: 20px; }
+.md-app .md-gate label { font-size: 13px; color: var(--label); }
+.md-app .md-gate input { min-height: 48px; padding: 8px 16px; font: inherit; color: var(--ink); border: 1px solid var(--ink); border-radius: 4px; }
+.md-app .md-gate button { min-height: 48px; font: inherit; font-weight: 700; color: #fff; background: var(--ink); border: 0; border-radius: 4px; cursor: pointer; }
+.md-app .md-gate-err { min-height: 1.35em; color: var(--label); font-size: 14px; }

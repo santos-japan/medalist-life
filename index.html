@@ -33,10 +33,13 @@
 <script src="src/ui/text.js"></script>
 <script src="src/ui/status.js"></script>
 <script src="src/ui/app.js"></script>
+<script src="src/ui/gate.js"></script>
 <script>
   // ?seed=数字 で同じ人生を出せる(確かめる用)
   const q = new URLSearchParams(location.search);
-  window.mdApp = MD.app.mount(document.getElementById("app"), q.has("seed") ? { seed: Number(q.get("seed")) } : {});
+  const root = document.getElementById("app");
+  // 合言葉が合ったらゲームを始める
+  MD.gate.mount(root, () => { window.mdApp = MD.app.mount(root, q.has("seed") ? { seed: Number(q.get("seed")) } : {}); });
 </script>
 </body>
 </html>
