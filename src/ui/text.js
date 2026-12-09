@@ -114,6 +114,8 @@
   const TRAIN_B = ["基礎を固める日々が始まった。", "初めての国内大会が近づいてきた。", "代表候補の名前に、あなたが入るかもしれない。"];
   const TRAIN_OFF = ["大会が終わり、次の大会に向けた日々が始まった。", "国内の大会で経験を積む年だ。"];
   const TRAIN_PRE = ["世界大会まで、あと少し。", "代表選考の足音が聞こえてくる。"];
+  // 大会まで2年の年(練習が1年ごとになったので分けた。2026-12-10)
+  const TRAIN_MID = ["力を積み上げる年だ。", "国内の大会で、経験を重ねる。"];
   // 出来事29種の文(段階4)。[見出し, 本文, 記事か]。記事風は見出し + 3文、ほかは「あなた」の文
   const old = s => s.a.year < 1950;
   const EVENTS = {
@@ -263,7 +265,7 @@
         // 代表を思わせる文は、代表の線に近いときだけ(2026-12-09 「代表まで遠い」のに「代表選考の足音」と出ていた)
         const L = a.sportKey ? MD.judge.lines(a) : null, near = !!L && L.S >= L.R - 3;
         if (state.cycle === 0) { const i = Math.min(state.trainInCycle || 0, TRAIN_B.length - 1); title = TRAIN_B[i === 2 && !near ? 1 : i]; }
-        else title = left >= 2 ? ctx.rng.pick(TRAIN_OFF) : near ? ctx.rng.pick(TRAIN_PRE) : TRAIN_PRE[0];
+        else title = left >= 3 ? ctx.rng.pick(TRAIN_OFF) : left === 2 ? ctx.rng.pick(TRAIN_MID) : near ? ctx.rng.pick(TRAIN_PRE) : TRAIN_PRE[0];
         const body = [state.games ? "次の世界大会は" + state.games.year + "年。あと" + left + "年です。" : ""];
         // 戦争で中止の報せは、戦争が始まってから(1916年は1914年、1940・1944年は1939年から。2026-12-10)
         if (state.games && state.games.cancelled && a.year >= (state.games.year < 1930 ? 1914 : 1939)) body.push("報せ:" + state.games.year + "年の世界大会は、戦争のため中止になるらしい。");

@@ -144,7 +144,8 @@
       // 選択肢は記事のすぐ下に置き、自分の状態は別の段(パソコン)か、帯を押して開く(スマホ)
       '<button type="button" class="md-dash" aria-label="自分の状態をくわしく見る"></button></div>' +
       '<div class="md-log"><ol class="flow"></ol><div class="md-stages"></div></div><div class="md-story"><article class="md-screen"></article><div class="md-choices"></div></div>' +
-      '<div class="md-side">' +
+      // 右の段のいちばん上は「いまの自分」(年齢・時期・競技・人生の地図・目標との距離)。いつも見える(2026-12-10 サトシさん)
+      '<div class="md-side"><section class="md-now" aria-live="polite"></section>' +
       '<details class="md-status"><summary>自分の状態</summary><div class="md-status-body"></div></details>' +
       '<section class="md-lives"></section></div></div>' +
       '<section class="md-help" hidden><h2>遊び方</h2>' + HELP.map(g => '<h3 class="md-help-h">' + g.h + "</h3><ul>" + g.items.map(x => "<li>" + x + "</li>").join("") + "</ul>").join("") +
@@ -159,7 +160,7 @@
     const help = $(".md-help"), main = $(".md-main");
     // パソコン(幅960px以上)では、自分の状態と全部の能力をいつも開いておく(閉じるボタンも出さない。2026-12-09 サトシさんの依頼)
     const wideMq = window.matchMedia ? window.matchMedia("(min-width: 960px)") : null;
-    const openWide = () => { if (wideMq && wideMq.matches) root.querySelectorAll("details.md-status, details.md-more").forEach(d => { d.open = true; }); };
+    const openWide = () => { if (wideMq && wideMq.matches) root.querySelectorAll("details.md-status").forEach(d => { d.open = true; }); };   // ほかの能力は畳む(2026-12-10 1画面に収める)
     if (wideMq && wideMq.addEventListener) wideMq.addEventListener("change", openWide);
     const open = $(".md-open"), head = $(".md-head");
     let started = !opts.opening;
@@ -261,7 +262,8 @@
         img +
         t.body.map((b, i) => "<p" + (i === 0 && photo && photo.scene !== "train" && dropOk(b) ? ' class="md-drop"' : "") + ">" + esc(b) + "</p>").join("") +
         (photo && photo.scene === "train" ? '<div class="md-clear"></div>' : "") +
-        (t.tip ? '<aside class="md-tip"><span class="md-tip-label">実は…</span><p>' + esc(t.tip) + "</p></aside>" : "");
+        // 「実は…」は畳んでおき、押すと読める(2026-12-10 1画面に収める)
+        (t.tip ? '<details class="md-tip"><summary class="md-tip-label">実は…<span class="md-tip-lead">' + esc(t.tip.slice(0, 24)) + "…</span></summary><p>" + esc(t.tip) + "</p></details>" : "");
     }
     function resultHtml() {
       const a = app.state.a;
@@ -356,6 +358,66 @@
       return '<div class="md-goal"><span class="md-goal-k">目標との距離</span><strong class="md-goal-msg">' + esc(msg) + "</strong>" +
         '<div class="md-goal-bar" aria-hidden="true">' + zones + marks + '<em style="left:' + x(L.S) + '%"></em></div></div>';
     }
+    // ---- いまの自分(右の段のいちばん上。2026-12-10 サトシさん「ずっと見るべき情報は右カラムで動かず常時表示」) ----
+    // 名前・年齢・年と国・競技・今の時期・次の大会、人生の地図、目標との距離
+    function nowHtml(label) {
+      const s = app.state, a = s.a;
+      const stage = String(label || "").replace(/\(\d+歳\)$/, "");
+      // 大会のあとの判断では、終わった大会ではなく次の大会を出す
+      const g = s.done ? null : s.node === "decide" ? s.nextGames : s.games, left = g ? g.year - a.year : null;
+      const next = g ? (g.cancelled ? g.year + "年の大会は中止" : "次の大会 " + g.year + "年" + (left > 0 ? "(あと" + left + "年)" : "(今年)")) : "";
+      const sport = a.kindKey ? MD.life.kindJa(a.kindKey) : "競技はまだ決めていない";
+      return '<div class="md-now-id"><b class="md-now-age">' + a.age + '歳</b><span class="md-now-meta"><span class="md-now-year">' + a.year + "年</span>・" +
+        esc(MD.names.countryName(a.countryKey, a.year)) + "</span>" +
+        '<span class="md-now-sport">' + esc(sport) + "</span>" +
+        '<span class="md-now-stage">' + esc(stage) + (next ? '<span class="md-now-next">' + esc(next) + "</span>" : "") + "</span></div>" +
+        lifeMapHtml() +
+        (!s.done && a.sportKey && s.games ? goalHtml(a) : "");
+    }
+    // 人生の地図: 年齢の物差しに、ピークの年齢の幅・自分の競技の大会・今の位置を重ねる。
+    // 前の年表の帯(生まれた年から今まで)は、何のための線か分かりにくかった(2026-12-10 サトシさん「意味づけが弱い」)
+    let mapEnd = 45;
+    const MAP = { L: 8, R: 292 };
+    const mapX = age => MAP.L + (MAP.R - MAP.L) * Math.max(0, Math.min(mapEnd, age)) / mapEnd;
+    function lifeMapHtml() {
+      const s = app.state, a = s.a, w = a.sportKey ? MD.growth.peakWindow(a) : null;
+      mapEnd = Math.min(70, Math.max(40, a.age + 5, w ? Math.ceil((w.W2 + 12) / 5) * 5 : 0));
+      let h = "";
+      // 10歳ごとの目盛り
+      for (let t = 0; t <= mapEnd; t += 10) h += '<line x1="' + mapX(t).toFixed(1) + '" y1="34" x2="' + mapX(t).toFixed(1) + '" y2="38" class="md-map-tick"/>' +
+        '<text x="' + mapX(t).toFixed(1) + '" y="50" class="md-map-t" text-anchor="middle">' + t + (t === 0 ? "歳" : "") + "</text>";
+      // ピークの年齢の幅
+      if (w) h += '<rect x="' + mapX(w.W1).toFixed(1) + '" y="20" width="' + (mapX(w.W2) - mapX(w.W1)).toFixed(1) + '" height="14" class="md-map-peak"/>' +
+        '<text x="' + ((mapX(w.W1) + mapX(w.W2)) / 2).toFixed(1) + '" y="16" class="md-map-t md-map-pk" text-anchor="middle">ピーク</text>';
+      h += '<line x1="' + MAP.L + '" y1="34" x2="' + MAP.R + '" y2="34" class="md-map-axis"/>';
+      // 自分の競技の大会: 出た大会(メダルは色)・これからの大会・不参加(×)・中止(斜線)
+      let msg = "競技を決めると、大会の年とピークの年齢がここに出ます。";
+      if (a.sportKey && a.kindKey) {
+        const rec = {}; a.records.forEach(r => { const R = { g: 3, s: 2, b: 1 }; if (!(r.year in rec) || (R[r.result] || 0) > (R[rec[r.year]] || 0)) rec[r.year] = r.result; });
+        const RAN = r => r && !["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned"].includes(r);
+        let y = a.birth - 1, chances = 0;
+        for (let k = 0; k < 40; k++) {
+          const e = MD.life.nextGames(a, y); if (!e) break;
+          y = e.year; const age = e.year - a.birth; if (age > mapEnd) break;
+          if (age < 14 && e.year <= a.year) continue;   // 子どものうちに過ぎた大会は出さない(出られる年ではないため)
+          const x = mapX(age).toFixed(1), past = e.year < a.year || (e.year === a.year && s.gamesResult && s.gamesResult.year === e.year);
+          const absent = !e.cancelled && !MD.data.participates(a.countryKey, e);
+          if (!past && !e.cancelled && !absent && age >= 14 && (!w || age <= w.W2)) chances++;
+          const tip = e.year + "年(" + age + "歳)";
+          if (e.cancelled) h += '<path d="M' + (x - 4) + ' 38L' + (+x + 4) + ' 30" class="md-map-x"><title>' + tip + " 中止</title></path>";
+          else if (absent) h += '<text x="' + x + '" y="38" class="md-map-xt" text-anchor="middle">×<title>' + tip + " 不参加</title></text>";
+          else if (past) { const r = rec[e.year], c = ["g", "s", "b"].includes(r) ? r : RAN(r) ? "ran" : "miss";
+            h += '<circle cx="' + x + '" cy="34" r="4" class="md-map-g ' + c + '"><title>' + tip + (c === "ran" ? " 出場" : c === "miss" ? " 出られず" : " " + COLOR[c]) + "</title></circle>"; }
+          else h += '<circle cx="' + x + '" cy="34" r="3.4" class="md-map-g next' + (g0(e) ? " soon" : "") + '"><title>' + tip + "</title></circle>";
+        }
+        msg = w && a.age > w.W2 ? "ピークの年齢を過ぎた。ここからは経験で戦う。" : "ピークの年齢までに出られそうな大会は、あと" + chances + "回。";
+      }
+      function g0(e) { return s.games && e.year === s.games.year; }
+      // 今の位置(朱)
+      h += '<g class="md-map-now" transform="translate(' + mapX(a.age).toFixed(1) + ',0)"><path d="M-5 4h10L0 12z"/><line x1="0" y1="12" x2="0" y2="38"/></g>';
+      return '<div class="md-map"><span class="md-map-k">人生の地図</span><svg viewBox="0 0 300 54" role="img" aria-label="人生の地図。' + esc(msg) + '">' + h + "</svg>" +
+        '<p class="md-map-msg">' + esc(msg) + '</p><p class="md-map-key"><i class="md-map-lg ran"></i>出た大会 <i class="md-map-lg next"></i>これからの大会 <b>×</b>不参加 <i class="md-map-lg pk"></i>ピークの年齢</p></div>';
+    }
     // このページで集めたメダル(2026-12-09 サトシさんOK)。記録は保存しないので、ページを閉じると消える
     function livesHtml() {
       if (!app.lives.length) return "";
@@ -395,7 +457,10 @@
               (p.rank ? " " + p.rank : "") + '</span><span class="md-pw">' + p.word + "</span>"; };
           // 競技を選んだあとは、その競技で大事な能力(◎・○)を上に出し、ほかは畳む(2026-12-09 サトシさんOK)
           const a = app.state.a, wts = a.kindKey ? MD.defs.kind(a.kindKey).p : null;
-          if (!wts) return '<div class="md-params">' + v.params.map(row).join("") + "</div>";
+          // 競技を選ぶ前は、高い能力6つを出し、ほかは畳む(2026-12-10 1画面に収める)
+          if (!wts) { const srt = v.params.slice().sort((x, y) => (num(y) == null ? 1e9 : num(y)) - (num(x) == null ? 1e9 : num(x)));
+            return '<span class="md-label">高い能力</span><div class="md-params">' + srt.slice(0, 6).map(row).join("") + "</div>" +
+              '<details class="md-more"><summary>ほかの能力(' + (srt.length - 6) + ')</summary><div class="md-params">' + srt.slice(6).map(row).join("") + "</div></details>"; }
           const key = v.params.filter(p => wts[p.name]).sort((x, y) => wts[y.name] - wts[x.name]).map(p => Object.assign({}, p, { key: wts[p.name] >= 3 ? "◎" : "○" }));
           const rest = v.params.filter(p => !wts[p.name]);
           return '<span class="md-label">この競技で大事な能力</span><div class="md-params">' + key.map(row).join("") + "</div>" +
@@ -473,7 +538,8 @@
       if (s.done && s.a.died) { html += articleHtml(MD.text.obituary(s, c), photo); photo = null; }
       // メダルを取った大会のあとは「号外」の紙面にする
       const extra = s.node === "decide" && s.gamesResult && s.gamesResult.results.some(r => r.color);
-      html += articleHtml(MD.text.screen(s, c), photo, extra);
+      const scr = MD.text.screen(s, c);
+      html += articleHtml(scr, photo, extra);
       if (s.done) html += resultHtml();
       $(".md-screen").innerHTML = html;
       $(".md-story").scrollTop = 0;
@@ -487,6 +553,7 @@
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
       $(".md-dash").innerHTML = dashHtml();
+      $(".md-now").innerHTML = nowHtml(scr.label);
       openWide();
       if (s.node === "birth") st.open = true;
       $(".md-lives").innerHTML = livesHtml();
@@ -618,6 +685,9 @@
             const lg = $(".md-log"); lg.scrollTop = lg.scrollHeight;   // 3段のとき、年の流れの段は新しい年を見せる
             $(".md-date").innerHTML = dateHtml(e.year, e.age);
             const da = $(".md-dash-age"); if (da) da.textContent = e.age + "歳";
+            const na = $(".md-now-age"); if (na) na.textContent = e.age + "歳";
+            const ny = $(".md-now-year"); if (ny) ny.textContent = e.year + "年";
+            const nm = $(".md-map-now"); if (nm) nm.setAttribute("transform", "translate(" + mapX(e.age).toFixed(1) + ",0)");
           } });
         }
       }
