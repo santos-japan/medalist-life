@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>段階5 紙面の見本 その2(Aの骨組みで時代3種)</title>
+<style>
+  /* 見せるための台紙(ゲームの画面ではない) */
+  body { margin: 0; padding: 32px; background: #cfd1d0; font-family: "Yu Gothic", "Hiragino Sans", sans-serif; }
+  .board { display: flex; gap: 32px; align-items: flex-start; }
+  .col { width: 360px; }
+  .cap { margin: 0 0 8px; font-size: 14px; line-height: 1.35; color: #303331; }
+  .cap b { display: block; font-size: 16px; }
+  .phone { width: 360px; min-height: 740px; overflow: hidden; border-radius: 24px; box-shadow: 0 0 0 8px #303331; }
+
+  /* ---- 3種に共通の紙面の骨組み(見本Aと同じ) ---- */
+  .np { background: var(--paper); color: var(--ink); padding: 16px 16px 24px;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; line-height: 1.4; }
+  .np .mast { border-top: 3px double var(--rule); border-bottom: 1px solid var(--ink); padding: 8px 0; display: flex; justify-content: space-between; align-items: baseline; }
+  .np .mast strong { font-family: var(--head); font-size: 22px; letter-spacing: .08em; font-weight: var(--headw); }
+  .np .mast small { font-size: 12px; color: var(--sub); }
+  .np .lead { display: grid; grid-template-columns: 1fr 32px; gap: 8px; margin-top: 16px; }
+  .np h1 { margin: 0; font-family: var(--head); font-size: 24px; line-height: 1.35; font-weight: var(--headw); word-break: auto-phrase; }
+  .np .tate { writing-mode: vertical-rl; font-size: 14px; letter-spacing: .12em; border-left: 1px solid var(--rule); padding-left: 8px; color: var(--label); }
+  .np .photo { margin: 16px 0 4px; height: 128px; border: 1px solid var(--ink); background: var(--photo); display: grid; place-items: center; }
+  .np .photo span { background: var(--paper); padding: 4px 8px; font-size: 12px; color: var(--sub); }
+  .np .photocap { font-size: 12px; color: var(--sub); margin: 0 0 16px; }
+  .np p { margin: 0 0 8px; font-size: 16px; }
+  .np .tip { margin: 16px 0; padding: 8px 16px; border: 3px double var(--rule); }
+  .np .tip b { display: block; font-size: 13px; color: var(--label); }
+  .np .tip p { margin: 0; font-size: 14px; color: var(--sub); }
+  .np .ch { display: grid; gap: 8px; margin-top: 16px; }
+  .np .ch div { padding: 12px 16px; border-top: 1px solid var(--ink); }
+  .np .ch b { display: block; font-size: 17px; }
+  .np .ch small { font-size: 14px; color: var(--sub); }
+
+  /* ---- 時代で変えるのは、紙の色・見出しの書体・インクの色・写真の色だけ ---- */
+  /* A 白黒写真の時代: 灰色がかった紙、明朝の見出し、黒インクだけ、網点の白黒写真 */
+  .e1 { --paper: #ebe8e1; --ink: #1d1c1a; --sub: #5d5952; --label: #77705f; --rule: #1d1c1a;
+    --head: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; --headw: 700;
+    --photo: radial-gradient(circle, rgba(29,28,26,.55) 1.2px, transparent 1.4px) 0 0 / 6px 6px; }
+  /* B カラー写真の時代: 少し白い紙、太いゴシックの見出し、赤インクの線、くすんだ色の写真 */
+  .e2 { --paper: #f2f0ea; --ink: #1f1e1c; --sub: #5f5b55; --label: #a8231c; --rule: #a8231c;
+    --head: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; --headw: 900;
+    --photo: linear-gradient(160deg, #c9b79a, #8fa3a8 60%, #b98b6e); }
+  /* C デジタルの時代: 白い紙、太いゴシックの見出し、紺インクの線、あざやかな写真 */
+  .e3 { --paper: #fbfbf8; --ink: #17202a; --sub: #59626b; --label: #1d4f82; --rule: #1d4f82;
+    --head: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; --headw: 700;
+    --photo: linear-gradient(160deg, #3d8fd1, #f2c14e 55%, #e4572e); }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="col">
+    <p class="cap"><b>A 白黒写真の時代(〜1968年)</b>見本その1のAと同じ。</p>
+    <div class="phone np e1">
+      <div class="mast"><strong>メダリストの一生</strong><small>特別記録面</small></div>
+      <div class="lead"><h1>Hoffmann、銀メダル獲得 ―― 競泳 女子100m背泳ぎ</h1><div class="tate">一九六四年の世界大会</div></div>
+      <div class="photo"><span>白黒のイラストが入る場所</span></div>
+      <p class="photocap">競泳 女子100m背泳ぎ</p>
+      <p>1964年の世界大会、競泳 女子100m背泳ぎ。西ドイツのHoffmann(19)が銀メダルを手にした。</p>
+      <p>初めての世界大会だった。</p>
+      <div class="tip"><b>実は…</b><p>1956年から1964年まで、東西に分かれたドイツは1つの合同チームで大会に出ていました。別々のチームになったのは1968年からです。</p></div>
+      <p>次の競泳の世界大会は1968年。これから、どうする。</p>
+      <div class="ch">
+        <div><b>現役を続ける</b><small>同じ競技で1968年の大会を目指す</small></div>
+        <div><b>別の競技に転向する</b><small>体の力は残る。専門技術はほぼ一から</small></div>
+        <div><b>引退する</b><small>引き際も、選択の一部</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap"><b>B カラー写真の時代(1970〜1990年代)</b>骨組みはA。見出しを太いゴシックに、線を赤インクに。</p>
+    <div class="phone np e2">
+      <div class="mast"><strong>メダリストの一生</strong><small>特別記録面</small></div>
+      <div class="lead"><h1>日本、1980年の世界大会に不参加</h1><div class="tate">一九八〇年の世界大会</div></div>
+      <div class="photo"><span>カラーのイラストが入る場所</span></div>
+      <p class="photocap">柔道</p>
+      <p>日本はこの大会に選手を送らなかった。個人の例外は認められない。</p>
+      <p>24歳のSuzukiは、次の大会を待つことになった。</p>
+      <div class="tip"><b>実は…</b><p>1979年にソ連がアフガニスタンに侵攻したことに抗議して、アメリカの呼びかけで60を超える国が1980年の大会への参加を取りやめました。</p></div>
+      <p>次の柔道の世界大会は1984年。これから、どうする。</p>
+      <div class="ch">
+        <div><b>現役を続ける</b><small>同じ競技で1984年の大会を目指す</small></div>
+        <div><b>別の競技に転向する</b><small>体の力は残る。専門技術はほぼ一から</small></div>
+        <div><b>引退する</b><small>引き際も、選択の一部</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap"><b>C デジタルの時代(2000年代〜)</b>骨組みはA。白い紙に、紺インクとあざやかな写真。</p>
+    <div class="phone np e3">
+      <div class="mast"><strong>メダリストの一生</strong><small>特別記録面</small></div>
+      <div class="lead"><h1>Chen、金メダル ―― テコンドー 女子49kg級</h1><div class="tate">二〇〇八年の世界大会</div></div>
+      <div class="photo"><span>あざやかなイラストが入る場所</span></div>
+      <p class="photocap">テコンドー 女子49kg級</p>
+      <p>2008年の世界大会、テコンドー 女子49kg級。台湾のChen(22)が金メダルを手にした。</p>
+      <p>2度目の世界大会だった。</p>
+      <div class="tip"><b>実は…</b><p>台湾は1984年から「チャイニーズ・タイペイ」という名前で大会に出ています。1979年に決まった、わざとあいまいにした呼び名です。</p></div>
+      <p>次のテコンドーの世界大会は2012年。これから、どうする。</p>
+      <div class="ch">
+        <div><b>現役を続ける</b><small>同じ競技で2012年の大会を目指す</small></div>
+        <div><b>別の競技に転向する</b><small>体の力は残る。専門技術はほぼ一から</small></div>
+        <div><b>引退する</b><small>引き際も、選択の一部</small></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
