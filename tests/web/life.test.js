@@ -19,3 +19,79 @@ test("メダルと記録の形", () => {
   ok(true); });
 test("女子の先取り緩和でも止まらない", () => {
   for (let i = 0; i < 20; i++) { const { s } = play(70 + i, cs => cs[0], { sex: "F", birth: 1880 }); ok(s.done); } });
+
+// ---- 2026-12-09 の追加(1年ごとの流れ・早く始める道・親の出来事・候補の絞り込み) ----
+test("1年ごとの流れが、年と年齢のつながった形で残る", () => {
+  for (let i = 0; i < 50; i++) {
+    const { s } = play(3000 + i, (cs, _, n) => cs[(i + n) % cs.length]);
+    const tl = s.timeline;
+    ok(tl.length > 0, "seed " + (3000 + i));
+    tl.forEach((e, k) => {
+      eq(e.year - s.a.birth, e.age, "年と年齢");
+      if (k) eq(e.year, tl[k - 1].year + 1, "seed " + (3000 + i) + " の " + k + " 番目");
+      ok(Array.isArray(e.notes) && e.h > 0);
+    });
+    if (s.a.died && !s.a.retireAge) ok(tl[tl.length - 1].notes.some(n => n.t === "death"), "亡くなった年");
+  }
+});
+test("大会の年には大会の1行が付く", () => {
+  const { s } = play(11, cs => cs[0], { countryKey: "japan", birth: 1960 });
+  ok(s.timeline.some(e => e.notes.some(n => n.t === "games")));
+});
+test("競技を始める目安の年齢(仕様 §5.3 に近い)", () => {
+  ok(MD.life.startAge("Gymnastics", "F") <= 9, "体操 " + MD.life.startAge("Gymnastics", "F"));
+  ok(MD.life.startAge("Shooting", "M") >= 14, "射撃 " + MD.life.startAge("Shooting", "M"));
+  const sw = MD.life.startAge("Swimming", "M"); ok(sw >= 8 && sw <= 13, "競泳 " + sw);
+});
+test("親の出来事は人生の 25〜35% で出る", () => {
+  let n = 0;
+  for (let i = 0; i < 1000; i++) {
+    const s = MD.life.start(MD.makeRng(5000 + i)); MD.life.choose(s, "live");
+    if (s.node === "parent") { n++; ok(s.a.age >= 3 && s.a.age <= 5 && s.parentKind, "年齢 " + s.a.age); }
+  }
+  ok(n >= 250 && n <= 350, "出た数 " + n);
+});
+test("親の出来事: 習うとその年齢で競技が決まり、断ると幼少期へ", () => {
+  let yes = 0, no = 0;
+  for (let i = 0; i < 300 && (!yes || !no); i++) {
+    const s = MD.life.start(MD.makeRng(6000 + i)); MD.life.choose(s, "live");
+    if (s.node !== "parent") continue;
+    const age = s.a.age, kind = s.parentKind.kindKey;
+    if (i % 2) { MD.life.choose(s, "parent:yes"); if (s.a.died) continue; eq(s.a.kindKey, kind); ok(s.a.sports.length === 1); eq(s.startedAt, age); yes++; }
+    else { MD.life.choose(s, "parent:no"); if (s.a.died) continue; eq(s.node, "child"); eq(s.a.age, 5); no++; }
+  }
+  ok(yes && no);
+});
+test("競技の候補は8つ+「ほかの競技を見る」、自国の強い競技が先頭", () => {
+  for (let i = 0; i < 40; i++) {
+    const s = MD.life.start(MD.makeRng(7000 + i), { countryKey: "usa", birth: 1980 });
+    let k = 0;
+    while (s.node !== "sport" && !s.done && k++ < 20) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && !c.id.startsWith("parent:yes"))[0].id);
+    if (s.node !== "sport") continue;
+    const cs = MD.life.choices(s);
+    ok(cs.length <= 9, "候補 " + cs.length);
+    eq(cs[cs.length - 1].id, "sport:more");
+    const [sk] = cs[0].id.slice(6).split("|");
+    ok("SAB".includes(MD.data.tier(sk, "usa")), "先頭 " + cs[0].id);
+    const all = MD.life.sportOptions(s.a.year).length;
+    MD.life.choose(s, "sport:more");
+    eq(s.node, "sport"); eq(MD.life.choices(s).length, all, "全部");
+    return;
+  }
+  ok(false, "競技選びに着かなかった");
+});
+test("幼少期に「競技を始める」を押すと、早く始める競技だけが出る", () => {
+  for (let i = 0; i < 100; i++) {
+    const s = MD.life.start(MD.makeRng(8000 + i)); MD.life.choose(s, "live");
+    if (s.node === "parent") MD.life.choose(s, "parent:no");
+    if (s.node !== "child" || !MD.life.choices(s).some(c => c.id === "early")) continue;
+    MD.life.choose(s, "early"); if (MD.life.choices(s).some(c => c.id === "sport:more")) MD.life.choose(s, "sport:more");
+    eq(s.node, "sport");
+    MD.life.choices(s).forEach(c => { const [sk] = c.id.slice(6).split("|"); ok(MD.life.startAge(sk, s.a.sex) <= s.a.age + 3, c.id); });
+    return;
+  }
+  ok(false, "幼少期に「競技を始める」が出なかった");
+});
+test("自動プレイ(上手)で 300 人生が最後まで進む", () => {
+  for (let i = 0; i < 300; i++) { const { s } = play(9000 + i, (cs, s2) => cs.find(c => c.id === MD.policies.good(cs, s2, null))); ok(s.done, "seed " + (9000 + i)); }
+});

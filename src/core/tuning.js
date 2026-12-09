@@ -14,5 +14,6 @@
     },
     GOLD_GAP: 8, S_SCALE: 4,                   // 金のライン M + 8、ばらつき 4
     CHILD_DEATH: 1 / 3,                        // 15 歳未満の死亡率の倍率
+    PARENT: { p: 0.3, ageFrom: 3, ageTo: 5 },  // 親が競技をすすめる出来事(2026-12-09、仮の値)
   };
 })(window.MD);

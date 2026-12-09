@@ -79,14 +79,35 @@
     const a = s.a;
     return MD.data.efficiency({ countryKey: a.countryKey, sportKey: a.sportKey, year: a.year, coach: a.coach, camp });
   }
+  // 1年ごとの流れ(2026-12-09)。画面が1年ずつ流すための記録で、計算には使わない
+  let gamesByYear = null;
+  function gamesIn(year) {
+    if (!gamesByYear) {
+      gamesByYear = {};
+      for (const e of MD_DATA.editions.editions) if (e.year !== 1906) (gamesByYear[e.year] = gamesByYear[e.year] || []).push(e);
+    }
+    return gamesByYear[year] || [];
+  }
+  function yearNotes(s) {
+    const a = s.a, notes = [];
+    if (a.year === 1914 || a.year === 1939) notes.push({ t: "war" });
+    for (const e of gamesIn(a.year)) {
+      notes.push({ t: "games", season: e.season, cancelled: !!e.cancelled,
+        absent: !e.cancelled && !MD.data.participates(a.countryKey, e),
+        mine: !e.cancelled && !!a.kindKey && editionKinds(e).has(a.kindKey) });
+    }
+    return notes;
+  }
   function advance(s, years) {
     const a = s.a;
     for (let i = 0; i < years; i++) {
       a.year++; a.age++;
+      const entry = { year: a.year, age: a.age, h: MD.growth.height(a), notes: yearNotes(s) };
+      s.timeline.push(entry);
       MD.growth.decline(a, 1);
       let q = MD.mortality.deathProb(a);
       if (a.age < 15) q *= MD.tuning.CHILD_DEATH;
-      if (s.rng.next() < q) { die(s); return false; }
+      if (s.rng.next() < q) { entry.notes.push({ t: "death" }); die(s); return false; }
     }
     const rec = a.params[PI("回復力")];
     a.fatigue = clamp(a.fatigue - 6 * years * (1 + rec.C * rec.r / 150), 0, 100);
@@ -120,19 +141,58 @@
   // ---- 節目に入る ----
   function setNode(s, node, offer) { s.node = node; s.offer = offer || null; }
 
-  function enterSport(s, isSwitch) {
+  // 競技を始める目安の年齢(仕様 §5.3)。ピークの窓の始まり − 8 歳を 4〜18 に収める
+  function startAge(sportKey, sex) {
+    return clamp(Math.round(MD.growth.peakWindow({ sportKey, sex, type: "標準" }).W1 - 8), 4, 18);
+  }
+  const PICKS = 8, STRONG = 3;   // 候補の数と、そのうち自国が強い競技の数(2026-12-09、仮の値)
+  // opts: { all: 全部を出す, maxStart: 始める目安がこの年齢以下の区分だけ }
+  function enterSport(s, isSwitch, opts) {
     const a = s.a;
-    const list = isSwitch ? switchOptions(a, a.year) : sportOptions(a.year);
-    setNode(s, "sport", list.map(o => {
+    opts = opts || {};
+    let list = isSwitch ? switchOptions(a, a.year) : sportOptions(a.year);
+    if (opts.maxStart != null) list = list.filter(o => startAge(o.sportKey, a.sex) <= opts.maxStart);
+    const full = list.length;
+    if (!opts.all && list.length > PICKS) {
+      const share = o => MD.data.share(o.sportKey, a.countryKey);
+      const strong = list.filter(o => "SAB".includes(MD.data.tier(o.sportKey, a.countryKey)))
+        .sort((x, y) => share(y) - share(x)).slice(0, STRONG);
+      const rest = list.filter(o => !strong.includes(o)), pick = [];
+      while (strong.length + pick.length < PICKS && rest.length) pick.push(rest.splice(s.rng.int(rest.length), 1)[0]);
+      list = strong.concat(pick);
+    }
+    const offer = list.map(o => {
       const tier = MD.data.tier(o.sportKey, a.countryKey);
       const wf = MD.data.womenFrom(o.sportKey);
       const notes = [];
       if (TIER_WORD[tier]) notes.push("自国は" + TIER_WORD[tier] + "。");
+      if (!isSwitch && a.age > startAge(o.sportKey, a.sex) + 3) notes.push("始めるには少し遅い。");
       if (a.sex !== "M" && (wf == null || wf > a.year + 8)) notes.push("女子種目がまだない時代。");
       return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join("") };
-    }));
-    s.isSwitch = isSwitch;
+    });
+    if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る（" + full + "）" });
+    setNode(s, "sport", offer);
+    s.isSwitch = isSwitch; s.sportOpts = opts;
     if (!s.offer.length) retire(s, "選べる競技がもうない");
+  }
+  // 幼少期・成長期の「競技を始める」で選べる区分(始める目安が今の年齢 + 3 以下)
+  const earlyMax = a => a.age + 3;
+  function earlyList(a) { return sportOptions(a.year).filter(o => startAge(o.sportKey, a.sex) <= earlyMax(a)); }
+
+  // 親が競技をすすめる出来事(2026-12-09、仮の値は MD.tuning.PARENT)
+  const TIER_W = { S: 4, A: 3, B: 2, C: 1.5, D: 1 };
+  function parentPick(s) {
+    const a = s.a;
+    const okSex = o => { const wf = MD.data.womenFrom(o.sportKey); return a.sex === "M" || (wf != null && wf <= a.year + 15); };
+    const all = sportOptions(a.year).filter(okSex);
+    // 始める目安が 9 歳以下の区分。その時代に無ければ 12 歳以下まで広げる
+    let pool = all.filter(o => startAge(o.sportKey, a.sex) <= 9);
+    if (!pool.length) pool = all.filter(o => startAge(o.sportKey, a.sex) <= 12);
+    if (!pool.length) return null;
+    const w = pool.map(o => TIER_W[MD.data.tier(o.sportKey, a.countryKey)]);
+    let r = s.rng.next() * w.reduce((x, y) => x + y, 0), i = 0;
+    for (; i < pool.length - 1; i++) { r -= w[i]; if (r <= 0) break; }
+    return pool[i];
   }
 
   function setSport(s, sportKey, kindKey) {
@@ -146,6 +206,7 @@
       a.spec = clamp(0.12 - Math.max(0, a.age - (w.W1 - 8)) * 0.01, 0.03, 0.12);
     }
     a.sports = (a.sports || []).concat(kindKey);
+    if (s.startedAt == null) s.startedAt = a.age;
     s.games = nextGames(a, a.year);
     s.trainInCycle = 0;
     enterTrain(s);
@@ -272,6 +333,7 @@
   // ---- 世界大会 ----
   function enterGames(s) {
     const a = s.a, g = s.games;
+    if (g.year > a.year && !advance(s, g.year - a.year)) return;   // 1年ごとの流れを途切れさせない
     a.year = g.year; a.age = g.year - a.birth;
     s.cycle++;
     const gate = MD.judge.gates(a, g);
@@ -366,7 +428,7 @@
   function start(rng, opts) {
     opts = opts || {};
     const s = { rng, opts, a: newLifeAthlete(rng, opts), node: "birth", rerolls: 3, games: null, log: [], done: false,
-      cycle: 0, trainInCycle: 0, offer: null };
+      cycle: 0, trainInCycle: 0, offer: null, timeline: [], startedAt: null };
     setNode(s, "birth", null);
     return s;
   }
@@ -388,7 +450,11 @@
       { id: "live", label: "この人生を生きる", note: "幼少期へ進む" },
       { id: "reroll", label: "引き直す（あと" + s.rerolls + "回）", note: "国・時代・性別・体格がまとめて変わる", disabled: s.rerolls <= 0 },
     ];
-    if (FIXED[s.node]) return FIXED[s.node];
+    if (FIXED[s.node]) {
+      if ((s.node === "child" || s.node === "growthA") && earlyList(s.a).length)
+        return FIXED[s.node].concat({ id: "early", label: "競技を始める", note: "早く始めるほど有利な競技を、いま選ぶ" });
+      return FIXED[s.node];
+    }
     return (s.offer && s.offer.length) ? s.offer : [{ id: "end", label: "おわり", note: "" }];
   }
 
@@ -402,18 +468,41 @@
     switch (s.node) {
       case "birth":
         if (id === "reroll") { s.rerolls--; s.a = newLifeAthlete(s.rng, s.opts); return s; }
-        if (advance(s, 5)) setNode(s, "child");
+        {
+          const P = MD.tuning.PARENT;
+          if (s.rng.next() < P.p) {
+            const age = P.ageFrom + s.rng.int(P.ageTo - P.ageFrom + 1);
+            if (!advance(s, age)) return s;
+            const o = parentPick(s);
+            if (o) {
+              s.parentKind = o;
+              setNode(s, "parent", [{ id: "parent:yes", label: "習う", note: kindJa(o.kindKey) + "を始める" },
+                { id: "parent:no", label: "断る", note: "競技は、あとで自分で選ぶ" }]);
+              return s;
+            }
+          }
+          if (advance(s, 5 - s.a.age)) setNode(s, "child");
+        }
+        return s;
+      case "parent":
+        if (id === "parent:yes") { s.isSwitch = false; setSport(s, s.parentKind.sportKey, s.parentKind.kindKey); return s; }
+        if (advance(s, 5 - a.age)) setNode(s, "child");
         return s;
       case "child":
+        if (id === "early") { enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
         if (id === "child:play") g(allFocus(0.6), 1, 2);
         if (id === "child:music") g(focusOf({ リズム感覚: 1, 美的感覚: 1, 柔軟性: 0.8 }), 1, 2);
         if (id === "child:school") { g(focusOf({ 心肺持久力: 1, 平衡感覚: 1, 筋持久力: 0.6 }), 1, 2); MD.growth.addTag(a, "水感覚", 0.6); MD.growth.addTag(a, "雪氷感覚", 0.6); }
         if (advance(s, 5)) {
-          if (s.rng.next() < 0.25) a.finalH = Math.round((a.finalH + 3 + s.rng.next() * 4) * 10) / 10;   // 急に背が伸びる
+          if (s.rng.next() < 0.25) {   // 急に背が伸びる
+            a.finalH = Math.round((a.finalH + 3 + s.rng.next() * 4) * 10) / 10;
+            s.timeline[s.timeline.length - 1].notes.push({ t: "spurt" });
+          }
           setNode(s, "growthA");
         }
         return s;
       case "growthA":
+        if (id === "early") { enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
         if (id === "ga:run") g(focusOf({ 瞬発力: 1, スピード: 1, 敏捷性: 0.8 }), 1.1, 2);
         if (id === "ga:mat") g(focusOf({ 柔軟性: 1, 体幹: 1, 平衡感覚: 0.8 }), 1.1, 2);
         if (id === "ga:ball") g(focusOf({ 器用さ: 1, 動体視力: 1, 敏捷性: 0.7 }), 1.1, 2);
@@ -426,6 +515,8 @@
         enterSport(s, false);
         return s;
       case "sport": {
+        // 「ほかの競技を見る」は節目に数えない
+        if (id === "sport:more") { s.nodes--; enterSport(s, s.isSwitch, Object.assign({}, s.sportOpts, { all: true })); return s; }
         const [sk, kk] = id.slice(6).split("|");
         setSport(s, sk, kk);
         return s;
@@ -445,5 +536,5 @@
     }
   }
 
-  MD.life = { start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, BIRTH_FROM, BIRTH_TO };
+  MD.life = { start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
 })(window.MD);

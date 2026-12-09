@@ -58,7 +58,22 @@
         const best = bestOption(a, MD.life.sportOptions(a.birth + 12), a.birth + 12);
         return !best || best.v < 70 ? "reroll" : "live";
       }
+      case "parent": {
+        const v = value(a, s.parentKind, a.year);
+        return v != null && v >= 70 ? "parent:yes" : "parent:no";
+      }
+      case "child":
+      case "growthA": {
+        // 早く始める区分に、12 歳で選べる区分より良いものがあれば「競技を始める」
+        if (has(cs, "early")) {
+          const e = bestOption(a, MD.life.earlyList(a), a.year);
+          const later = bestOption(a, MD.life.sportOptions(a.birth + 12), a.birth + 12);
+          if (e && (!later || e.v >= later.v)) return "early";
+        }
+        return cs[0].id;
+      }
       case "sport": {
+        if (has(cs, "sport:more")) return "sport:more";   // 上手な遊び方は全部を見てから選ぶ
         const best = bestOption(a, cs.map(c => { const [sportKey, kindKey] = c.id.slice(6).split("|"); return { sportKey, kindKey, id: c.id }; }), a.year);
         return best ? best.o.id : cs[0].id;
       }
