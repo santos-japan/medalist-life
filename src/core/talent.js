@@ -90,10 +90,11 @@
   const has = (a, k) => (a.specials || []).includes(k);
   const envPoint = (a, camp) => 0.4 + gdpNorm(a) + (a.coach ? 0.5 : 0) + (a.funds >= 50 ? 0.4 : 0) + (a.pro ? 0.7 : 0) + (camp ? 0.6 : 0);
   // 練習の1年のあとに呼ぶ。身についたスキルを返す(無ければ null)
-  function tryGain(a, rng, camp) {
+  // frac: 1回の練習が1年の何割か(3か月ごとなら 1/4)
+  function tryGain(a, rng, camp, frac = 1) {
     if (!a.sportKey || !a.kindKey || a.age < 12) return null;
     const cand = LIST.filter(x => !has(a, x.key) && x.cond(a, camp));
-    if (!cand.length || rng.next() >= T.base * envPoint(a, camp)) return null;
+    if (!cand.length || rng.next() >= T.base * envPoint(a, camp) * frac) return null;
     const ws = cand.map(x => x.w(a, camp));
     let r = rng.next() * ws.reduce((x, y) => x + y, 0), i = 0;
     for (; i < cand.length - 1; i++) { r -= ws[i]; if (r <= 0) break; }

@@ -199,7 +199,9 @@
   function trainLabel(state) {
     const left = state.games ? state.games.year - state.a.year : 0;
     // 練習が1年ごとになったので、大会まで2年の年は「強化の年」(2026-12-10)
-    return (state.cycle === 0 ? "育成期" : left >= 3 ? "オフの年" : left === 2 ? "強化の年" : "大会前年") + "(" + state.a.age + "歳)";
+    // 3か月ごとの練習(2026-12-10)。何月の練習かを見出しに出す
+    const q = state.q || 0, months = ["1〜3月", "4〜6月", "7〜9月", "10〜12月"][q] || "";
+    return (state.cycle === 0 ? "育成期" : left >= 3 ? "オフの年" : left === 2 ? "強化の年" : "大会前年") + "(" + state.a.age + "歳・" + months + ")";
   }
   // 画面の文に「実は…」の豆知識(src/ui/tips.js)を添える
   function screen(state, ctx) {
@@ -285,7 +287,7 @@
         }
         // 身についたスペシャルスキル(2026-12-10)
         if (state.newSpecial) body.push("スペシャルスキル「" + state.newSpecial.name + "」を身につけた。" + state.newSpecial.effect + "。");
-        body.push("この" + (state.step === 1 ? "1年" : state.step + "年間") + "、何に力を入れよう。");
+        body.push("この3か月、何に力を入れよう。");
         return out(trainLabel(state), title, body);
       }
       case "injury":

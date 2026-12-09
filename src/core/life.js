@@ -169,13 +169,13 @@
     s.log.push({ year: s.a.year, text: "死去" });
     toResult(s);
   }
-  function maybeInjury(s, F) {
+  function maybeInjury(s, F, frac = 1) {
     const a = s.a, t = a.params[PI("頑丈さ")];
     // 疲れの効き方: 疲れが少ないときはほとんど起きず、たまるほど急に増える(2026-12-09 サトシさん「疲れていないのに故障が多い」。
     // 前は 0.5 + 疲れ/60 で、ケガの9割が疲れ30未満から起きていた)。0→0.1、30→0.4、60→1.1、90→2.1
     const tired = 0.1 + Math.pow(a.fatigue / 60, 1.7);
     const p = 0.04 * F * F * tired * (1.2 - t.C * t.r / 100) * (1 - MD.growth.lv(a, "自己管理") / 5 * 0.5) * (MD.special.has(a, "trainer") ? 0.6 : 1);
-    if (s.rng.next() < p) { a.injured = true; a.spec *= 0.93; return true; }
+    if (s.rng.next() < p * frac) { a.injured = true; a.spec *= 0.93; return true; }
     return false;
   }
   const allFocus = v => Object.fromEntries(MD.PARAMS.map((_, i) => [i, v]));
@@ -463,8 +463,12 @@
     return out;
   }
 
+  // 練習は3か月ごと(1年に4回。2026-12-10 サトシさん「1歳4イベントくらいないと、より運ゲーになってしまう」)。
+  // 1回の練習は、1年分の練習をした結果の 1/4 だけ反映する(能力・スキル・専門・疲れ・資金)。ケガとスペシャルスキルの起きやすさも 1/4
+  const quarterOf = s => s.q || 0;
   function doTraining(s, id) {
-    const a = s.a, st = s.step, sf = x => sportFocus(a, x);
+    const a = s.a, st = s.step, sf = x => sportFocus(a, x), frac = 1 / MD.tuning.QUARTERS;
+    const before = { r: a.params.map(p => p.r), tags: Object.assign({}, a.tags), spec: a.spec, fatigue: a.fatigue, funds: a.funds };
     let F = 1;
     switch (id) {
       case "hard": F = 1.6; grow(s, { focus: sf(1.2), F, years: st }); a.fatigue += 28; break;
@@ -498,18 +502,30 @@
         grow(s, { focus: {}, F: 1, years: st, tagGain: 1, tagPick: t, only: true }); MD.growth.addTag(a, t, 0.5); a.fatigue += 12;
       }
     }
+    // 1年分の変化の 1/4 だけ残す
+    const mix = (x0, x1) => x0 + (x1 - x0) * frac;
+    a.params.forEach((p, i) => { p.r = mix(before.r[i], p.r); });
+    for (const t in a.tags) a.tags[t] = mix(before.tags[t] || 0, a.tags[t]);
+    a.spec = mix(before.spec, a.spec); a.fatigue = mix(before.fatigue, a.fatigue); a.funds = mix(before.funds, a.funds);
     a.fatigue = clamp(a.fatigue, 0, 100);
     a.funds = Math.max(0, a.funds);
-    const hurt = maybeInjury(s, F);
+    const hurt = maybeInjury(s, F, frac);
     // スペシャルスキル(環境がよいほど身につきやすい。2026-12-10)
-    s.newSpecial = MD.special.tryGain(a, s.rng, id === "camp");
+    s.newSpecial = MD.special.tryGain(a, s.rng, id === "camp", frac);
     if (s.newSpecial) s.log.push({ year: a.year, text: "スペシャルスキル " + s.newSpecial.name });
+    s.q = quarterOf(s) + 1;
+    if (s.q < MD.tuning.QUARTERS) {   // 同じ年の次の3か月へ
+      if (hurt) return setNode(s, "injury", [{ id: "next", label: "先へ進む", note: "次の節目は、治療を考えた方がよさそうだ" }]);
+      return enterTrain(s);
+    }
+    s.q = 0;
     if (!advance(s, st)) return;
     s.trainInCycle++;
     if (hurt) return setNode(s, "injury", [{ id: "next", label: "先へ進む", note: "次の節目は、治療を考えた方がよさそうだ" }]);
     afterTrain(s);
   }
   function afterTrain(s) {
+    if (quarterOf(s) > 0) return enterTrain(s);   // 年の途中(3か月ごとの練習の途中)
     if (s.games && s.a.year >= s.games.year) return enterGames(s);
     enterTrain(s);
   }
