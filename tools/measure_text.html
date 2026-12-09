@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>画面に入る文の長さ</title>
+<style>body{font-family:sans-serif;margin:16px}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}</style></head>
+<body>
+<h1>画面に入る文の長さ(ローカル用。公開物ではない)</h1>
+<p id="summary">計算中…</p>
+<table id="t"></table>
+<script src="../data/game/js/editions.js"></script> <script src="../data/game/js/sports.js"></script> <script src="../data/game/js/strength.js"></script> <script src="../data/game/js/env.js"></script> <script src="../data/game/js/countriesJa.js"></script> <script src="../src/core/ns.js"></script> <script src="../src/core/rng.js"></script> <script src="../src/core/defs.js"></script> <script src="../src/core/data.js"></script> <script src="../src/core/tuning.js"></script> <script src="../src/core/growth.js"></script> <script src="../src/core/score.js"></script> <script src="../src/core/judge.js"></script> <script src="../src/core/transfer.js"></script> <script src="../src/core/mortality.js"></script> <script src="../src/core/life.js"></script> <script src="../src/sim/policies.js"></script> <script src="../src/sim/simulate.js"></script> <script src="../src/ui/names.js"></script> <script src="../src/ui/status.js"></script> <script src="../src/ui/text.js"></script> 
+<script>
+// 300 人生を「でたらめ」と「上手」で半分ずつ遊び、画面に出る文を全部集めて、字数と 16px での幅を測る
+(function () {
+  window.onerror = m => { document.getElementById("summary").textContent = "ERR " + m; };
+  const groups = {};
+  const add = (g, t) => { if (t) (groups[g] = groups[g] || new Set()).add(String(t)); };
+  for (const [k, c] of Object.entries(MD_DATA.countriesJa)) { add("国名", c.ja); c.era.forEach(e => add("国名", e[2])); }
+  const kinds = new Set(Object.values(MD_DATA.sports.eventKinds));
+  kinds.forEach(k => add("競技(区分)の名前", MD.life.kindJa(k)));
+  const ctx = { name: { first: "Aleksandra", last: "Wojciechowska", full: "Aleksandra Wojciechowska" }, rng: MD.makeRng(1) };
+  for (let i = 0; i < 300; i++) {
+    const s = MD.life.start(MD.makeRng(10000 + i)), prng = MD.makeRng(i);
+    let k = 0;
+    while (!s.done && k++ < 200) {
+      const t = MD.text.screen(s, ctx);
+      add("小見出し", t.label); add(t.article ? "記事の見出し" : "見出し(普通の文)", t.title); t.body.forEach(b => add("本文の1文", b));
+      const cs = MD.life.choices(s);
+      cs.forEach(c => { add("選択肢の文字", c.label); add("選択肢の補足", c.note); });
+      const ok = cs.filter(c => !c.disabled), before = s.timeline.length;
+      MD.life.choose(s, i % 2 ? MD.policies.good(ok, s, prng) : prng.pick(ok).id);
+      for (let j = before; j < s.timeline.length; j++) add("1年の文", MD.text.yearLine(s.timeline[j], s.timeline[j - 1] || null, s, ctx));
+    }
+    const t = MD.text.screen(s, ctx); add("小見出し", t.label); add("記事の見出し", t.title); t.body.forEach(b => add("本文の1文", b));
+    if (s.a.died) { const o = MD.text.obituary(s, ctx); add("記事の見出し", o.title); o.body.forEach(b => add("本文の1文", b)); }
+  }
+  const cv = document.createElement("canvas").getContext("2d"); cv.font = "16px sans-serif";
+  const rows = Object.entries(groups).map(([g, set]) => {
+    const arr = [...set].sort((a, b) => cv.measureText(b).width - cv.measureText(a).width);
+    const chars = Math.max(...arr.map(x => [...x].length));
+    return "<tr><td>" + g + "</td><td>" + arr.length + "</td><td>" + chars + "</td><td>" + Math.round(cv.measureText(arr[0]).width) + "</td><td>" + arr[0] + "</td></tr>";
+  });
+  document.getElementById("t").innerHTML = "<tr><th>欄</th><th>種類</th><th>最大の字数</th><th>最大の幅(16px)</th><th>いちばん長い文</th></tr>" + rows.join("");
+  document.getElementById("summary").textContent = "完了";
+})();
+</script>
+</body></html>
