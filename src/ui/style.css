@@ -74,3 +74,9 @@
 @media (prefers-reduced-motion: reduce) {
   .md-app .md-open-line, .md-app .md-open-sub, .md-app .md-open-btns { animation: none; }
 }
+
+/* 遊び方の見出し */
+.md-app .md-help-h { margin: 24px 0 8px; padding-bottom: 4px; font-size: 16px; border-bottom: 1px solid var(--sub); }
+.md-app .md-help ul { margin: 0; }
+.md-app .md-help li { margin-bottom: 8px; }
+.md-app .md-help-close { margin-top: 24px; }

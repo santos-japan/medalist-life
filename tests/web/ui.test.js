@@ -276,3 +276,12 @@ test("状態の欄: スキルは能力の表より上に出る", () => {
   ok(tags && table, "両方ある");
   ok(tags.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING, "スキルが先"); root.remove();
 });
+
+test("遊び方: 見出しで分かれ、最後はシェアの話", () => {
+  const root = document.createElement("div"); document.body.appendChild(root);
+  MD.app.mount(root, { seed: 3, instant: true });
+  const hs = [...root.querySelectorAll(".md-help-h")].map(h => h.textContent);
+  ok(hs.length >= 4, hs.join("・")); eq(hs[hs.length - 1], "一生が終わったら");
+  const lis = root.querySelectorAll(".md-help li");
+  ok(/SNSでシェア/.test(lis[lis.length - 1].textContent), lis[lis.length - 1].textContent); root.remove();
+});
