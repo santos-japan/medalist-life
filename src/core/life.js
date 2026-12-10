@@ -406,6 +406,11 @@
     // 大会までの練習は1年ごとに選ぶ(2026-12-10 サトシさん「大会前の成長タームをもっと細かく育成できるように。50上限は一旦無視」)。
     // 前は25歳まで2年刻み、それより上と節目の多い人生は1〜2回にまとめていた
     s.step = 1;
+    // 時代の報せ(2026-12-10): 練習の年の最初(1〜3月)に、その年・国・競技に合う年表の出来事を届ける
+    if (!noEvent && !(s.q || 0) && !a.injured && MD.events && MD.events.chronicleRow) {
+      const row = MD.events.chronicleRow(s);
+      if (row) { s.evKey = "chronicle"; s.evRow = row; s.evNext = "train"; setNode(s, "event", MD.events.byKey.chronicle.choices(s)); return; }
+    }
     if (!noEvent && tryEvent(s, "train", "train")) return;
     setNode(s, "train", trainingChoices(s, yearsLeft <= 2));
   }
@@ -551,8 +556,9 @@
     const a = s.a, key = s.evKey;
     MD.events.apply(s, id, evHelpers);
     a.funds = Math.max(0, a.funds); a.fatigue = clamp(a.fatigue, 0, 100);
-    a.events++;
-    s.evHistory.push(key); s.evLog.push({ key, year: a.year });
+    // 時代の報せは、ふつうの出来事の数(上限・同じ出来事の回数)に数えない
+    if (key !== "chronicle") { a.events++; s.evHistory.push(key); }
+    s.evLog.push({ key, year: a.year });
     const next = s.evNext;
     s.evKey = null; s.evNext = null;
     if (next === "train") return enterTrain(s, true);

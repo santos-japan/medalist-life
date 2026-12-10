@@ -181,5 +181,66 @@
     if (ev) ev.apply(s, o, h);
   }
 
-  MD.events = { list, byKey, pick, apply, NEXT };
+  // ---- 時代の報せ(2026-12-10 サトシさん「政治・制度、技術革新、スポーツ史の順で進めて」) ----
+  // 他のAIが集めた年表(data/game/history.json。作り方は tools/prep/build_history_events.py)から、
+  // その年・その国・その競技に合うものを、練習の年の最初(1〜3月)に報せとして出す。選択は2つ。効果は小さい仮の値
+  const H = () => (window.MD_DATA && window.MD_DATA.history) || [];
+  const POLITICS_STOP = ["大会中止・戦争", "参加禁止・除外", "ボイコット・不参加"];
+  const wTag = (a, name, v) => MD.growth.addTag(a, name, v);
+  // 報せの1行: 競技・国・時期が合うものから、合い方の強さで重みを付けて1つ選ぶ。出したものは s.chronSeen に入れ、1人生に1回
+  function chronicleRow(s) {
+    const a = s.a, h = H();
+    if (!a.sportKey || a.age < 12 || !h.length) return null;
+    const seen = s.chronSeen || (s.chronSeen = new Set()), c = MD.data.country(a.countryKey), mine = c ? c.nocs : [];
+    const cand = [], w = [];
+    h.forEach((r, i) => {
+      if (seen.has(i) || a.year < r.y || a.year > r.y2 + 1) return;
+      const sp = r.sp === "ALL" ? 1 : r.sp.includes(a.sportKey) ? 3 : 0;
+      if (!sp) return;
+      let cw = 1;
+      if (r.n.length) { if (!r.n.some(n => mine.includes(n))) return; cw = 3; }   // 国を挙げた報せは、自分の国が入っているときだけ
+      cand.push(i); w.push(sp * cw * (r.cf === "high" ? 1 : 0.6));
+    });
+    if (!cand.length) return null;
+    const total = w.reduce((x, y) => x + y, 0), top = Math.max(...w);
+    if (s.rng.next() >= (top >= 3 ? 0.9 : 0.5)) return null;   // 自分に近い報せは、ほぼ必ず届く
+    let r = s.rng.next() * total, j = 0;
+    for (; j < cand.length - 1; j++) { r -= w[j]; if (r <= 0) break; }
+    seen.add(cand[j]);
+    return h[cand[j]];
+  }
+  // 種類ごとの2つの選択(ラベル・予告・効果)
+  function chronicleChoices(r, s) {
+    if (r.k === "politics" && POLITICS_STOP.includes(r.c))
+      return [["a", "それでも次の大会を目指す", "本番集中力が伸びる。疲れがたまる"], ["b", "気持ちを切り替えて体を休める", "疲れが抜ける。自己管理が伸びる"]];
+    if (r.k === "politics" && (r.c === "国家育成制度" || r.c.startsWith("資金制度")))
+      return [["a", "制度を活用する", "成長の効率が少し上がる。資金が増える"], ["b", "自分のやり方を続ける", "自己管理が伸びる"]];
+    if (r.k === "politics" && r.c.startsWith("アマチュア"))
+      return [["a", "新しい時代の働き方を調べる", "勝負勘が伸びる"], ["b", "競技に集中する", "本番集中力が伸びる"]];
+    if (r.k === "politics") return [["a", "歴史を胸に刻む", "度胸が伸びる"], ["b", "目の前の練習に集中する", "本番集中力が伸びる"]];
+    if (r.k === "technology" && r.fx === "規制でリセット")
+      return [["a", "新しい規則に合わせてやり直す", "専門技術が少し下がるが、技術習得力が伸びる"], ["b", "今までのやり方を貫く", "何も変わらない"]];
+    if (r.k === "technology")
+      return [["a", "新しい技術を取り入れる", (r.fx === "先行国優位" ? "豊かな国ほど、成長の効率が大きく上がる" : "成長の効率が少し上がる") + "。資金を使う"], ["b", "今の道具で続ける", "自己管理が伸びる"]];
+    return [["a", "競技の歴史を学ぶ", "技術習得力が伸びる"], ["b", "練習に打ち込む", "専門技術が少し伸びる"]];
+  }
+  function chronicleApply(r, o, s) {
+    const a = s.a;
+    if (r.k === "politics" && POLITICS_STOP.includes(r.c)) {
+      if (o === "a") { wTag(a, "本番集中力", 0.3); a.fatigue += 5; } else { a.fatigue -= 15; wTag(a, "自己管理", 0.3); }
+    } else if (r.k === "politics" && (r.c === "国家育成制度" || r.c.startsWith("資金制度"))) {
+      if (o === "a") { boost(a, 1.04); a.funds += 10; } else wTag(a, "自己管理", 0.3);
+    } else if (r.k === "politics" && r.c.startsWith("アマチュア")) wTag(a, o === "a" ? "勝負勘" : "本番集中力", 0.3);
+    else if (r.k === "politics") wTag(a, o === "a" ? "度胸" : "本番集中力", 0.3);
+    else if (r.k === "technology" && r.fx === "規制でリセット") { if (o === "a") { a.spec *= 0.97; wTag(a, "技術習得力", 0.4); } }
+    else if (r.k === "technology") {
+      if (o === "a") { boost(a, r.fx === "先行国優位" ? (gdpNorm(s) >= 0.5 ? 1.05 : 1.01) : 1.03); a.funds -= 10; } else wTag(a, "自己管理", 0.2);
+    } else if (o === "a") wTag(a, "技術習得力", 0.3); else a.spec = Math.min(0.995, a.spec + 0.01);
+  }
+  // 出来事の仕組みに乗せる(ふつうの抽選には入らない: at が空。出すのは life.js の練習の年の最初)
+  byKey.chronicle = { key: "chronicle", at: [], cond: () => false, w: () => 0,
+    choices: s => ch("chronicle", chronicleChoices(s.evRow, s)),
+    apply: (s, o) => chronicleApply(s.evRow, o, s) };
+
+  MD.events = { list, byKey, pick, apply, NEXT, chronicleRow };
 })(window.MD);

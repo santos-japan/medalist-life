@@ -121,6 +121,8 @@
 - 競技の欄 `sport_keys`：ゲームの競技の key（複数は ;）。競技を問わないものは `ALL`（54行）。「男子」「女子」は消した。
 - 国の欄 `nocs`：ゲームに在る国の記号だけ。ゲームに無い記号（`ALL`・`EUA`・`OAR`・`IOP`）は `nocs_special`、「他」「等」「か国」を含む行は `nocs_partial=1`（4行）。完全なリストではない。
 - 文の欄 `title_game`・`text_game`：「五輪」「オリンピック」を「世界大会」に、「（開催都市名）＋大会」を「（年）の世界大会」に直した。直しきれず開催都市名などが残る12行は `needs_review=1`（ゲームの文に使う前に目で見て直す）。
+- 本文 `text_game` は説明文だけ（画面に出す）。作る人向けの注意書きは `design_note` に分けた（画面に出さない）。開催都市名が残った12行は書き直し文を用意し（`OVERRIDES`）、いまは `needs_review=1` が0行。
+- ゲームが読む形：同じ手順で `data/game/history.json`（262行）を作り、`python -m tools.prep.build_js` が `data/game/js/history.js` にする。画面の「時代の報せ」（`src/core/events.js`）がこれを読む。
 - 使い方の注意：ゲームの文に使うときは、`title_game`・`text_game` を使い、`needs_review=1` の行は書き直す。信頼度 `confidence` が low の行は、補正を弱めるか使わない。
 
 ## 残るギャップ（2026-12-03 時点）

@@ -126,6 +126,8 @@
   // 出来事29種の文(段階4)。[見出し, 本文, 記事か]。記事風は見出し + 3文、ほかは「あなた」の文
   const old = s => s.a.year < 1950;
   const EVENTS = {
+    // 時代の報せ(2026-12-10): 年表の説明文を文ごとに出す(3文まで)
+    chronicle: s => [s.evRow.t, s.evRow.x.split("。").filter(Boolean).slice(0, 3).map(t => t + "。")],
     coach: () => ["評判の指導者が、あなたの練習を見に来た。", ["「うちに来ないか」", "教わる相手が変われば、伸び方も変わる。"]],
     elite: () => ["強化チームから声がかかった。", ["国内の有望な選手が集まるチームだ。", "環境はよくなる。そのぶん、競争も厳しい。"]],
     abroad: s => ["海外の名門クラブから、誘いの手紙が届いた。", [old(s) ? "船で何週間もかかる、長い旅になる。" : "言葉も食べ物も違う土地での暮らしになる。", "世界の一流と、毎日練習できる場所だ。"]],
@@ -268,6 +270,8 @@
       case "event": {
         const [title, body, article] = (EVENTS[state.evKey] || EVENTS.family)(state, ctx);
         const label = eventLabel(state);
+        // 時代の報せ(年表の出来事)は、見出しで区別する(2026-12-10)
+        if (state.evKey === "chronicle") return out("時代の報せ(" + a.age + "歳・" + kidMonths(state) + ")", title, [state.games ? "次の世界大会は" + state.games.year + "年。あと" + (state.games.year - a.year) + "年です。" : ""].concat(body));
         if (label) return out(label, title, body, article);
         if (article) return out(trainLabel(state), title, body, true);
         const left = state.games ? state.games.year - a.year : 0;

@@ -11,7 +11,7 @@ from tools.prep.common import GAME
 CORE = {"editions": "editions.json", "sports": "sports.json",
         "strength": "country_strength.json", "env": "country_env.json",
         "countriesJa": "countries_ja.json", "eventJa": "event_ja.json",
-        "climate": "climate.json", "sportAges": "sport_ages.json"}
+        "climate": "climate.json", "sportAges": "sport_ages.json", "history": "history.json"}
 HEAD = "window.MD_DATA=window.MD_DATA||{};"
 
 

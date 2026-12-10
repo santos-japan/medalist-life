@@ -111,3 +111,44 @@
     ok(line, "画面が作れる");
   });
 })();
+
+// 時代の報せ(年表の出来事。2026-12-10 サトシさん「政治・制度、技術革新、スポーツ史の順で」)
+(function () {
+  const ctx = { name: { first: "太郎", last: "山田", full: "山田太郎" }, rng: MD.makeRng(1) };
+  const start = (seed, country, birth, sport, kind, year) => {
+    const s = MD.life.start(MD.makeRng(seed), { birth, countryKey: country }), a = s.a;
+    a.sportKey = sport; a.kindKey = kind; a.year = year; a.age = year - birth;
+    s.games = MD_DATA.editions.editions.find(e => e.year > year && e.season === "Summer");
+    return s;
+  };
+  test("時代の報せ: データが入っている(262行・競技は ALL か実在の競技・禁止の言葉なし)", () => {
+    const h = MD_DATA.history, keys = new Set(MD_DATA.sports.sports.map(x => x.key));
+    eq(h.length, 262);
+    h.forEach(r => ok(r.sp === "ALL" || r.sp.every(k => keys.has(k)), r.t));
+    h.forEach(r => ok(!/オリンピ|五輪/.test(r.t + r.x), "禁止の言葉 " + r.t));
+  });
+  test("時代の報せ: 1人生に同じものは1回だけ", () => {
+    const s = start(51, "usa", 1962, "Athletics", "athletics_sprint", 1980);
+    const got = [];
+    for (let i = 0; i < 200; i++) { const r = MD.events.chronicleRow(s); if (r) got.push(r.t); s.a.year = 1976 + (i % 8); }
+    ok(got.length > 0 && new Set(got).size === got.length, got.length + " / " + new Set(got).size);
+  });
+  test("時代の報せ: 国を挙げた報せは、その国の人にだけ届く(1980年のボイコットは米国の人に届き、ガーナの人には届かない)", () => {
+    const titles = country => { const out = new Set(); for (let i = 0; i < 60; i++) { const s = start(300 + i, country, 1962, "Athletics", "athletics_sprint", 1980); const r = MD.events.chronicleRow(s); if (r) out.add(r.t); } return [...out]; };
+    ok(titles("usa").some(t => /ボイコット|不参加/.test(t)), "米国で届かなかった: " + titles("usa").join("/"));
+    ok(!titles("ghana").some(t => /ボイコット|不参加/.test(t)), "ガーナに届いた");
+  });
+  test("時代の報せ: 練習の画面に出て、選ぶと進み、出来事の数には数えない", () => {
+    for (let i = 0; i < 80; i++) {
+      const s = start(500 + i, "usa", 1962, "Athletics", "athletics_sprint", 1980); s.q = 0; s.trainInCycle = 1; s.cycle = 1;
+      MD.life.enterTrain(s);
+      if (s.evKey !== "chronicle") continue;
+      const scr = MD.text.screen(s, ctx), ev0 = s.a.events;
+      ok(scr.title && scr.body.length > 0 && !/オリンピ|五輪/.test(scr.title + scr.body.join("")), scr.title);
+      const cs = MD.life.choices(s); ok(cs.length === 2 && cs.every(c => /^ev:chronicle:[ab]$/.test(c.id) && c.note), JSON.stringify(cs));
+      MD.life.choose(s, cs[0].id);
+      eq(s.a.events, ev0); eq(s.node, "train"); return;
+    }
+    ok(false, "時代の報せが出なかった");
+  });
+})();

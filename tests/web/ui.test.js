@@ -109,7 +109,7 @@
       const s = MD.life.start(MD.makeRng(20000 + i)), prng = MD.makeRng(i), ctx = { name: NAME, rng: MD.makeRng(i) };
       let k = 0;
       while (!s.done && k++ < 400) {
-        if (s.node === "event" && !seen[s.evKey]) seen[s.evKey] = MD.text.screen(s, ctx);
+        if (s.node === "event" && s.evKey !== "chronicle" && !seen[s.evKey]) seen[s.evKey] = MD.text.screen(s, ctx);   // 時代の報せ(chronicle)は別のテストで見る
         const cs = MD.life.choices(s).filter(c => !c.disabled && c.id !== "back");
         MD.life.choose(s, i % 2 ? MD.policies.good(cs, s, prng) : prng.pick(cs).id);
       }
