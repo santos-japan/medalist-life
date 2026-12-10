@@ -137,7 +137,8 @@
     root.innerHTML =
       // 題字(紙面その3、2026-12-09 サトシさん採用): 左の耳に「第○号」(このページで何人目の人生か)、右の耳は遊び方のボタン
       '<header class="md-head"><div class="md-ear">第<b class="md-no">1</b>号</div><span class="md-title">メダリストの一生</span>' +
-      '<button type="button" class="md-ear md-help-btn" aria-label="遊び方">遊び<b>方</b></button></header>' +
+      '<div class="md-head-r"><button type="button" class="md-ear md-zoom" aria-label="字の大きさを変える。いまは標準">字<b>標準</b></button>' +
+      '<button type="button" class="md-ear md-help-btn" aria-label="遊び方">遊び<b>方</b></button></div></header>' +
       // 日付・年表の帯・要点の帯は md-top にまとめ、スマホでは上に貼りつける(2026-12-09 サトシさん「年表の帯も常に固定表示に」)
       '<div class="md-main"><div class="md-top"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div>' +
       // パソコンの広い画面では、年の流れ(md-log)・記事(md-story)・選択肢と状態(md-side)を段組みにする(2026-12-09 サトシさんの依頼)。
@@ -165,6 +166,17 @@
     const openWide = () => { if (wideMq && wideMq.matches) root.querySelectorAll("details.md-status").forEach(d => { d.open = true; }); };   // ほかの能力は畳む(2026-12-10 1画面に収める)
     if (wideMq && wideMq.addEventListener) wideMq.addEventListener("change", openWide);
     const open = $(".md-open"), head = $(".md-head");
+    // 字の大きさ(2026-12-10 サトシさん「自分でテキストサイズを上げるような機能を」)。押すたびに 標準→大→特大→最大。
+    // 保存はしない決まりなので、ページを開いているあいだだけ有効。大きさは html の字(rem の基準)にかける倍率 --md-zoom で変える
+    const ZOOM = [["標準", 1], ["大", 1.2], ["特大", 1.45], ["最大", 1.75]];
+    let zoomI = 0;
+    const zoomBtn = $(".md-zoom");
+    zoomBtn.addEventListener("click", () => {
+      zoomI = (zoomI + 1) % ZOOM.length;
+      document.documentElement.style.setProperty("--md-zoom", String(ZOOM[zoomI][1]));
+      zoomBtn.querySelector("b").textContent = ZOOM[zoomI][0];
+      zoomBtn.setAttribute("aria-label", "字の大きさを変える。いまは" + ZOOM[zoomI][0]);
+    });
     let started = !opts.opening;
     // 遊び方を閉じたら、始まる前ならゲームを始める
     const toggleHelp = () => {
