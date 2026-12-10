@@ -1,3 +1,5 @@
-﻿data/raw/
+# 元データは大きいので上げない。ただし、手でまとめた小さな年表(*_timeline.csv)は、別のパソコンでも使えるよう上げる(2026-12-10)
+data/raw/*
+!data/raw/*_timeline.csv
 __pycache__/
 .superpowers/

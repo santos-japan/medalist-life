@@ -98,6 +98,31 @@
   検証: 日本 1920年 27.0／1950年 9.15／2019年 0.25、スウェーデン 1800年 38.11、世界 1950年 24.7（既知の推計と整合）。
   → 1950年より前の「若年層の死亡の重さ」を国別に引ける唯一の長期系列（ただし 5歳未満のみ）。
 
+## 12. 政治・制度年表（2026-12-10 収集・検証済み）
+- `data/raw/political_institutional_timeline.csv`：51件。カテゴリ内訳：NOC変遷12／参加禁止・除外11／ボイコット9／国家育成6／プロ解禁6／大会中止3／資金制度2／その他2。confidence high48／medium3。
+- 出典・未カバー領域は `data/sources/political_institutional_timeline_notes.md`。未カバー：ボイコット参加国の完全NOCリスト、国別メダル報奨金の制度史。
+
+## 13. 技術革新年表（2026-12-10 収集・検証済み）
+- `data/raw/technology_innovation_timeline.csv`：50件（1912–2024）。カテゴリ内訳：用具26／計測・判定11／トレーニング科学6／施設3／医療・回復3／情報・映像1。confidence high41／medium7／low2。
+- 出典・資料が割れた箇所の採用判断・未カバー領域は `data/sources/technology_innovation_notes.md`。
+
+## 14. 国×競技の得意説明と補正（2026-12-10 作成・検証済み）
+- `data/derived/country_sport_affinity_explanations.csv`：311行（`country_sport_medal_share_top5.csv` の全組合せ）。理由カテゴリ、説明文、補正の方向・強さ、confidence（high72／medium133／low106）付き。
+- カテゴリ定義・出典・注意は `data/sources/country_sport_affinity_notes.md`。
+- 重要な限界：Sport単位の集計のため、ケニア／エチオピアの陸上長距離のような Event 単位の強さが埋もれる。再現には Event 単位の占有率表が別途必要。
+
+## 15. スポーツ史年表（2026-12-10 収集・検証済み）
+- `data/raw/sports_history_timeline.csv`：161行。カテゴリ内訳：五輪初実施69（全競技）／国際連盟設立38／世界選手権開始18／除外・廃止16／起源・成立8／復帰・再追加6／普及の転機4／ルール原型2。confidence high148／medium13。
+- 性別差をなくす設計（2026-12-10 本人決定）のため、女子実施史は収録対象外（CSV内に「女子」の記載なしを検証済み）。
+- 出典・作り方・未カバー領域は `data/sources/sports_history_timeline_notes.md`。
+
+## 16. ゲームで読める形の出来事の表（2026-12-10 作成）
+- `data/derived/history_events_game_ready.csv`：262行（政治51・技術50・スポーツ史161）。上の12〜15の年表3本を、同じ列にそろえ、ゲームの競技の key・国の記号（NOC）に結び、文を「世界大会」の書き方に直したもの。作り方は `python -m tools.prep.build_history_events`（99_apps/medalist-life で）。元の年表は変えていない。
+- 競技の欄 `sport_keys`：ゲームの競技の key（複数は ;）。競技を問わないものは `ALL`（54行）。「男子」「女子」は消した。
+- 国の欄 `nocs`：ゲームに在る国の記号だけ。ゲームに無い記号（`ALL`・`EUA`・`OAR`・`IOP`）は `nocs_special`、「他」「等」「か国」を含む行は `nocs_partial=1`（4行）。完全なリストではない。
+- 文の欄 `title_game`・`text_game`：「五輪」「オリンピック」を「世界大会」に、「（開催都市名）＋大会」を「（年）の世界大会」に直した。直しきれず開催都市名などが残る12行は `needs_review=1`（ゲームの文に使う前に目で見て直す）。
+- 使い方の注意：ゲームの文に使うときは、`title_game`・`text_game` を使い、`needs_review=1` の行は書き直す。信頼度 `confidence` が low の行は、補正を弱めるか使わない。
+
 ## 残るギャップ（2026-12-03 時点）
 - **1950年より前の年齢別死亡率（成人含む）が国別に無い。** 本来の本命は Human Mortality Database（1751年スウェーデン〜、約40カ国）だが、
   ダウンロードには無料登録（アカウント作成）が必要なため、今回は登録せず見送り。Human Life-Table Database も同様の手続き系。

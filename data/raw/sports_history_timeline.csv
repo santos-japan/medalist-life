@@ -1,0 +1,162 @@
+year,sport_ja,sport_en,category,title_ja,description_ja,game_relevance_ja,confidence,source_url
+1863,サッカー,Football,ルール・形式の原型成立,FA設立と初の統一ルール（Laws of the Game）,ロンドンでフットボール・アソシエーション（FA）が設立され、初の統一ルールが定められた。近代サッカーの原型成立。,この年より前は統一ルール下のサッカーは存在しない。成立直後はイングランド中心の競技として扱う,high,https://www.theifab.com/history/milestones/origins-of-the-modern-game/
+1881,体操,Gymnastics,国際連盟設立,国際体操連盟（FIG）設立,体操の国際統括団体国際体操連盟（FIG）が1881年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1882,柔道,Judo,競技の起源・成立,嘉納治五郎が講道館を創設,嘉納治五郎が東京で講道館を開き、柔術を再編した柔道が成立した。,この年より前は柔道自体が存在しないため選択不可。初期は日本国内だけの競技として扱う,high,https://old.ijf.org/history
+1886,ラグビー（15人制）,Rugby,国際連盟設立,国際ラグビー評議会（IRB、現World Rugby）設立,ラグビー（15人制）の国際統括団体国際ラグビー評議会（IRB、現World Rugby）が1886年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1891,バスケットボール,Basketball,競技の起源・成立,ネイスミスがバスケットボールを考案,米国スプリングフィールドのYMCAで、ジェームズ・ネイスミスが冬季の屋内競技としてバスケットボールを考案した。,この年より前はバスケットボール自体が存在しないため選択不可,high,https://www.olympics.com/ioc/news/massachusetts-the-unlikely-birthplace-of-basketball-and-volleyball
+1892,フィギュアスケート,Figure Skating,国際連盟設立,国際スケート連盟（ISU）設立,フィギュアスケートの国際統括団体国際スケート連盟（ISU）が1892年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1892,ローイング,Rowing,国際連盟設立,国際ローイング連盟（FISA、現World Rowing）設立,ローイングの国際統括団体国際ローイング連盟（FISA、現World Rowing）が1892年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1892,スピードスケート,Speed Skating,国際連盟設立,国際スケート連盟（ISU）設立,スピードスケートの国際統括団体国際スケート連盟（ISU）が1892年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1893,自転車,Cycling,世界選手権等の開始,トラック世界選手権開始,自転車のトラック世界選手権が1893年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://sports.smallteaser.com/world-championships
+1895,バレーボール,Volleyball,競技の起源・成立,モーガンがバレーボールを考案,米国ホルヨークのYMCAで、ウィリアム・G・モーガンがバスケットボールより穏やかな競技として「ミントネット」（後のバレーボール）を考案した。,この年より前はバレーボール自体が存在しないため選択不可,high,https://www.fivb.com/volleyball/the-game/history/
+1896,陸上,Athletics,五輪初実施,陸上の五輪初実施,1896年の大会で陸上が初めて五輪実施された。選手データでは2024年まで全31大会で実施が確認できる。,この年より前の人生では陸上を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,自転車,Cycling,五輪初実施,自転車の五輪初実施,1896年の大会で自転車が初めて五輪実施された。選手データでは2024年まで全31大会で実施が確認できる。,この年より前の人生では自転車を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,フェンシング,Fencing,五輪初実施,フェンシングの五輪初実施,1896年の大会でフェンシングが初めて五輪実施された。選手データでは2024年まで全31大会で実施が確認できる。,この年より前の人生ではフェンシングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,フィギュアスケート,Figure Skating,世界選手権等の開始,世界フィギュアスケート選手権開始,フィギュアスケートの世界フィギュアスケート選手権が1896年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,high,https://en.wikipedia.org/wiki/World_Figure_Skating_Championships
+1896,体操,Gymnastics,五輪初実施,体操の五輪初実施,1896年の大会で体操が初めて五輪実施された。選手データでは2024年まで全31大会で実施が確認できる。,この年より前の人生では体操を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,射撃,Shooting,五輪初実施,射撃の五輪初実施,1896年の大会で射撃が初めて五輪実施された。選手データでは2024年まで全29大会で実施が確認できる。,この年より前の人生では射撃を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,競泳,Swimming,五輪初実施,競泳の五輪初実施,1896年の大会で競泳が初めて五輪実施された。選手データでは2024年まで全31大会で実施が確認できる。,この年より前の人生では競泳を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,テニス,Tennis,五輪初実施,テニスの五輪初実施,1896年の大会でテニスが初めて五輪実施された。選手データでは2024年まで全18大会で実施が確認できる。,この年より前の人生ではテニスを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,ウエイトリフティング,Weightlifting,五輪初実施,ウエイトリフティングの五輪初実施,1896年の大会でウエイトリフティングが初めて五輪実施された。選手データでは2024年まで全28大会で実施が確認できる。,この年より前の人生ではウエイトリフティングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1896,レスリング,Wrestling,五輪初実施,レスリングの五輪初実施,1896年の大会でレスリングが初めて五輪実施された。選手データでは2024年まで全30大会で実施が確認できる。,この年より前の人生ではレスリングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,アーチェリー,Archery,五輪初実施,アーチェリーの五輪初実施,1900年の大会でアーチェリーが初めて五輪実施された。選手データでは2024年まで全18大会で実施が確認できる。,この年より前の人生ではアーチェリーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,バスク・ペロタ,Basque Pelota,五輪初実施,バスク・ペロタの五輪初実施,1900年の大会でバスク・ペロタが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではバスク・ペロタを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,バスク・ペロタ,Basque Pelota,五輪除外・廃止,バスク・ペロタの五輪実施終了,バスク・ペロタの五輪実施は1900年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,バスク・ペロタを選べるのは1900年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1900,クリケット,Cricket,五輪初実施,クリケットの五輪初実施,1900年の大会でクリケットが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではクリケットを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,クリケット,Cricket,五輪除外・廃止,クリケットの五輪実施終了,クリケットの五輪実施は1900年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,クリケットを選べるのは1900年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1900,クロッケー,Croquet,五輪初実施,クロッケーの五輪初実施,1900年の大会でクロッケーが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではクロッケーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,クロッケー,Croquet,五輪除外・廃止,クロッケーの五輪実施終了,クロッケーの五輪実施は1900年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,クロッケーを選べるのは1900年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1900,自転車,Cycling,国際連盟設立,国際自転車競技連合（UCI）設立,自転車の国際統括団体国際自転車競技連合（UCI）が1900年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1900,馬術,Equestrianism,五輪初実施,馬術の五輪初実施,1900年の大会で馬術が初めて五輪実施された。選手データでは2024年まで全27大会で実施が確認できる。,この年より前の人生では馬術を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,サッカー,Football,五輪初実施,サッカーの五輪初実施,1900年の大会でサッカーが初めて五輪実施された。選手データでは2024年まで全29大会で実施が確認できる。,この年より前の人生ではサッカーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,ゴルフ,Golf,五輪初実施,ゴルフの五輪初実施,1900年の大会でゴルフが初めて五輪実施された。選手データでは2024年まで全5大会で実施が確認できる。,この年より前の人生ではゴルフを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,ポロ,Polo,五輪初実施,ポロの五輪初実施,1900年の大会でポロが初めて五輪実施された。選手データでは1936年まで全5大会で実施が確認できる。,この年より前の人生ではポロを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,ローイング,Rowing,五輪初実施,ローイングの五輪初実施,1900年の大会でローイングが初めて五輪実施された。選手データでは2024年まで全30大会で実施が確認できる。,この年より前の人生ではローイングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,ラグビー（15人制）,Rugby,五輪初実施,ラグビー（15人制）の五輪初実施,1900年の大会でラグビー（15人制）が初めて五輪実施された。選手データでは1924年まで全4大会で実施が確認できる。,この年より前の人生ではラグビー（15人制）を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,セーリング,Sailing,五輪初実施,セーリングの五輪初実施,1900年の大会でセーリングが初めて五輪実施された。選手データでは2024年まで全28大会で実施が確認できる。,この年より前の人生ではセーリングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,綱引き,Tug-Of-War,五輪初実施,綱引きの五輪初実施,1900年の大会で綱引きが初めて五輪実施された。選手データでは1920年まで全6大会で実施が確認できる。,この年より前の人生では綱引きを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1900,水球,Water Polo,五輪初実施,水球の五輪初実施,1900年の大会で水球が初めて五輪実施された。選手データでは2024年まで全29大会で実施が確認できる。,この年より前の人生では水球を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1903,体操,Gymnastics,世界選手権等の開始,世界体操選手権開始,体操の世界体操選手権が1903年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,high,https://en.wikipedia.org/wiki/Artistic_Gymnastics_World_Championships
+1904,ボクシング,Boxing,五輪初実施,ボクシングの五輪初実施,1904年の大会でボクシングが初めて五輪実施された。選手データでは2024年まで全27大会で実施が確認できる。,この年より前の人生ではボクシングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1904,飛込,Diving,五輪初実施,飛込の五輪初実施,1904年の大会で飛込が初めて五輪実施された。選手データでは2024年まで全29大会で実施が確認できる。,この年より前の人生では飛込を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1904,サッカー,Football,国際連盟設立,国際サッカー連盟（FIFA）設立,サッカーの国際統括団体国際サッカー連盟（FIFA）が1904年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1904,ラクロス,Lacrosse,五輪初実施,ラクロスの五輪初実施,1904年の大会でラクロスが初めて五輪実施された。選手データでは1908年まで全2大会で実施が確認できる。,この年より前の人生ではラクロスを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1904,ローク,Roque,五輪初実施,ロークの五輪初実施,1904年の大会でロークが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではロークを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1904,ローク,Roque,五輪除外・廃止,ロークの五輪実施終了,ロークの五輪実施は1904年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,ロークを選べるのは1904年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1905,ウエイトリフティング,Weightlifting,国際連盟設立,国際ウエイトリフティング連盟（IWF）設立,ウエイトリフティングの国際統括団体国際ウエイトリフティング連盟（IWF）が1905年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1907,射撃,Shooting,国際連盟設立,国際射撃連盟（現ISSF）設立,射撃の国際統括団体国際射撃連盟（現ISSF）が1907年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1908,陸上,Athletics,ルール・形式の原型成立,マラソンの距離が42.195kmに定まる原型,1908年のロンドン大会でマラソンの距離が26マイル385ヤード（42.195km）に設定され、後の標準距離の原型となった。,現在のマラソン形式の原型が固まった年。以後の記録や形式はこの標準を前提に扱う,high,https://www.ebsco.com/research-starters/sports-and-leisure/joan-benoit-wins-first-olympic-womens-marathon
+1908,フィギュアスケート,Figure Skating,五輪初実施,フィギュアスケートの五輪初実施,1908年の大会でフィギュアスケートが初めて五輪実施された。選手データでは2026年まで全27大会で実施が確認できる。,この年より前の人生ではフィギュアスケートを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1908,ホッケー,Hockey,五輪初実施,ホッケーの五輪初実施,1908年の大会でホッケーが初めて五輪実施された。選手データでは2024年まで全25大会で実施が確認できる。,この年より前の人生ではホッケーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1908,アイスホッケー,Ice Hockey,国際連盟設立,国際アイスホッケー連盟（IIHF）設立,アイスホッケーの国際統括団体国際アイスホッケー連盟（IIHF）が1908年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1908,ジュ・ド・ポーム,Jeu De Paume,五輪初実施,ジュ・ド・ポームの五輪初実施,1908年の大会でジュ・ド・ポームが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではジュ・ド・ポームを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1908,ジュ・ド・ポーム,Jeu De Paume,五輪除外・廃止,ジュ・ド・ポームの五輪実施終了,ジュ・ド・ポームの五輪実施は1908年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,ジュ・ド・ポームを選べるのは1908年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1908,ラクロス,Lacrosse,五輪除外・廃止,ラクロスの五輪実施終了,ラクロスは1904年から1908年まで実施されたが、以後の大会では実施されていない（選手データ範囲内）。,ラクロスを選べるのは1908年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1908,モーターボート,Motorboating,五輪初実施,モーターボートの五輪初実施,1908年の大会でモーターボートが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではモーターボートを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1908,モーターボート,Motorboating,五輪除外・廃止,モーターボートの五輪実施終了,モーターボートの五輪実施は1908年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,モーターボートを選べるのは1908年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1908,ラケッツ,Racquets,五輪初実施,ラケッツの五輪初実施,1908年の大会でラケッツが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではラケッツを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1908,ラケッツ,Racquets,五輪除外・廃止,ラケッツの五輪実施終了,ラケッツの五輪実施は1908年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,ラケッツを選べるのは1908年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1908,競泳,Swimming,国際連盟設立,国際水泳連盟（FINA、現World Aquatics）設立,競泳の国際統括団体国際水泳連盟（FINA、現World Aquatics）が1908年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1912,芸術競技,Art Competitions,五輪初実施,芸術競技の五輪初実施,1912年の大会で芸術競技が初めて五輪実施された。選手データでは1948年まで全7大会で実施が確認できる。,この年より前の人生では芸術競技を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1912,陸上,Athletics,国際連盟設立,国際陸上競技連盟（IAAF、現World Athletics）設立,陸上の国際統括団体国際陸上競技連盟（IAAF、現World Athletics）が1912年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1912,近代五種,Modern Pentathlon,五輪初実施,近代五種の五輪初実施,1912年の大会で近代五種が初めて五輪実施された。選手データでは2024年まで全26大会で実施が確認できる。,この年より前の人生では近代五種を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1912,近代五種,Modern Pentathlon,競技の起源・成立,クーベルタン考案の近代五種が五輪で初実施,近代五輪の創始者クーベルタンが、兵士に必要な技能（射撃・フェンシング・水泳・馬術・走）を競う競技として考案。1909年に提案され1911年に承認、1912年に初めて実施された。,五輪のために作られた競技であり、この年より前は存在しないため選択不可,high,https://www.uipmworld.org/history
+1912,レスリング,Wrestling,国際連盟設立,国際レスリング連盟（FILA、現UWW）設立,レスリングの国際統括団体国際レスリング連盟（FILA、現UWW）が1912年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1913,フェンシング,Fencing,国際連盟設立,国際フェンシング連盟（FIE）設立,フェンシングの国際統括団体国際フェンシング連盟（FIE）が1913年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1913,テニス,Tennis,国際連盟設立,国際テニス連盟（ITF）設立,テニスの国際統括団体国際テニス連盟（ITF）が1913年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1920,アイスホッケー,Ice Hockey,五輪初実施,アイスホッケーの五輪初実施,1920年の大会でアイスホッケーが初めて五輪実施された。選手データでは2026年まで全26大会で実施が確認できる。,この年より前の人生ではアイスホッケーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1920,綱引き,Tug-Of-War,五輪除外・廃止,綱引きの五輪実施終了,綱引きは1900年から1920年まで実施されたが、以後の大会では実施されていない（選手データ範囲内）。,綱引きを選べるのは1920年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1921,馬術,Equestrianism,国際連盟設立,国際馬術連盟（FEI）設立,馬術の国際統括団体国際馬術連盟（FEI）が1921年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1923,ボブスレー,Bobsleigh,国際連盟設立,国際ボブスレー・トボガニング連盟（FIBT、現IBSF）設立,ボブスレーの国際統括団体国際ボブスレー・トボガニング連盟（FIBT、現IBSF）が1923年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1923,スケルトン,Skeleton,国際連盟設立,国際ボブスレー・トボガニング連盟（FIBT、現IBSF）設立,スケルトンの国際統括団体国際ボブスレー・トボガニング連盟（FIBT、現IBSF）が1923年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1924,アルペンスキー,Alpine Skiing,国際連盟設立,国際スキー連盟（FIS）設立,アルペンスキーの国際統括団体国際スキー連盟（FIS）が1924年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1924,登山,Alpinism,五輪初実施,登山の五輪初実施,1924年の大会で登山が初めて五輪実施された。選手データでは1936年まで全3大会で実施が確認できる。,この年より前の人生では登山を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1924,ボブスレー,Bobsleigh,五輪初実施,ボブスレーの五輪初実施,1924年の大会でボブスレーが初めて五輪実施された。選手データでは2026年まで全24大会で実施が確認できる。,この年より前の人生ではボブスレーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1924,カヌー,Canoeing,国際連盟設立,国際カヌー連盟（ICF）設立,カヌーの国際統括団体国際カヌー連盟（ICF）が1924年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1924,クロスカントリースキー,Cross Country Skiing,五輪初実施,クロスカントリースキーの五輪初実施,1924年の大会でクロスカントリースキーが初めて五輪実施された。選手データでは2026年まで全25大会で実施が確認できる。,この年より前の人生ではクロスカントリースキーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1924,クロスカントリースキー,Cross Country Skiing,国際連盟設立,国際スキー連盟（FIS）設立,クロスカントリースキーの国際統括団体国際スキー連盟（FIS）が1924年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1924,カーリング,Curling,五輪初実施,カーリングの五輪初実施,1924年の大会でカーリングが初めて五輪実施された。選手データでは2026年まで全9大会で実施が確認できる。,この年より前の人生ではカーリングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1924,ホッケー,Hockey,国際連盟設立,国際ホッケー連盟（FIH）設立,ホッケーの国際統括団体国際ホッケー連盟（FIH）が1924年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1924,ミリタリースキーパトロール,Military Ski Patrol,五輪初実施,ミリタリースキーパトロールの五輪初実施,1924年の大会でミリタリースキーパトロールが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではミリタリースキーパトロールを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1924,ミリタリースキーパトロール,Military Ski Patrol,五輪除外・廃止,ミリタリースキーパトロールの五輪実施終了,ミリタリースキーパトロールの五輪実施は1924年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,ミリタリースキーパトロールを選べるのは1924年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1924,ノルディック複合,Nordic Combined,五輪初実施,ノルディック複合の五輪初実施,1924年の大会でノルディック複合が初めて五輪実施された。選手データでは2026年まで全25大会で実施が確認できる。,この年より前の人生ではノルディック複合を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1924,ラグビー（15人制）,Rugby,五輪除外・廃止,ラグビー（15人制）の五輪実施終了,ラグビー（15人制）は1900年から1924年まで実施されたが、以後の大会では実施されていない（選手データ範囲内）。,ラグビー（15人制）を選べるのは1924年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1924,スキージャンプ,Ski Jumping,五輪初実施,スキージャンプの五輪初実施,1924年の大会でスキージャンプが初めて五輪実施された。選手データでは2026年まで全25大会で実施が確認できる。,この年より前の人生ではスキージャンプを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1924,スピードスケート,Speed Skating,五輪初実施,スピードスケートの五輪初実施,1924年の大会でスピードスケートが初めて五輪実施された。選手データでは2026年まで全25大会で実施が確認できる。,この年より前の人生ではスピードスケートを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1926,卓球,Table Tennis,世界選手権等の開始,世界卓球選手権開始,卓球の世界卓球選手権が1926年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1926,卓球,Table Tennis,国際連盟設立,国際卓球連盟（ITTF）設立,卓球の国際統括団体国際卓球連盟（ITTF）が1926年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1928,スケルトン,Skeleton,五輪初実施,スケルトンの五輪初実施,1928年の大会でスケルトンが初めて五輪実施された。選手データでは2026年まで全9大会で実施が確認できる。,この年より前の人生ではスケルトンを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1930,ボブスレー,Bobsleigh,世界選手権等の開始,ボブスレー世界選手権開始,ボブスレーのボブスレー世界選手権が1930年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1930,サッカー,Football,世界選手権等の開始,FIFAワールドカップ開始,サッカーのFIFAワールドカップが1930年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,high,https://www.archives.fifa.com/fifa_world_cup
+1931,アルペンスキー,Alpine Skiing,世界選手権等の開始,アルペンスキー世界選手権開始,アルペンスキーのアルペンスキー世界選手権が1931年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,high,https://en.wikipedia.org/wiki/FIS_Alpine_World_Ski_Championships
+1931,アーチェリー,Archery,世界選手権等の開始,世界アーチェリー選手権開始,アーチェリーの世界アーチェリー選手権が1931年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1931,アーチェリー,Archery,国際連盟設立,国際アーチェリー連盟（FITA、現World Archery）設立,アーチェリーの国際統括団体国際アーチェリー連盟（FITA、現World Archery）が1931年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1932,バスケットボール,Basketball,国際連盟設立,国際バスケットボール連盟（FIBA）設立,バスケットボールの国際統括団体国際バスケットボール連盟（FIBA）が1932年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1934,バドミントン,Badminton,国際連盟設立,国際バドミントン連盟（IBF、現BWF）設立,バドミントンの国際統括団体国際バドミントン連盟（IBF、現BWF）が1934年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1936,エアロノーティクス,Aeronautics,五輪初実施,エアロノーティクスの五輪初実施,1936年の大会でエアロノーティクスが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではエアロノーティクスを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1936,エアロノーティクス,Aeronautics,五輪除外・廃止,エアロノーティクスの五輪実施終了,エアロノーティクスの五輪実施は1936年の1大会のみで、以後の大会では実施されていない（選手データ範囲内）。,エアロノーティクスを選べるのは1936年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1936,アルペンスキー,Alpine Skiing,五輪初実施,アルペンスキーの五輪初実施,1936年の大会でアルペンスキーが初めて五輪実施された。選手データでは2026年まで全22大会で実施が確認できる。,この年より前の人生ではアルペンスキーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1936,登山,Alpinism,五輪除外・廃止,登山の五輪実施終了,登山は1924年から1936年まで実施されたが、以後の大会では実施されていない（選手データ範囲内）。,登山を選べるのは1936年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1936,バスケットボール,Basketball,五輪初実施,バスケットボールの五輪初実施,1936年の大会でバスケットボールが初めて五輪実施された。選手データでは2024年まで全21大会で実施が確認できる。,この年より前の人生ではバスケットボールを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1936,カヌー,Canoeing,五輪初実施,カヌーの五輪初実施,1936年の大会でカヌーが初めて五輪実施された。選手データでは2024年まで全21大会で実施が確認できる。,この年より前の人生ではカヌーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1936,ハンドボール,Handball,五輪初実施,ハンドボールの五輪初実施,1936年の大会でハンドボールが初めて五輪実施された。選手データでは2024年まで全15大会で実施が確認できる。,この年より前の人生ではハンドボールを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1936,ポロ,Polo,五輪除外・廃止,ポロの五輪実施終了,ポロは1900年から1936年まで実施されたが、以後の大会では実施されていない（選手データ範囲内）。,ポロを選べるのは1936年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1938,カヌー,Canoeing,世界選手権等の開始,カヌースプリント世界選手権開始,カヌーのカヌースプリント世界選手権が1938年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1946,ボクシング,Boxing,国際連盟設立,国際ボクシング協会（AIBA）設立,ボクシングの国際統括団体国際ボクシング協会（AIBA）が1946年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1946,ハンドボール,Handball,国際連盟設立,国際ハンドボール連盟（IHF）設立,ハンドボールの国際統括団体国際ハンドボール連盟（IHF）が1946年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1947,バレーボール,Volleyball,国際連盟設立,国際バレーボール連盟（FIVB）設立,バレーボールの国際統括団体国際バレーボール連盟（FIVB）が1947年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1948,芸術競技,Art Competitions,五輪除外・廃止,芸術競技の五輪実施終了,芸術競技は1912年から1948年まで実施されたが、以後の大会では実施されていない（選手データ範囲内）。,芸術競技を選べるのは1948年の大会までに現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+1948,近代五種,Modern Pentathlon,国際連盟設立,国際近代五種連盟（UIPM）設立,近代五種の国際統括団体国際近代五種連盟（UIPM）が1948年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1948,スケルトン,Skeleton,五輪復帰・再追加,スケルトンの五輪復帰,スケルトンは1928年の大会を最後に五輪から外れていたが、1948年の大会で再び実施された（選手データで確認）。,この年からスケルトンが再び選べるようになる（空白期間は選択不可）,high,athlete_events_through_2026.csv
+1949,バレーボール,Volleyball,世界選手権等の開始,バレーボール世界選手権開始,バレーボールのバレーボール世界選手権が1949年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1950,バスケットボール,Basketball,世界選手権等の開始,バスケットボール世界選手権（現ワールドカップ）開始,バスケットボールのバスケットボール世界選手権（現ワールドカップ）が1950年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1951,柔道,Judo,国際連盟設立,国際柔道連盟（IJF）設立,柔道の国際統括団体国際柔道連盟（IJF）が1951年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://old.ijf.org/history
+1956,柔道,Judo,世界選手権等の開始,世界柔道選手権開始,柔道の世界柔道選手権が1956年に初めて開催された。第1回は東京で開催され、階級分けのない無差別級のみだった。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,high,https://en.wikipedia.org/wiki/1956_World_Judo_Championships
+1957,リュージュ,Luge,国際連盟設立,国際リュージュ連盟（FIL）設立,リュージュの国際統括団体国際リュージュ連盟（FIL）が1957年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1958,バイアスロン,Biathlon,世界選手権等の開始,バイアスロン世界選手権開始,バイアスロンのバイアスロン世界選手権が1958年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1958,ゴルフ,Golf,国際連盟設立,国際ゴルフ連盟（IGF）設立,ゴルフの国際統括団体国際ゴルフ連盟（IGF）が1958年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1960,バイアスロン,Biathlon,五輪初実施,バイアスロンの五輪初実施,1960年の大会でバイアスロンが初めて五輪実施された。選手データでは2026年まで全18大会で実施が確認できる。,この年より前の人生ではバイアスロンを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1964,柔道,Judo,五輪初実施,柔道の五輪初実施,1964年の大会で柔道が初めて五輪実施された。選手データでは2024年まで全15大会で実施が確認できる。,この年より前の人生では柔道を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1964,リュージュ,Luge,五輪初実施,リュージュの五輪初実施,1964年の大会でリュージュが初めて五輪実施された。選手データでは2026年まで全17大会で実施が確認できる。,この年より前の人生ではリュージュを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1964,バレーボール,Volleyball,五輪初実施,バレーボールの五輪初実施,1964年の大会でバレーボールが初めて五輪実施された。選手データでは2024年まで全16大会で実施が確認できる。,この年より前の人生ではバレーボールを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1965,スノーボード,Snowboarding,競技の起源・成立,スナーファーの発明,米国ミシガン州のシャーマン・ポッペンが、スキーを2枚つなげた「スナーファー」を考案。スノーボードの原型となった。,この年より前はスノーボード自体が存在しない。1970年代までは競技人口がごく小さい時代として扱う,high,https://www.britannica.com/sports/snowboarding
+1966,カーリング,Curling,国際連盟設立,世界カーリング連盟（WCF、現World Curling）設立,カーリングの国際統括団体世界カーリング連盟（WCF、現World Curling）が1966年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1972,アーチェリー,Archery,五輪復帰・再追加,アーチェリーの五輪復帰,アーチェリーは1920年の大会を最後に五輪から外れていたが、1972年の大会で再び実施された（選手データで確認）。,この年からアーチェリーが再び選べるようになる（空白期間は選択不可）,high,athlete_events_through_2026.csv
+1973,ブレイキン,Breaking,競技の起源・成立,ブロンクスでヒップホップとブレイキンが生まれる,ニューヨーク・ブロンクスでDJクール・ハークらがブレイクビーツを生み、その踊りがブレイキンの源流となった。1973年のパーティがヒップホップ誕生とされる。,この年より前はブレイキン自体が存在しない。発祥地は米国の都市文化圏として扱う,medium,https://britannica.com/art/break-dance
+1973,競泳,Swimming,世界選手権等の開始,世界水泳選手権開始,競泳の世界水泳選手権が1973年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1973,テコンドー,Taekwondo,世界選手権等の開始,世界テコンドー選手権開始,テコンドーの世界テコンドー選手権が1973年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://sports.smallteaser.com/world-championships
+1973,テコンドー,Taekwondo,国際連盟設立,世界テコンドー連盟（WTF、現WT）設立,テコンドーの国際統括団体世界テコンドー連盟（WTF、現WT）が1973年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/List_of_international_sports_federations
+1974,ボクシング,Boxing,世界選手権等の開始,世界ボクシング選手権開始,ボクシングの世界ボクシング選手権が1974年に初めて開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,medium,https://gateway.ipfs.cybernode.ai/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/List_of_world_championships.html
+1974,トライアスロン,Triathlon,競技の起源・成立,初の近代トライアスロン（ミッションベイ）,米国サンディエゴのミッションベイで、サンディエゴ・トラッククラブの会員らがラン・バイク・スイムを組み合わせた初の近代トライアスロンを開催した（参加46人）。,この年より前はトライアスロン自体が存在しないため選択不可,high,https://triathlon.org/about
+1983,陸上,Athletics,世界選手権等の開始,世界陸上選手権開始,陸上の世界陸上選手権が1983年に初めて開催された。それまで世界一決定は実質的に五輪が担っていた。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,high,https://worldathletics.org/results/world-athletics-championships
+1984,アーティスティックスイミング,Synchronized Swimming,五輪初実施,アーティスティックスイミングの五輪初実施,1984年の大会でアーティスティックスイミングが初めて五輪実施された。選手データでは2024年まで全11大会で実施が確認できる。,この年より前の人生ではアーティスティックスイミングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1985,スポーツクライミング,Sport Climbing,競技の起源・成立,初の国際クライミング競技会SportRoccia,イタリア・バルドネッキアで初の国際的なクライミング競技会SportRocciaが開かれ、競技としてのスポーツクライミングが始まった。,競技形式の成立はこの年。以後は競技人口・人気が伸びる時代として扱う,high,https://www.olympics.com/en/sports/climbing
+1988,卓球,Table Tennis,五輪初実施,卓球の五輪初実施,1988年の大会で卓球が初めて五輪実施された。選手データでは2024年まで全10大会で実施が確認できる。,この年より前の人生では卓球を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1988,テニス,Tennis,五輪復帰・再追加,テニスの五輪復帰,テニスは1924年の大会を最後に五輪から外れていたが、1988年の大会で再び実施された（選手データで確認）。,この年からテニスが再び選べるようになる（空白期間は選択不可）,high,athlete_events_through_2026.csv
+1989,トライアスロン,Triathlon,世界選手権等の開始,トライアスロン世界選手権開始,トライアスロンのトライアスロン世界選手権が1989年に初めて開催された。第1回はフランス・アビニョンで開催された。,五輪以外の世界一決定の場ができた年。以後は競技の国際化・競技人口の補正を一段上げる根拠,high,https://triathlon.org/about
+1989,トライアスロン,Triathlon,国際連盟設立,国際トライアスロン連合（ITU、現World Triathlon）設立,トライアスロンの国際統括団体国際トライアスロン連合（ITU、現World Triathlon）が1989年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://triathlon.org/about
+1992,バドミントン,Badminton,五輪初実施,バドミントンの五輪初実施,1992年の大会でバドミントンが初めて五輪実施された。選手データでは2024年まで全9大会で実施が確認できる。,この年より前の人生ではバドミントンを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1992,野球,Baseball,五輪初実施,野球の五輪初実施,1992年の大会で野球が初めて五輪実施された。選手データでは2020年まで全6大会で実施が確認できる。,この年より前の人生では野球を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1992,フリースタイルスキー,Freestyle Skiing,五輪初実施,フリースタイルスキーの五輪初実施,1992年の大会でフリースタイルスキーが初めて五輪実施された。選手データでは2026年まで全10大会で実施が確認できる。,この年より前の人生ではフリースタイルスキーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1992,ショートトラック,Short Track Speed Skating,五輪初実施,ショートトラックの五輪初実施,1992年の大会でショートトラックが初めて五輪実施された。選手データでは2026年まで全10大会で実施が確認できる。,この年より前の人生ではショートトラックを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1993,バイアスロン,Biathlon,国際連盟設立,国際バイアスロン連合（IBU）設立,バイアスロンの国際統括団体国際バイアスロン連合（IBU）が1993年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,high,https://en.wikipedia.org/wiki/Association_of_International_Olympic_Winter_Sports_Federations
+1996,ソフトボール,Softball,五輪初実施,ソフトボールの五輪初実施,1996年の大会でソフトボールが初めて五輪実施された。選手データでは2020年まで全5大会で実施が確認できる。,この年より前の人生ではソフトボールを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+1998,カーリング,Curling,五輪復帰・再追加,カーリングの五輪復帰,カーリングは1924年の大会を最後に五輪から外れていたが、1998年の大会で再び実施された（選手データで確認）。,この年からカーリングが再び選べるようになる（空白期間は選択不可）,high,athlete_events_through_2026.csv
+1998,スノーボード,Snowboarding,五輪初実施,スノーボードの五輪初実施,1998年の大会でスノーボードが初めて五輪実施された。選手データでは2026年まで全8大会で実施が確認できる。,この年より前の人生ではスノーボードを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2000,テコンドー,Taekwondo,五輪初実施,テコンドーの五輪初実施,2000年の大会でテコンドーが初めて五輪実施された。選手データでは2024年まで全7大会で実施が確認できる。,この年より前の人生ではテコンドーを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2000,トライアスロン,Triathlon,五輪初実施,トライアスロンの五輪初実施,2000年の大会でトライアスロンが初めて五輪実施された。選手データでは2024年まで全7大会で実施が確認できる。,この年より前の人生ではトライアスロンを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2002,スケルトン,Skeleton,五輪復帰・再追加,スケルトンの五輪復帰,スケルトンは1948年の大会を最後に五輪から外れていたが、2002年の大会で再び実施された（選手データで確認）。,この年からスケルトンが再び選べるようになる（空白期間は選択不可）,high,athlete_events_through_2026.csv
+2007,スポーツクライミング,Sport Climbing,国際連盟設立,国際スポーツクライミング連盟（IFSC）設立,スポーツクライミングの国際統括団体国際スポーツクライミング連盟（IFSC）が2007年に設立された。,国際連盟の設立年。以後は統一ルールと国際大会の整備が進むため、競技人口・環境補正の起点にできる,medium,https://gripped.com/events/a-history-of-climbing-competitions-since-1985/
+2016,ゴルフ,Golf,五輪復帰・再追加,ゴルフの五輪復帰,ゴルフは1904年の大会を最後に五輪から外れていたが、2016年の大会で再び実施された（選手データで確認）。,この年からゴルフが再び選べるようになる（空白期間は選択不可）,high,athlete_events_through_2026.csv
+2016,ラグビー（7人制）,Rugby Sevens,五輪初実施,ラグビー（7人制）の五輪初実施,2016年の大会でラグビー（7人制）が初めて五輪実施された。選手データでは2024年まで全3大会で実施が確認できる。,この年より前の人生ではラグビー（7人制）を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2016,スケートボード,Skateboarding,普及・グローバル化の転機,スケートボードの五輪追加が決定（東京大会）,2016年のIOC総会で、スケートボードが東京大会の追加競技として承認された。若年層文化を取り込む転機となった。,五輪採用が決まった年。以後は競技人口・注目度の補正を上げる根拠,high,https://briefsports.net/topic/olympic-programme
+2016,スポーツクライミング,Sport Climbing,普及・グローバル化の転機,スポーツクライミングの五輪追加が決定（東京大会）,2016年のIOC総会で、スポーツクライミングが東京大会の追加競技として承認された。若年層文化を取り込む転機となった。,五輪採用が決まった年。以後は競技人口・注目度の補正を上げる根拠,high,https://briefsports.net/topic/olympic-programme
+2016,サーフィン,Surfing,普及・グローバル化の転機,サーフィンの五輪追加が決定（東京大会）,2016年のIOC総会で、サーフィンが東京大会の追加競技として承認された。若年層文化を取り込む転機となった。,五輪採用が決まった年。以後は競技人口・注目度の補正を上げる根拠,high,https://briefsports.net/topic/olympic-programme
+2020,ブレイキン,Breaking,普及・グローバル化の転機,ブレイキンの五輪追加が正式決定（パリ大会）,2020年12月のIOC理事会で、ブレイキンがパリ大会の追加競技として正式に承認された。,五輪採用が決まった年。以後は競技人口・注目度の補正を上げる根拠,high,https://briefsports.net/topic/olympic-programme
+2020,空手,Karate,五輪初実施,空手の五輪初実施,2020年の大会で空手が初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生では空手を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2020,空手,Karate,五輪除外・廃止,空手の五輪実施終了,空手は2020年の1大会のみ実施され、2024年の大会では実施されなかった（選手データで確認）。,空手を選べるのは2020年の大会に現役期が重なる人生だけになる,high,athlete_events_through_2026.csv
+2020,スケートボード,Skateboarding,五輪初実施,スケートボードの五輪初実施,2020年の大会でスケートボードが初めて五輪実施された。選手データでは2024年まで全2大会で実施が確認できる。,この年より前の人生ではスケートボードを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2020,スポーツクライミング,Sport Climbing,五輪初実施,スポーツクライミングの五輪初実施,2020年の大会でスポーツクライミングが初めて五輪実施された。選手データでは2024年まで全2大会で実施が確認できる。,この年より前の人生ではスポーツクライミングを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2020,サーフィン,Surfing,五輪初実施,サーフィンの五輪初実施,2020年の大会でサーフィンが初めて五輪実施された。選手データでは2024年まで全2大会で実施が確認できる。,この年より前の人生ではサーフィンを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2024,ブレイキン,Breaking,五輪初実施,ブレイキンの五輪初実施,2024年の大会でブレイキンが初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではブレイキンを選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
+2026,スキー登山,Ski Mountaineering,五輪初実施,スキー登山の五輪初実施,2026年の大会でスキー登山が初めて五輪実施された。選手データ上、実施はこの1大会のみ。,この年より前の人生ではスキー登山を選べない（競技プールの開始年）,high,athlete_events_through_2026.csv
