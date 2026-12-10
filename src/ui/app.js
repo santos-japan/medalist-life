@@ -174,6 +174,7 @@
     zoomBtn.addEventListener("click", () => {
       zoomI = (zoomI + 1) % ZOOM.length;
       document.documentElement.style.setProperty("--md-zoom", String(ZOOM[zoomI][1]));
+      document.documentElement.classList.toggle("md-zoomed", zoomI > 0);   // 大きいときは題字を2行目に回す(スマホで縦に折れるため)
       zoomBtn.querySelector("b").textContent = ZOOM[zoomI][0];
       zoomBtn.setAttribute("aria-label", "字の大きさを変える。いまは" + ZOOM[zoomI][0]);
     });

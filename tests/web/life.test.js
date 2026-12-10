@@ -79,7 +79,7 @@ test("競技の候補は8つ+「ほかの競技を見る」、自国の強い競
   for (let i = 0; i < 40; i++) {
     const s = MD.life.start(MD.makeRng(7000 + i), { countryKey: "usa", birth: 1980 });
     let k = 0;
-    while (s.node !== "sport" && !s.done && k++ < 20) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && c.id !== "lower:start" && !c.id.startsWith("parent:yes"))[0].id);
+    while (s.node !== "sport" && !s.done && k++ < 80) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && c.id !== "lower:start" && !c.id.startsWith("parent:yes"))[0].id);
     if (s.node !== "sport") continue;
     const cs = MD.life.choices(s);
     ok(cs.length <= 9, "候補 " + cs.length);
@@ -142,17 +142,23 @@ test("5歳の教室: 雪のある国はスケートも入り、雪氷感覚が�
   }
   ok(n >= 1, "5歳まで進んだ人生 " + n);
 });
+// 幼少期は3か月ごとの選択(1年に4回。2026-12-10)。ある場面(child 8回・lower 12回・growthA 8回)を、同じ選択で最後まで進める。
+// 場面の終わりの出来事と、素質の発見の画面は、すすめて通り過ぎる
+function playStage(s, node, id) {
+  let k = 0;
+  while (!s.done && k++ < 30 && (s.node === node || s.node === "talent")) MD.life.choose(s, s.node === "talent" ? "talent:ok" : id);
+  if (s.node === "event") MD.life.choose(s, MD.life.choices(s)[0].id);   // 場面のあいだに出来事が入ることがある
+}
 // 7歳の「小学校低学年」の節目まで進める
 function toLower(seed) {
   const s = toChild(seed); if (!s) return null;
-  MD.life.choose(s, "child:play");
-  if (s.node === "event") MD.life.choose(s, MD.life.choices(s)[0].id);   // 7歳の前に出来事が入ることがある
+  playStage(s, "child", "child:play");
   return s.node === "lower" ? s : null;
 }
 test("小学校低学年: 5歳のあと7歳で節目が来る", () => {
   let n = 0;
   for (let i = 0; i < 30; i++) { const s = toChild(72000 + i); if (!s) continue;
-    MD.life.choose(s, "child:play"); if (s.a.died) continue; ok(s.node === "lower" || s.node === "event", s.node); eq(s.a.age, 7); n++; }
+    playStage(s, "child", "child:play"); if (s.a.died) continue; ok(s.node === "lower" || s.node === "event", s.node); eq(s.a.age, 7); n++; }
   ok(n >= 10, "7歳まで進んだ人生 " + n);
 });
 test("小学校低学年: 「競技を始める」で、その時代の全競技から選べる", () => {
@@ -170,7 +176,7 @@ test("小学校低学年: 「競技を始める」で、その時代の全競技
 });
 test("小学校低学年: 始めなければ10歳へ進む", () => {
   for (let i = 0; i < 30; i++) { const s = toLower(74000 + i); if (!s) continue;
-    MD.life.choose(s, "lower:play"); if (s.a.died) continue;
+    playStage(s, "lower", "lower:play"); if (s.a.died) continue;
     eq(s.a.age, 10); ok(s.node === "growthA" || s.node === "event", s.node); return; }
   ok(false, "7歳に着かなかった");
 });
@@ -192,8 +198,8 @@ test("戻る: 「ほかの競技を見る」から、絞った一覧に戻れる
 });
 test("戻る: 12歳で必ず選ぶ一覧には出ない", () => {
   for (let i = 0; i < 30; i++) { const s = toLower(77000 + i); if (!s) continue;
-    MD.life.choose(s, "lower:play"); if (s.node !== "growthA") continue;
-    MD.life.choose(s, "ga:run"); if (s.node !== "growthB") continue;
+    playStage(s, "lower", "lower:play"); if (s.node !== "growthA") continue;
+    playStage(s, "growthA", "ga:run"); if (s.node !== "growthB") continue;
     MD.life.choose(s, "gb:fit"); if (s.node !== "sport") continue;
     ok(!MD.life.choices(s).some(c => c.id === "back")); return; }
   ok(false, "12歳の一覧に着かなかった");
@@ -267,7 +273,7 @@ test("大会: メダルを取ったら決勝に出ている。決勝に出ても
 // 12歳で必ず選ぶ競技の一覧まで進める
 function toSport(seed, opts) {
   const s = MD.life.start(MD.makeRng(seed), opts); let k = 0;
-  while (s.node !== "sport" && !s.done && k++ < 20) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && c.id !== "lower:start" && !c.id.startsWith("parent:yes"))[0].id);
+  while (s.node !== "sport" && !s.done && k++ < 80) MD.life.choose(s, MD.life.choices(s).filter(c => !c.disabled && c.id !== "early" && c.id !== "lower:start" && !c.id.startsWith("parent:yes"))[0].id);
   return s.node === "sport" ? s : null;
 }
 test("競技の一覧: 次の大会の年が書いてある", () => {
@@ -305,7 +311,7 @@ test("子ども時代: 5・7・10・11歳の節目は選択肢が4つ以上あ�
   for (let i = 0; i < 60; i++) {
     const s = MD.life.start(MD.makeRng(78000 + i)); MD.life.choose(s, "live");
     let k = 0;
-    while (!s.done && s.node !== "sport" && k++ < 20) {
+    while (!s.done && s.node !== "sport" && k++ < 80) {
       const cs = MD.life.choices(s);
       if (["child", "lower", "growthA", "growthB"].includes(s.node)) {
         const base = cs.filter(c => c.id !== "early" && c.id !== "lower:start");
@@ -335,19 +341,19 @@ test("子ども時代: 4つめの選択肢を選ぶと、書かれた能力が�
   ok(false, "5歳に着かなかった");
 });
 
-test("年表: 身についた・上がったスキルが、その次の年の行に書かれる", () => {
+test("年表: 身についた・上がったスキルが、Lv1 に届いた年の行に1回だけ書かれる(幼少期は3か月ごとなので、貯まった年に出る。2026-12-10)", () => {
   for (let i = 0; i < 40; i++) {
     const s = MD.life.start(MD.makeRng(80000 + i)); MD.life.choose(s, "live");
     if (s.node === "parent") MD.life.choose(s, "parent:no");
     if (s.node !== "child") continue;
     const before = s.timeline.length;
-    MD.life.choose(s, "child:school"); if (s.a.died) continue;
-    const e = s.timeline[before];
-    const n = e.notes.find(x => x.t === "skill" && x.name === "水感覚");
-    ok(!!n && n.first && n.lv === 1, JSON.stringify(e.notes));
-    const line = MD.text.yearLine(e, s.timeline[before - 1] || null, s, { name: { first: "", last: "A", full: "A" }, rng: MD.makeRng(1) });
+    playStage(s, "child", "child:school"); if (s.a.died) continue;
+    const rows = s.timeline.slice(before), hits = rows.filter(r => r.notes.some(x => x.t === "skill" && x.name === "水感覚"));
+    eq(hits.length, 1, "水感覚が書かれた行の数");
+    const n = hits[0].notes.find(x => x.t === "skill" && x.name === "水感覚");
+    ok(n.first && n.lv === 1, JSON.stringify(hits[0].notes));
+    const line = MD.text.yearLine(hits[0], null, s, { name: { first: "", last: "A", full: "A" }, rng: MD.makeRng(1) });
     ok(/スキル:.*水感覚Lv1\(新\)/.test(line), line);   // 短い書き方(2026-12-09 サトシさん「冗長」)
-    ok(!s.timeline[before + 1].notes.some(x => x.t === "skill"), "2年目にも書かれた");
     return;
   }
   ok(false, "5歳に着かなかった");

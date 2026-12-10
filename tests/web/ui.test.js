@@ -346,7 +346,7 @@ test("競技の一覧: おすすめの印が画面に出る", () => {
   for (let seed = 1; seed < 40; seed++) {
     const root = document.createElement("div"); document.body.appendChild(root);
     const app = MD.app.mount(root, { seed, instant: true, base: "../../" }); let k = 0;
-    while (app.state.node !== "sport" && !app.state.done && k++ < 20) {
+    while (app.state.node !== "sport" && !app.state.done && k++ < 80) {
       const bs = [...root.querySelectorAll("button[data-id]:not(:disabled)")].filter(b => !["early", "lower:start", "back"].includes(b.dataset.id) && !b.dataset.id.startsWith("parent:yes"));
       app.click(bs[0].dataset.id);
     }

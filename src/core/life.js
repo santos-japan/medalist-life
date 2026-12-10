@@ -807,6 +807,25 @@
 
   // 選ぶ: 子ども時代に合う遊びを選ぶと、隠れた素質が見つかることがある。見つかったら、次の場面の前に「素質の発見」をはさむ
   const KID_NODES = new Set(["child", "lower", "growthA", "growthB"]);
+  // 幼少期の場面ごとの選択の回数(3か月ごと = 1年に4回。child 5〜7歳・lower 7〜10歳・growthA 10〜12歳。growthB は年が進まないので1回)
+  const KQ = { child: 8, lower: 12, growthA: 8 };
+  // 1回の選択で伸びた分を frac 倍にして残す(能力・スキル)
+  function qgrow(s, fn, frac) {
+    const a = s.a, r0 = a.params.map(p => p.r), t0 = Object.assign({}, a.tags);
+    fn();
+    a.params.forEach((p, i) => { p.r = r0[i] + (p.r - r0[i]) * frac; });
+    for (const t in a.tags) a.tags[t] = (t0[t] || 0) + (a.tags[t] - (t0[t] || 0)) * frac;
+  }
+  // 3か月ごとの選択のあと: 4回ごとに1年が進み、場面の回数に届いたら次の場面へ(出来事・背が急に伸びる処理は場面の終わりに)
+  function kidStep(s, next, onEnd) {
+    const node = s.node, total = KQ[node];
+    s.kq = (s.kq || 0) + 1;
+    if (s.kq % 4 === 0 && !advance(s, 1)) return;   // 1年が終わる(死去ならここで終わり)
+    if (s.kq < total) { setNode(s, node); return; }
+    s.kq = 0;
+    if (onEnd) onEnd();
+    if (!tryEvent(s, "child", next)) setNode(s, next);
+  }
   function choose(s, id) {
     if (s.node === "talent") {   // 発見の画面から、はさむ前の場面に戻る
       if (id !== "talent:ok") throw new Error("選べない選択肢: talent / " + id);
@@ -815,7 +834,8 @@
       return s;
     }
     const t = KID_NODES.has(s.node) && !s.done ? MD.talent.byKid(s.a, id) : null;
-    const hit = t && s.rng.next() < MD.talent.T.kidP;
+    // 幼少期の選択は3か月ごと(KQ 回)なので、1回あたりの確率を割り戻し、その場面全体で見つかる確率が前と同じになるようにする(2026-12-10)
+    const kq = KQ[s.node], hit = t && s.rng.next() < (kq ? 1 - Math.pow(1 - MD.talent.T.kidP, 1 / kq) : MD.talent.T.kidP);
     chooseMain(s, id);
     if (hit && !s.done) {
       MD.talent.reveal(s.a, t.key, "kid");
@@ -833,9 +853,13 @@
     const c = choices(s).find(x => x.id === id);
     if (!c || c.disabled) throw new Error("選べない選択肢: " + s.node + " / " + id);
     s.nodes = (s.nodes || 0) + 1;
-    const g = (focus, F, years) => grow(s, { focus, F, years });
+    // 幼少期(5〜12歳)は3か月ごとの選択(2026-12-10 サトシさん「幼少期のタイムラインが細かくなっていない」)。
+    // 1回の選択は、その場面で前に1回で伸ばしていた分(years 年ぶん)の 1/KQ だけ伸ばす。スキルの身につきも 1/KQ
+    const kq = KQ[s.node];
+    const g = (focus, F, years) => kq ? qgrow(s, () => grow(s, { focus, F, years: 1 }), years / kq) : grow(s, { focus, F, years });
+    const tg = (name, v) => MD.growth.addTag(a, name, kq ? v / kq : v);
     const kx = KID_X[id];
-    if (kx) { g(focusOf(kx.f), KID_STAGE[s.node][0], KID_STAGE[s.node][1]); if (kx.tag) MD.growth.addTag(a, kx.tag[0], kx.tag[1]); }
+    if (kx) { g(focusOf(kx.f), KID_STAGE[s.node][0], KID_STAGE[s.node][1]); if (kx.tag) tg(kx.tag[0], kx.tag[1]); }
     switch (s.node) {
       case "birth":
         if (id === "reroll") { s.rerolls--; s.a = newLifeAthlete(s.rng, s.opts); s.tagSeen = tagLevels(s.a); return s; }
@@ -864,29 +888,28 @@
         if (id === "child:play") g(allFocus(0.6), 1, 2);
         if (id === "child:music") g(focusOf({ リズム感覚: 1, 美的感覚: 1, 柔軟性: 0.8 }), 1, 2);
         if (id === "child:school") {
-          g(focusOf({ 心肺持久力: 1, 平衡感覚: 1, 筋持久力: 0.6 }), 1, 2); MD.growth.addTag(a, "水感覚", 0.6);
-          if (MD.data.snowy(a.countryKey)) MD.growth.addTag(a, "雪氷感覚", 0.6);
+          g(focusOf({ 心肺持久力: 1, 平衡感覚: 1, 筋持久力: 0.6 }), 1, 2); tg("水感覚", 0.6);
+          if (MD.data.snowy(a.countryKey)) tg("雪氷感覚", 0.6);
         }
-        if (advance(s, 2) && !tryEvent(s, "child", "lower")) setNode(s, "lower");
+        kidStep(s, "lower");
         return s;
       case "lower":   // 小学校低学年(7歳)。その時代の全競技から始められる(2026-12-09 サトシさん OK)
         if (id === "lower:start") { pushBack(s); enterSport(s, false); return s; }
         if (id === "lower:play") g(allFocus(0.5), 1, 1);
-        if (id === "lower:club") { g(allFocus(0.3), 1, 1); MD.growth.addTag(a, "技術習得力", 0.6); }
-        if (advance(s, 3)) {
+        if (id === "lower:club") { g(allFocus(0.3), 1, 1); tg("技術習得力", 0.6); }
+        kidStep(s, "growthA", () => {
           if (s.rng.next() < 0.25) {   // 急に背が伸びる
             a.finalH = Math.round((a.finalH + 3 + s.rng.next() * 4) * 10) / 10;
             s.timeline[s.timeline.length - 1].notes.push({ t: "spurt" });
           }
-          if (!tryEvent(s, "child", "growthA")) setNode(s, "growthA");
-        }
+        });
         return s;
       case "growthA":
         if (id === "early") { pushBack(s); enterSport(s, false, { maxStart: earlyMax(a) }); return s; }
         if (id === "ga:run") g(focusOf({ 瞬発力: 1, スピード: 1, 敏捷性: 0.8 }), 1.1, 2);
         if (id === "ga:mat") g(focusOf({ 柔軟性: 1, 体幹: 1, 平衡感覚: 0.8 }), 1.1, 2);
         if (id === "ga:ball") g(focusOf({ 器用さ: 1, 動体視力: 1, 敏捷性: 0.7 }), 1.1, 2);
-        if (advance(s, 2) && !tryEvent(s, "child", "growthB")) setNode(s, "growthB");
+        kidStep(s, "growthB");
         return s;
       case "growthB":
         if (id === "gb:fit") g(focusOf({ 心肺持久力: 1, 筋持久力: 1, 筋力: 0.7 }), 1.1, 1);
