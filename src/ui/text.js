@@ -47,15 +47,20 @@
     const got = entry.notes.filter(n => n.t === "skill");
     // 短くまとめる(2026-12-09 サトシさん「冗長」): 「スキル:度胸Lv3・空中感覚Lv4・表現力Lv4 ほか4つ。」
     const gotS = got.slice().sort((x, y) => (y.first ? 1 : 0) - (x.first ? 1 : 0));
+    // 3か月ごとの練習(2026-12-10)。1年分の選び方を並べる
+    const SHORT = { hard: "強化", basic: "基礎", tech: "技術", match: "実戦", rest: "休養", adjust: "調整", work: "仕事", camp: "合宿", mental: "心", rival: "研究",
+      sponsor: "営業", teach: "指導", cross: "別競技", treat: "治療", pain: "我慢", review: "見直し", pro: "基礎", amateur: "基礎", tag: "特訓" };
+    const pk = entry.notes.find(n => n.t === "picks");
+    const picks = pk ? "練習:" + pk.picks.map(id => SHORT[id] || "練習").join("・") + "。" : "";
     const skill = !got.length ? "" : "スキル:" + gotS.slice(0, 3).map(n => n.name + "Lv" + n.lv + (n.first ? "(新)" : "")).join("・") + (got.length > 3 ? " ほか" + (got.length - 3) + "つ" : "") + "。";
-    if (!lines.length && skill) return skill;
+    if (!lines.length && (skill || picks)) return picks + skill;
     if (!lines.length) {
       const pool = entry.age < 6 ? FILL.baby : entry.age < 13 ? FILL.kid : a.sportKey ? FILL.train : entry.age < 18 ? FILL.teen : FILL.adult;
       // 続く年で同じ文にならないよう、年齢で順に回す(2026-12-09 サトシさんの画面で同じ文が4年続いていた)
       if (entry.age === 6) lines.push("学校に通い始めた。");
       else lines.push(pool[(entry.age + a.birth % 7) % pool.length]);
     }
-    return lines.slice(0, 2).join("") + skill;
+    return lines.slice(0, 2).join("") + picks + skill;
   }
 
   // ---- 世界大会の記事 ----

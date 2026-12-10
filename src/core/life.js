@@ -153,6 +153,8 @@
       a.funds = Math.max(0, a.funds - yearlyCost(a));   // 競技にかかる1年分のお金
       if (a.pro) a.funds += MD.tuning.PRO.base + MD.tuning.PRO.pop * Math.min(4, a.popular || 0);   // プロの収入(人気しだい。2026-12-10)
       const entry = { year: a.year, age: a.age, h: MD.growth.height(a), notes: yearNotes(s).concat(i === 0 ? skillNotes(s) : []) };
+      // 3か月ごとの練習の選び方を、年表の1行に畳む(2026-12-10 サトシさん「年表」)
+      if (i === 0 && s.qPicks && s.qPicks.length) { entry.notes.push({ t: "picks", picks: s.qPicks }); s.qPicks = []; }
       s.timeline.push(entry);
       MD.growth.decline(a, 1);
       record(a);
@@ -468,6 +470,7 @@
   const quarterOf = s => s.q || 0;
   function doTraining(s, id) {
     const a = s.a, st = s.step, sf = x => sportFocus(a, x), frac = 1 / MD.tuning.QUARTERS;
+    (s.qPicks = s.qPicks || []).push(id.startsWith("tag:") ? "tag" : id);
     const before = { r: a.params.map(p => p.r), tags: Object.assign({}, a.tags), spec: a.spec, fatigue: a.fatigue, funds: a.funds };
     let F = 1;
     switch (id) {

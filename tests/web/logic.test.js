@@ -95,3 +95,19 @@
     const S0 = MD.score.total(a); a.specials = ["intl"]; near(MD.score.total(a), S0 + 2, 1e-9);
   });
 })();
+
+// 年表に3か月ごとの練習(2026-12-10 サトシさん「年表」)
+(function () {
+  test("年表: 練習を4回選ぶと、その年の行に4つの練習が並ぶ", () => {
+    const s = MD.life.start(MD.makeRng(41), { birth: 1980 }), a = s.a;
+    a.sportKey = "Athletics"; a.kindKey = "athletics_sprint"; a.year = 1998; a.age = 18;
+    s.games = MD_DATA.editions.editions.find(e => e.year === 2000 && e.season === "Summer");
+    MD.life.enterTrain(s, true);
+    const n0 = s.timeline.length;
+    for (let k = 0; k < 4; k++) { if (s.node !== "train") break; MD.life.choose(s, MD.life.choices(s).find(c => !c.disabled && ["basic", "tech", "rest"].includes(c.id)).id); }
+    const e = s.timeline[n0], pk = e && e.notes.find(n => n.t === "picks");
+    ok(pk && pk.picks.length === 4, JSON.stringify(pk));
+    const line = MD.text.screen(Object.assign(s, { node: "train" }), { name: { first: "太郎", last: "山田", full: "山田太郎" }, rng: MD.makeRng(1) });
+    ok(line, "画面が作れる");
+  });
+})();
