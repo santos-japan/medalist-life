@@ -2,7 +2,7 @@
 
 写真は data: の文字(base64)にして埋め込む。こうすると file:// で開いても
 canvas が「よその画像」扱いにならず、画像を保存・シェアできる(2026-12-11)。
-写真は Cloudflare Workers AI の FLUX.2 [klein] 4B で作り(商用利用可)、420x630 に切り出したもの。
+写真は Cloudflare Workers AI の FLUX.2 [klein] 4B で作り(商用利用可)、680x630 に切り出したもの。
   g=金(スタジアムの階段で金メダルを握る年配の選手) s=銀(ベンチの銀メダルと靴)
   b=銅(銅メダルを持つ手) none=メダルなし(朝の走路の靴) never=大会に届かず(ベンチの靴とタオル)
 実行: python -m tools.prep.build_share_photos（99_apps/medalist-life で）
