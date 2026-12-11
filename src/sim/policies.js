@@ -85,18 +85,20 @@
         return best ? best.o.id : cs[0].id;
       }
       case "train": {
+        // 1年の方針(2026-12-11)。ケガ・大会直前の勝負・疲れたときの確認も、ここで選ぶ
         const ls = ids(cs), pick = (...xs) => xs.find(x => ls.includes(x));
+        if (a.injured) return pick("treat", "review") || ls[0];
+        if (ls.includes("peak:push")) return a.fatigue < 30 ? "peak:push" : "peak:tune";
+        if (ls.includes("plan:keep")) return a.fatigue > 75 ? "plan:rest" : "plan:keep";
         const soon = s.games && s.games.year - a.year <= 2;
-        return (a.injured && pick("treat", "review"))
-          || (a.fatigue > 55 && pick("rest", "adjust"))
+        return (a.fatigue > 50 && pick("plan:recover"))
           // プロ・アマ(2026-12-10): 出られる時代ならプロになり、出られない時代ならアマチュアに戻る
           || (!MD.era.amateur(a.year) && a.age >= 18 && pick("pro"))
           || (MD.era.amateur(s.games ? s.games.year : a.year) && pick("amateur"))
-          // 資金が減ったら稼ぐ(2026-12-10 資金が伸びに効くようになったので)
-          || (a.age >= 15 && a.funds < 15 && pick("sponsor", "work", "teach"))
-          || (soon && a.fatigue < 40 && pick("hard", "match"))
-          || ((s.nodes % 2) ? pick("tech", "match", "basic", "camp") : pick("basic", "camp", "tech", "hard"))
-          || ls.find(x => x.startsWith("tag:"))
+          || (a.age >= 15 && a.funds < 15 && pick("plan:work"))
+          || (soon && a.fatigue < 30 && pick("plan:push"))
+          || (a.funds >= 40 && pick("plan:camp"))
+          || (a.year % 2 ? pick("plan:skill", "plan:basic") : pick("plan:basic"))
           || ls[0];
       }
       case "event": {

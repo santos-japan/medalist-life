@@ -412,7 +412,70 @@
       if (row) { s.evKey = "chronicle"; s.evRow = row; s.evNext = "train"; setNode(s, "event", MD.events.byKey.chronicle.choices(s)); return; }
     }
     if (!noEvent && tryEvent(s, "train", "train")) return;
+    // 1年の方針(2026-12-11 サトシさん「育成が大変」「選んでも育たない」→案を採用)。
+    // 方針を年の初めに1回選ぶと、3か月ごとの練習4回分を自動で進める。止まるのは、ケガ・疲れ・出来事・大会直前の勝負のときだけ
+    if (!a.injured && isPeak(s, yearsLeft)) return setNode(s, "train", peakChoices(s));
+    if (!a.injured && s.plan) {
+      if (a.fatigue > MD.tuning.PLAN_STOP && !s.planWarned) { s.planWarned = true; return setNode(s, "train", tiredChoices(s)); }
+      return doTraining(s, planQuarter(s));
+    }
     setNode(s, "train", trainingChoices(s, yearsLeft <= 2));
+  }
+
+  // ---- 1年の方針 ----
+  // q は3か月ごとの練習の型。使えないとき(資金・年齢)は sub に置きかえる
+  const PLANS = {
+    basic: { label: "基礎を固める", note: "基礎→技術→基礎→休む。伸びは中くらい、ケガの危険は低い", q: ["basic", "tech", "basic", "rest"] },
+    push: { label: "限界に挑む", note: "ハード→ハード→実戦→休む。体の力が大きく伸びる。疲れがたまり、ケガの危険は高い", q: ["hard", "hard", "match", "rest"] },
+    skill: { label: "技を磨く", note: "技術→実戦→技術→相手の研究。専門技術とスキルが伸びる。資金を少し使う", q: ["tech", "match", "tech", "rival"] },
+    camp: { label: "合宿・遠征の年", note: "合宿→技術→合宿→休む。いちばん伸び、特別なスキルも得やすい。資金を多く使う", q: ["camp", "tech", "camp", "rest"] },
+    recover: { label: "休んで立て直す", note: "休む→別の競技→基礎→心を鍛える。伸びは小さい。疲れが抜ける", q: ["rest", "cross", "basic", "mental"] },
+    work: { label: "働きながら続ける", note: "働く→基礎→働く→技術。資金が増える。伸びは小さい", q: ["work", "basic", "work", "tech"] },
+  };
+  function planQuarter(s) {
+    const a = s.a, id = PLANS[s.plan].q[quarterOf(s)];
+    if (id === "match" && (a.age < 15 || a.funds < 10)) return "tech";
+    if (id === "rival" && a.age < 15) return "mental";
+    if (id === "camp" && a.funds < 25) return "basic";
+    return id;
+  }
+  // 大会の前の年の最後の3か月は、勝負の選択(案5)
+  const isPeak = (s, yearsLeft) => yearsLeft === 1 && quarterOf(s) === MD.tuning.QUARTERS - 1 && !!s.a.sportKey;
+  function peakChoices() {
+    return [
+      { id: "peak:push", label: "追い込む", note: "本番の力が上がる。疲れがたまり、ケガの危険も上がる" },
+      { id: "peak:tune", label: "整える", note: "疲れを抜いて調子を上げ、安全に本番を迎える" },
+      { id: "peak:mind", label: "心を鍛える", note: "本番集中力と度胸が伸びる" },
+    ];
+  }
+  function tiredChoices(s) {
+    return [
+      { id: "plan:keep", label: "このまま続ける", note: PLANS[s.plan].label + "を続ける。ケガをしやすい" },
+      { id: "plan:rest", label: "休みに切り替える", note: "この3か月は休み、疲れを抜く" },
+    ];
+  }
+  function planChoices(s) {
+    const a = s.a, out = [];
+    for (const k of ["basic", "push", "skill", "camp", "recover", "work"]) {
+      const p = PLANS[k];
+      if (k === "work" && a.pro) continue;   // プロは競技が仕事なので働かない(2026-12-10)
+      const c = { id: "plan:" + k, label: p.label, note: p.note };
+      if (k === "work" && a.age < 15) { c.label = "学業と両立する"; c.note = "学業→基礎→学業→技術。家の人が遠征費を出してくれる。伸びは小さい"; }
+      if (k === "camp" && a.funds < 25) { c.disabled = true; c.note += "(資金が足りない)"; }
+      out.push(c);
+    }
+    return out;
+  }
+  // コーチの一言(答えではなく手がかり): 疲れ・資金・体の力とスキルと専門技術のつり合いを見る
+  function coach(a) {
+    if (!a.sportKey) return null;
+    if (a.fatigue > 50) return "コーチ:「疲れがたまっている。無理をすると、ケガをしやすいぞ」";
+    if (a.age >= 15 && fundsMul(a) < 1) return "コーチ:「資金が心もとない。稼ぐ年をはさむのも手だ」";
+    const kind = MD.defs.kind(a.kindKey), pk = Object.keys(kind.p), tk = Object.keys(kind.t);
+    const P = pk.length ? pk.reduce((x, n) => x + a.params[PI(n)].r, 0) / pk.length : 1;
+    const T = tk.length ? tk.reduce((x, t) => x + (a.tags[t] || 0) / 5, 0) / tk.length : 1;
+    const parts = [["体の力", P], ["スキル", T], ["専門技術", a.spec]].sort((x, y) => x[1] - y[1]);
+    return "コーチ:「" + parts[2][0] + "に比べて、" + parts[0][0] + "に伸びしろがある」";
   }
 
   function trainingChoices(s, gamesSoon) {
@@ -422,43 +485,9 @@
       { id: "pain", label: "痛みをこらえて練習する", note: "伸びるが、ケガが長引くかもしれない" },
       { id: "review", label: "休みながら技術を見直す", note: "専門技術を少し伸ばす" },
     ];
-    const pool = [
-      { w: gamesSoon ? 3 : 2, c: { id: "hard", label: "ハードトレーニング", note: "体の力が大きく伸びる。疲れとケガに注意" } },
-      { w: 3, c: { id: "basic", label: "基礎トレーニング", note: "競技に合った体の力を伸ばす" } },
-      { w: 3, c: { id: "tech", label: "技術練習", note: "専門技術とスキルが伸びる" } },
-    ];
-    if (a.age >= 15) pool.push({ w: gamesSoon ? 3 : 2, c: { id: "match", label: "実戦形式の練習", note: "専門とスキルが大きく伸びる。資金を使う", disabled: a.funds < 10 } });
-    pool.push({ w: a.fatigue > 50 ? 5 : 1.5, c: { id: "rest", label: "しっかり休む", note: "疲れが抜け、ケガをしにくくなる" } });
-    if (gamesSoon) pool.push({ w: 3, c: { id: "adjust", label: "コンディション調整", note: "大会に向けて調子を整える" } });
-    // プロは競技が仕事なので「働く」は出さない(2026-12-10)
-    if (!a.pro) pool.push({ w: a.funds < 20 ? 4 : 1.5, c: a.age < 15 ? { id: "work", label: "学業に力を入れる", note: "練習の時間は減る。家の人が遠征費を出してくれる" }
-      : { id: "work", label: "働く・学業", note: "資金が増える。練習の時間は減る" } });   // 子どもは働かない(2026-12-10)
-    if (a.funds >= 25) pool.push({ w: gamesSoon ? 2.5 : 1.5, c: { id: "camp", label: "合宿・海外遠征", note: "よい環境で集中して伸ばす。資金を多く使う" } });
-    // 大会のあいだにできることを増やす(2026-12-09 サトシさん OK、案B)。重みは仮の値
-    pool.push({ w: gamesSoon ? 2 : 1.5, c: { id: "mental", label: "心を鍛える練習", note: "本番集中力と度胸が伸びる" } });
-    if (a.age >= 15) pool.push({ w: 1.5, c: { id: "rival", label: "相手選手の研究", note: "戦術眼・対人の読み・勝負勘が伸びる" } });
-    // アマチュア規定の時代は、お金をもらう選択は出さない
-    if (a.age >= 16 && !MD.era.amateur(a.year)) pool.push({ w: a.funds < 30 ? 2 : 1, c: { id: "sponsor", label: "スポンサーを探す", note: "うまくいけば資金が大きく増える。練習の時間は減る" } });
-    if (a.age >= 20 && !MD.era.amateur(a.year)) pool.push({ w: 1, c: { id: "teach", label: "子どもたちに教える", note: "資金と技術習得力が少し伸びる" } });
-    if (!gamesSoon) pool.push({ w: 1.2, c: { id: "cross", label: "別の競技で体をつくる", note: "体全体と適応力が伸びる" } });
-    const out = [], bag = pool.slice();
-    while (out.length < 4 && bag.length) {   // 1回に4つ見せる(案B)
-      const sum = bag.reduce((x, y) => x + y.w, 0);
-      let r = rng.next() * sum, i = 0;
-      for (; i < bag.length; i++) { r -= bag[i].w; if (r <= 0) break; }
-      out.push(bag.splice(Math.min(i, bag.length - 1), 1)[0].c);
-    }
-    if (a.kindKey && rng.next() < 0.25) {
-      // 特訓のスキルは、その競技で大事なもの(重み2以上)から、重みが大きく Lv がまだ低いものほど出やすく(2026-12-09 サトシさん「ランダムすぎる」)
-      const kt = MD.defs.kind(a.kindKey).t, top = Object.keys(kt).filter(k => kt[k] >= 2), cand = top.length ? top : Object.keys(kt);
-      const wt = cand.map(k => kt[k] * kt[k] * (5.2 - MD.growth.lv(a, k)));
-      let r = rng.next() * wt.reduce((x, y) => x + y, 0), j = 0;
-      for (; j < cand.length - 1; j++) { r -= wt[j]; if (r <= 0) break; }
-      const t = cand[j];
-      out[3] = { id: "tag:" + t, label: "特訓：" + t, note: "このスキルだけを集中して伸ばす" };
-    }
-    if (out.every(c => c.disabled)) out[0] = pool[1].c;
-    // プロかアマか(2026-12-10 サトシさん)。16歳から、いつも5つ目に出す。選んだ年は基礎トレーニングをする
+    // 1年の方針から選ぶ(2026-12-11)。前は練習の種類を毎回4つ抽選で見せていた
+    const out = planChoices(s);
+    // プロかアマか(2026-12-10 サトシさん)。16歳から、方針の下にいつも出す。選んだ年は「基礎を固める」で進む(2026-12-11)
     const P = MD.tuning.PRO;
     if (a.sportKey && a.age >= P.age) {
       const am = MD.era.amateur(a.year);
@@ -474,12 +503,18 @@
   // 1回の練習は、1年分の練習をした結果の 1/4 だけ反映する(能力・スキル・専門・疲れ・資金)。ケガとスペシャルスキルの起きやすさも 1/4
   const quarterOf = s => s.q || 0;
   function doTraining(s, id) {
-    const a = s.a, st = s.step, sf = x => sportFocus(a, x), frac = 1 / MD.tuning.QUARTERS;
+    // 「追い込む」は、3か月に半年分の練習を詰めこむ(伸びも疲れもケガの起きやすさも2倍。2026-12-11)
+    const a = s.a, st = s.step, sf = x => sportFocus(a, x), frac = (id === "peak:push" ? 2 : 1) / MD.tuning.QUARTERS;
     (s.qPicks = s.qPicks || []).push(id.startsWith("tag:") ? "tag" : id);
     const before = { r: a.params.map(p => p.r), tags: Object.assign({}, a.tags), spec: a.spec, fatigue: a.fatigue, funds: a.funds };
     let F = 1;
     switch (id) {
       case "hard": F = 1.6; grow(s, { focus: sf(1.2), F, years: st }); a.fatigue += 28; break;
+      // 大会直前の勝負(2026-12-11)
+      case "peak:push": F = 1.6; grow(s, { focus: sf(1.2), F, years: st, tagGain: 0.6, specGain: 0.6 }); a.fatigue += 28; a.cond = clamp(a.cond + 2, -2, 2); break;
+      case "peak:tune": F = 0.5; a.fatigue = Math.max(0, a.fatigue - 30); a.cond = clamp(a.cond + 2, -2, 2); break;
+      case "peak:mind": F = 0.5; grow(s, { focus: sf(0.2), F: 0.6, years: st }); MD.growth.addTag(a, "本番集中力", 0.8); MD.growth.addTag(a, "度胸", 0.5);
+        a.cond = clamp(a.cond + 1, -2, 2); a.fatigue += 4; break;
       case "pro": case "amateur": a.pro = id === "pro"; s.log.push({ year: a.year, text: a.pro ? "プロ転向" : "アマチュアに戻る" });   // fallthrough: その年は基礎トレーニング
       case "basic": grow(s, { focus: sf(1), F: 1, years: st }); a.fatigue += 15; break;
       case "tech": grow(s, { focus: sf(0.3), F: 1, years: st, tagGain: 1, specGain: 1 }); a.fatigue += 14; break;
@@ -526,11 +561,19 @@
       if (hurt) return setNode(s, "injury", [{ id: "next", label: "先へ進む", note: "次の節目は、治療を考えた方がよさそうだ" }]);
       return enterTrain(s);
     }
-    s.q = 0;
+    s.q = 0; s.plan = null; s.planWarned = false;   // 年が変わったら、方針を選び直す
     if (!advance(s, st)) return;
     s.trainInCycle++;
     if (hurt) return setNode(s, "injury", [{ id: "next", label: "先へ進む", note: "次の節目は、治療を考えた方がよさそうだ" }]);
     afterTrain(s);
+  }
+  // 練習の画面で選んだもの: 方針・疲れたときの続けるか休むか・大会直前の勝負・プロとアマ・ケガのときの練習
+  function trainPick(s, id) {
+    if (id === "plan:keep") return doTraining(s, planQuarter(s));
+    if (id === "plan:rest") return doTraining(s, "rest");
+    if (id.startsWith("plan:")) { s.plan = id.slice(5); s.planWarned = false; return doTraining(s, planQuarter(s)); }
+    if (id === "pro" || id === "amateur") s.plan = "basic";
+    doTraining(s, id);
   }
   function afterTrain(s) {
     if (quarterOf(s) > 0) return enterTrain(s);   // 年の途中(3か月ごとの練習の途中)
@@ -943,7 +986,7 @@
         setSport(s, sk, kk);
         return s;
       }
-      case "train": doTraining(s, id); return s;
+      case "train": trainPick(s, id); return s;
       case "event": doEvent(s, id); return s;
       case "injury": afterTrain(s); return s;
       case "eve": s.nodes--; enterGames(s); return s;   // 大会の前の一呼吸は、節目に数えない
@@ -964,5 +1007,5 @@
     const x = KID_X[id]; if (!x) return null;
     return { params: Object.entries(x.f).sort((p, q) => q[1] - p[1]).slice(0, 2).map(e => e[0]), tag: x.tag ? x.tag[0] : null };
   }
-  MD.life = { enterTrain, costTier, yearlyCost, fundsMul, sends, kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
+  MD.life = { enterTrain, coach, PLANS, costTier, yearlyCost, fundsMul, sends, kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
 })(window.MD);

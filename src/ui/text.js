@@ -49,7 +49,8 @@
     const gotS = got.slice().sort((x, y) => (y.first ? 1 : 0) - (x.first ? 1 : 0));
     // 3か月ごとの練習(2026-12-10)。1年分の選び方を並べる
     const SHORT = { hard: "強化", basic: "基礎", tech: "技術", match: "実戦", rest: "休養", adjust: "調整", work: "仕事", camp: "合宿", mental: "心", rival: "研究",
-      sponsor: "営業", teach: "指導", cross: "別競技", treat: "治療", pain: "我慢", review: "見直し", pro: "基礎", amateur: "基礎", tag: "特訓" };
+      sponsor: "営業", teach: "指導", cross: "別競技", treat: "治療", pain: "我慢", review: "見直し", pro: "基礎", amateur: "基礎", tag: "特訓",
+      "peak:push": "追い込み", "peak:tune": "調整", "peak:mind": "心" };
     const pk = entry.notes.find(n => n.t === "picks");
     const picks = pk ? "練習:" + pk.picks.map(id => SHORT[id] || "練習").join("・") + "。" : "";
     const skill = !got.length ? "" : "スキル:" + gotS.slice(0, 3).map(n => n.name + "Lv" + n.lv + (n.first ? "(新)" : "")).join("・") + (got.length > 3 ? " ほか" + (got.length - 3) + "つ" : "") + "。";
@@ -299,7 +300,12 @@
         }
         // 身についたスペシャルスキル(2026-12-10)
         if (state.newSpecial) body.push("スペシャルスキル「" + state.newSpecial.name + "」を身につけた。" + state.newSpecial.effect + "。");
-        body.push("この3か月、何に力を入れよう。");
+        // 1年の方針(2026-12-11): 何を選ぶ画面かで、最後の問いかけを変える
+        const ids = (state.offer || []).map(c => c.id);
+        if (ids.includes("peak:push")) body.push("大会まで、あと3か月。最後の仕上げをどうする。");
+        else if (ids.includes("plan:keep")) body.push("疲れが、体の芯まで残っている。" + MD.life.PLANS[state.plan].label + "を、このまま続けるか。");
+        else if (a.injured) body.push("この3か月、どう過ごそう。");
+        else { const cl = MD.life.coach(a); if (cl) body.push(cl); body.push("この1年、どんな方針で練習しよう。"); }
         return out(trainLabel(state), title, body);
       }
       case "injury":

@@ -239,26 +239,57 @@ function toTrain(seed, minAge, opts) {
   }
   return null;
 }
-test("練習: ケガがなければ選択肢は4つ", () => {
+// 1年の方針(2026-12-11 サトシさん「育成が大変」「選んでも育たない」)
+test("練習: ケガがなければ、方針の一覧(と大会直前の勝負・疲れたときの確認)から選ぶ", () => {
   let n = 0;
-  for (let i = 0; i < 30; i++) { const s = toTrain(79000 + i); if (!s) continue; eq(MD.life.choices(s).length, 4, "seed " + (79000 + i)); n++; }
+  for (let i = 0; i < 30; i++) {
+    const s = toTrain(79000 + i); if (!s) continue;
+    const ids = MD.life.choices(s).map(c => c.id);
+    ok(ids.filter(x => x.startsWith("plan:") && x !== "plan:keep" && x !== "plan:rest").length >= 5
+      || ids.join() === "peak:push,peak:tune,peak:mind" || ids.join() === "plan:keep,plan:rest", "seed " + (79000 + i) + " " + ids.join());
+    n++;
+  }
   ok(n >= 10, "練習に着いた人生 " + n);
 });
-test("練習: 新しい5つの選択肢が、どれも出ることがある", () => {
-  const NEW = ["mental", "rival", "sponsor", "teach", "cross"], seen = new Set();
-  for (let i = 0; i < 300 && seen.size < 5; i++) {
-    const s = toTrain(80000 + i, 20, { birth: 1980 }); if (!s) continue;
-    MD.life.choices(s).forEach(c => { if (NEW.includes(c.id)) seen.add(c.id); });
+const atTrain = (year, gamesYear, q) => {
+  const s = MD.life.start(MD.makeRng(41), { birth: 1980 }), a = s.a;
+  a.sportKey = "Athletics"; a.kindKey = "athletics_sprint"; a.year = year; a.age = year - 1980; a.fatigue = 10; a.injured = false;
+  s.games = MD_DATA.editions.editions.find(e => e.year === gamesYear && e.season === "Summer"); s.q = q || 0;
+  MD.life.enterTrain(s, true);
+  return s;
+};
+test("練習: 方針を1回選ぶと、ケガ・疲れ・出来事がなければ1年分(4回)を自動で進む", () => {
+  let done = 0;
+  for (let k = 0; k < 20; k++) {
+    const s = atTrain(1996, 2000); s.rng = MD.makeRng(700 + k);
+    const y0 = s.a.year, nodes0 = s.nodes || 0;
+    MD.life.choose(s, "plan:basic");
+    if (s.a.injured || s.node === "event") continue;
+    eq(s.a.year, y0 + 1, "1年進む"); eq((s.nodes || 0) - nodes0, 1, "選んだのは1回"); eq(s.node, "train"); done++;
   }
-  ["mental", "rival", "sponsor", "teach", "cross"].forEach(id => ok(seen.has(id), id));
+  ok(done > 0, "1年を通して進んだ人生がない");
 });
-test("練習: 新しい選択肢の効き目", () => {
-  const run = (id, f) => { for (let i = 0; i < 300; i++) { const s = toTrain(81000 + i, 20, { birth: 1980 });
-    if (!s || !MD.life.choices(s).some(c => c.id === id)) continue; const before = JSON.parse(JSON.stringify(s.a)); MD.life.choose(s, id); f(before, s.a); return; }
-    ok(false, id + " が出なかった"); };
-  run("mental", (b, a) => ok(MD.growth.lv(a, "本番集中力") > (b.tags["本番集中力"] || 0)));
-  run("teach", (b, a) => ok(a.funds > b.funds || a.funds === 999, "資金 " + b.funds + "→" + a.funds));
-  run("cross", (b, a) => ok(MD.growth.lv(a, "適応力") > (b.tags["適応力"] || 0)));
+test("練習: 大会の前の年の最後の3か月は、勝負の3択。心を鍛えると本番集中力が伸びる", () => {
+  const s = atTrain(1999, 2000, 3);
+  eq(MD.life.choices(s).map(c => c.id).join(), "peak:push,peak:tune,peak:mind");
+  const before = MD.growth.lv(s.a, "本番集中力");
+  MD.life.choose(s, "peak:mind");
+  ok(MD.growth.lv(s.a, "本番集中力") > before);
+});
+test("練習: 整えると調子が上がり、疲れが抜ける", () => {
+  const s = atTrain(1999, 2000, 3); s.a.fatigue = 40; s.a.cond = 0;
+  MD.life.choose(s, "peak:tune");
+  ok(s.a.cond === 2 || s.done, "調子 " + s.a.cond);
+});
+test("練習: 疲れが強くなると、自動で進む途中で「続けるか休むか」を聞く", () => {
+  const s = atTrain(1996, 2000); s.plan = "push"; s.q = 1; s.a.fatigue = 90;
+  MD.life.enterTrain(s, true);
+  eq(MD.life.choices(s).map(c => c.id).join(), "plan:keep,plan:rest");
+});
+test("練習: コーチの一言は、答えではなく手がかり(疲れ・資金・伸びしろ)", () => {
+  const s = atTrain(1996, 2000), c1 = MD.life.coach(s.a);
+  ok(/伸びしろ|疲れ|資金/.test(c1), c1);
+  s.a.fatigue = 80; ok(/疲れ/.test(MD.life.coach(s.a)));
 });
 test("練習: アマチュア規定の時代は、スポンサー探しと教えてお金をもらうことは出ない", () => {
   for (let i = 0; i < 100; i++) { const s = toTrain(82000 + i, 18, { birth: 1930 }); if (!s || !MD.era.amateur(s.a.year)) continue;
