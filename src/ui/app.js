@@ -19,6 +19,9 @@
     { h: "世界大会", items: [
       "出場資格 → 代表選考 → 決勝の順に進みます。決勝は当日の運も入ります。",
       "大会の記事などには、「実は…」として、その時代に本当にあった出来事が添えられることがあります。"] },
+    { h: "今日の一生", items: [
+      "「今日の一生」では、同じ日に遊ぶ人はみんな、同じ国・時代・体で生まれます(日付は日本時間)。引き直しはできません。",
+      "同じ生まれから、どこまで行けたかを友だちと比べてみてください。"] },
     { h: "一生が終わったら", items: [
       "記録は保存されません。ページを閉じると、遊んだ人生の一覧も消えます。",
       "一生が終わると、その人生をまとめた画像ができます。SNSでシェアして、あなたの一生を見せてください。"] },
@@ -138,6 +141,7 @@
     const seed0 = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
     const app = { lives: [], clicks: 0, busy: false, busyHold: false, used: new Set(), state: null, name: null };
     let lifeNo = 0, textRng = null, nameFixed = false, timer = null, skip = null;
+    let daily = null, nameSeed = 0;   // daily: 今日の一生のときの日付("YYYY-MM-DD")。ふだんは null
 
     root.classList.add("md-app");
     root.innerHTML =
@@ -164,6 +168,7 @@
       OPENING.map((t, i) => '<p class="md-open-line" style="--i:' + i + '">' + t + "</p>").join("") +
       '<p class="md-open-sub" style="--i:' + OPENING.length + '">1896年から2026年までの、本当の世界大会の記録をもとにしたゲームです。1回のプレイで、1人の選手の一生を生きます。</p>' +
       '<div class="md-open-btns" style="--i:' + (OPENING.length + 1) + '"><button type="button" class="md-open-start">はじめる</button>' +
+      '<button type="button" class="md-open-daily">今日の一生</button>' +
       '<button type="button" class="md-open-help">遊び方を見る</button></div></section>';
     const $ = sel => root.querySelector(sel);
     const help = $(".md-help"), main = $(".md-main");
@@ -195,6 +200,7 @@
     $(".md-help-btn").addEventListener("click", toggleHelp);
     $(".md-help-close").addEventListener("click", toggleHelp);
     $(".md-open-start").addEventListener("click", start);
+    $(".md-open-daily").addEventListener("click", () => { daily = MD.life.dailyKey(); newLife(); start(); });
     $(".md-open-help").addEventListener("click", toggleHelp);
     $(".md-dash").addEventListener("click", () => { const st = $(".md-status"); st.open = true; st.scrollIntoView({ block: "start" }); });
     if (!started) { open.hidden = false; main.hidden = true; head.hidden = true; }   // 題名はオープニングの大きな文字で見せる
@@ -223,7 +229,8 @@
       const set = names => {
         if (app.state.a !== a || nameFixed) return;
         if (app.name) app.used.delete(app.name.full);
-        app.name = MD.names.make(textRng, names, a.sex, a.birth, app.used);
+        // 今日の一生は、名前も日付だけで決める(毎回あたらしい乱数で引き、前に遊んだ人生の名前に左右されない)
+        app.name = daily ? MD.names.make(MD.makeRng(nameSeed + 31337), names, a.sex, a.birth, null) : MD.names.make(textRng, names, a.sex, a.birth, app.used);
         if (!app.busy && app.state.node === "birth") render();
       };
       const have = window.MD_DATA.names && window.MD_DATA.names[key];
@@ -232,8 +239,9 @@
     }
 
     function newLife() {
-      const seed = seed0 + lifeNo * 7919;
-      app.state = MD.life.start(MD.makeRng(seed));
+      const seed = daily ? MD.life.dailySeed(daily) : seed0 + lifeNo * 7919;
+      nameSeed = seed;
+      app.state = MD.life.start(MD.makeRng(seed), daily ? { daily: true, dailyKey: daily } : undefined);
       textRng = MD.makeRng(seed + 104729);
       nameFixed = false; app.name = null; app.lastScene = null; app.sceneNodes = null;
       $(".flow").innerHTML = ""; $(".md-stages").innerHTML = "";
@@ -543,7 +551,8 @@
       if (lifeNo !== 0 || s.done || !key) return "";
       if (app.guide[key] == null) app.guide[key] = s.nodes || 0;
       if (app.guide[key] !== (s.nodes || 0)) return "";   // 同じ場面を描き直すときだけ出し続ける
-      return '<aside class="md-guide"><span class="md-guide-k">はじめての人へ</span><p>' + GUIDE[key] + "</p></aside>";
+      const t = key === "birth" && daily ? "国・時代・体格は、生まれたときに決まります。今日の一生は、みんな同じ生まれなので引き直せません。" : GUIDE[key];
+      return '<aside class="md-guide"><span class="md-guide-k">はじめての人へ</span><p>' + t + "</p></aside>";
     }
     function render() {
       rivalName();
@@ -577,7 +586,9 @@
       const lg = $(".md-log"); lg.scrollTop = lg.scrollHeight;
       const box = $(".md-share-img");
       if (box) { const cv = MD.share.card(s, c); cv.className = "md-share-cv"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "一生のまとめの画像"); box.appendChild(cv); }
-      const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" }] : MD.life.choices(s);
+      const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" },
+        daily ? { id: "ui:daily", label: "今日の一生をもう一度", note: "同じ生まれから、別の選び方を試す" }
+          : { id: "ui:daily", label: "今日の一生", note: "今日遊ぶ人みんなと、同じ生まれから始める" }] : MD.life.choices(s);
       $(".md-choices").innerHTML = cs.map(o => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
         "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">いまの能力が合う</span>' : "") + "</b>" +
         (o.facts ? factsHtml(o.facts, o.note) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + fxHtml(o.id) + "</button>").join("");
@@ -689,7 +700,7 @@
       app.busy = true; app.clicks++;
       root.querySelectorAll("button[data-id]").forEach(b => { b.disabled = true; });
       const finish = () => { render(); app.busy = app.busyHold; };
-      if (id === "ui:again") { lifeNo++; newLife(); app.busy = app.busyHold; return; }
+      if (id === "ui:again" || id === "ui:daily") { daily = id === "ui:daily" ? MD.life.dailyKey() : null; lifeNo++; newLife(); app.busy = app.busyHold; return; }
       const s = app.state, before = s.timeline.length;
       const snap = snapshot(s.a), aBefore = s.a, prevNode = s.node; app.delta = null;
       const prevGames = s.gamesResult, prevN = prevGames ? prevGames.results.length : 0;

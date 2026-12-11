@@ -257,6 +257,21 @@ test("状態: 上限まで伸びた能力は「限界」と出す(2026-12-09 OK)
     ok(/運命の星/.test(root.querySelector(".md-open").textContent), "前置きの文");
     ok(!/オリンピ|Olympic/.test(root.textContent), "禁止の言葉"); root.remove();
   });
+  test("今日の一生: 同じ日なら、2回開いても同じ生まれと名前。引き直しは出ない", () => {
+    const one = () => { const { root, app } = mk(); root.querySelector(".md-open-daily").click(); const r = { a: JSON.stringify(app.state.a), name: app.name && app.name.full, ids: MD.life.choices(app.state).map(c => c.id).join(","), text: root.textContent, daily: app.state.opts.daily }; root.remove(); return r; };
+    const x = one(), y = one();
+    ok(x.daily, "今日の一生になっていない"); eq(x.a, y.a); eq(x.name, y.name); eq(x.ids, "live");
+    ok(/今日の一生です/.test(x.text), "誕生の文"); ok(!/引き直す/.test(x.text), "引き直しの案内が残っている");
+  });
+  test("今日の一生: 日付は日本時間で切り替わり、日付ごとに種が変わる", () => {
+    eq(MD.life.dailyKey(Date.UTC(2026, 11, 10, 15, 0)), "2026-12-11");
+    eq(MD.life.dailyKey(Date.UTC(2026, 11, 10, 14, 59)), "2026-12-10");
+    eq(MD.life.dailySeed("2026-12-11"), MD.life.dailySeed("2026-12-11"));
+    ok(MD.life.dailySeed("2026-12-11") !== MD.life.dailySeed("2026-12-12"), "日付で種が変わらない");
+    const { s } = MD.sim.playOne(2100, "good");
+    s.opts = { daily: true, dailyKey: "2026-12-11" };
+    ok(/^今日の一生 12月11日。/.test(MD.share.text(s, { name: { first: "太郎", last: "山田", full: "山田太郎" }, rng: MD.makeRng(1) })), "シェアの文に日付");
+  });
   test("オープニング: 「はじめる」でゲームが出る", () => {
     const { root } = mk();
     root.querySelector(".md-open-start").click();

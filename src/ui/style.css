@@ -138,8 +138,8 @@ html.md-zoomed .md-app .md-head .md-head-r { grid-column: 3; grid-row: 1; }
 .md-app .md-open-sub { margin: 1rem 0 0; font-size: 0.8125rem; color: var(--sub); }
 .md-app .md-open-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
 .md-app .md-open-btns button { min-height: 3rem; font: inherit; border-radius: 0.25rem; cursor: pointer; }
-.md-app .md-open-start { font-weight: 700; color: #fff; background: var(--ink); border: 0; }
-.md-app .md-open-help { color: var(--ink); background: transparent; border: 1px solid var(--ink); }
+.md-app .md-open-start { grid-column: 1 / -1; font-weight: 700; color: #fff; background: var(--ink); border: 0; }
+.md-app .md-open-help, .md-app .md-open-daily { color: var(--ink); background: transparent; border: 1px solid var(--ink); }
 .md-app .md-open-line, .md-app .md-open-sub, .md-app .md-open-btns { animation: md-in .6s ease-out both; animation-delay: calc(var(--i) * 1.1s); }
 @keyframes md-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {

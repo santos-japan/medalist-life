@@ -47,6 +47,11 @@
   // いちばん目立たせるのは、5文字までの特大の見出し(例: 3連覇・幻の金・17歳の銀)だけ。ほかは小さく静かに置く。
   // 色は墨・紙・朱の3色(メダルの丸だけメダルの色)。写真は右の 680px に敷き、左の端を紙の色にぼかして見出しを重ねる
   const HEAVY = '"Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif';
+  // 今日の一生なら「今日の一生 12月11日」(題字の横に添える)。ふだんは空
+  function dailyLabel(state) {
+    const k = state.opts && state.opts.daily && state.opts.dailyKey;
+    return k ? "今日の一生 " + Number(k.slice(5, 7)) + "月" + Number(k.slice(8, 10)) + "日" : "";
+  }
   function shortTitle(state, ctx) {
     const a = state.a, tp = MD.text.turning(state, ctx);
     if (tp && tp.short) return tp;
@@ -69,7 +74,7 @@
     // 号外(朱の札)
     g.fillStyle = C.red; g.fillRect(L, 48, 104, 48);
     g.fillStyle = C.paper; g.font = "900 30px " + HEAVY; g.fillText("号外", L + 22, 83);
-    g.fillStyle = C.ink; g.font = "700 20px " + HEAVY; g.fillText("メダリストの一生", L + 124, 80);
+    g.fillStyle = C.ink; g.font = "700 20px " + HEAVY; g.fillText("メダリストの一生" + (dailyLabel(state) ? "  " + dailyLabel(state) : ""), L + 124, 80);
     // 特大の見出し: いちばん長い5文字でも幅 TW に収まる大きさ(最大 180px)。紙の色のふちで写真の上でも読める
     let fs = 180; g.font = "900 " + fs + "px " + HEAVY;
     const w0 = g.measureText(tp.short).width; if (w0 > TW) { fs = Math.floor(fs * TW / w0); g.font = "900 " + fs + "px " + HEAVY; }
@@ -133,9 +138,9 @@
     g.fillStyle = C.red; g.fillRect(L, 64, 140, 64);
     g.fillStyle = C.paper; g.font = "900 42px " + HEAVY; g.fillText("号外", L + 28, 112);
     g.font = "700 30px " + HEAVY;
-    const nw = g.measureText("メダリストの一生").width;
+    const band = "メダリストの一生" + (dailyLabel(state) ? "  " + dailyLabel(state) : ""), nw = g.measureText(band).width;
     g.fillStyle = C.paper; g.fillRect(L + 140, 64, nw + 44, 64);
-    g.fillStyle = C.ink; g.fillText("メダリストの一生", L + 162, 107);
+    g.fillStyle = C.ink; g.fillText(band, L + 162, 107);
     // 特大の見出し(最大 300px・幅 TW に収める)。写真のぼかしにかかる高さに置く
     let fs = 300; g.font = "900 " + fs + "px " + HEAVY;
     const w0 = g.measureText(tp.short).width; if (w0 > TW) { fs = Math.floor(fs * TW / w0); g.font = "900 " + fs + "px " + HEAVY; }
@@ -186,7 +191,8 @@
   function text(state, ctx) {
     const a = state.a, t = MD.text.screen(Object.assign({}, state, { node: "result" }), ctx);
     const n = a.medals.length;
-    return t.title + "。『メダリストの一生』で" + (n ? "メダル" + n + "個の一生を生きた。" : "ひとりの選手の一生を生きた。") + " #メダリストの一生";
+    const d = dailyLabel(state);
+    return (d ? d + "。" : "") + t.title + "。『メダリストの一生』で" + (n ? "メダル" + n + "個の一生を生きた。" : "ひとりの選手の一生を生きた。") + " #メダリストの一生";
   }
   // 遊んでいるページの場所(http(s) のときだけ。# や ? の後ろは付けない)
   function url() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : ""; }

@@ -778,7 +778,7 @@
   }
   function start(rng, opts) {
     opts = opts || {};
-    const s = { rng, opts, a: newLifeAthlete(rng, opts), node: "birth", rerolls: 3, games: null, log: [], done: false,
+    const s = { rng, opts, a: newLifeAthlete(rng, opts), node: "birth", rerolls: opts.daily ? 0 : 3, games: null, log: [], done: false,
       cycle: 0, trainInCycle: 0, offer: null, timeline: [], startedAt: null, evHistory: [], evLog: [] };
     setNode(s, "birth", null);
     s.tagSeen = tagLevels(s.a);
@@ -845,8 +845,9 @@
   function choices(s) {
     if (s.node === "birth") return [
       { id: "live", label: "この人生を生きる", note: "幼少期へ進む" },
+    ].concat(s.opts.daily ? [] : [   // 今日の一生は、みんな同じ生まれから始めるので引き直せない
       { id: "reroll", label: "引き直す（あと" + s.rerolls + "回）", note: "国・時代・体格・生まれつきの才がまとめて変わる", disabled: s.rerolls <= 0 },
-    ];
+    ]);
     if (s.node === "lower" && !sportOptions(s.a.year).length) return FIXED.lower.slice(1).concat(kidExtra(s));   // 始められる競技が無い時代
     if (FIXED[s.node]) {
       // 5歳の教室は、生まれた国に雪があるかで中身が変わる(2026-12-09 サトシさん OK)
@@ -1007,5 +1008,15 @@
     const x = KID_X[id]; if (!x) return null;
     return { params: Object.entries(x.f).sort((p, q) => q[1] - p[1]).slice(0, 2).map(e => e[0]), tag: x.tag ? x.tag[0] : null };
   }
-  MD.life = { enterTrain, coach, PLANS, costTier, yearlyCost, fundsMul, sends, kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
+  // 今日の一生(2026-12-11 サトシさん採用): 日付(日本時間の "YYYY-MM-DD")から乱数の種を作る。同じ日なら、だれが遊んでも同じ種
+  function dailySeed(key) {
+    let h = 2166136261;
+    for (const ch of "medalist-life:" + key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    return h % 1000000000;
+  }
+  function dailyKey(now) {   // 日本時間の日付。端末の時刻の設定(時差)によらない
+    return new Date((now != null ? now : Date.now()) + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+
+  MD.life = { dailySeed, dailyKey, enterTrain, coach, PLANS, costTier, yearlyCost, fundsMul, sends, kidEffect, fitOf, start, choices, choose, nextGames, sportOptions, eventsFor, kindJa, startAge, earlyList, BIRTH_FROM, BIRTH_TO };
 })(window.MD);
