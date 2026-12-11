@@ -189,7 +189,7 @@
     const { s } = MD.sim.playOne(2100, "good"), cv = MD.share.card(s, ctx);
     eq(cv.width, 1200); eq(cv.height, 630);
     const tall = MD.share.card(s, ctx, true);
-    eq(tall.width, 1080); eq(tall.height, 1920);
+    eq(tall.width, 1080); eq(tall.height, 1350);
   });
   test("結果の画面: 人生で出会った歴史を1行、年つきで書く", () => {
     const { s } = MD.sim.playOne(2100, "good");

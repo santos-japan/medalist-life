@@ -33,10 +33,10 @@
     return imgs[key];
   }
 
-  // tall が true なら、スマホのストーリー向けの縦長(1080x1920)。ふだんは横長(1200x630)
+  // tall が true なら縦長(1080x1350)。ふだんは横長(1200x630)
   function card(state, ctx, tall) {
     const cv = document.createElement("canvas");
-    cv.width = tall ? 1080 : 1200; cv.height = tall ? 1920 : 630;
+    cv.width = tall ? 1080 : 1200; cv.height = tall ? 1350 : 630;
     const img = photo(photoKey(state.a)), draw = tall ? paintTall : paint;
     draw(cv, state, ctx, img);
     // 写真の読み込みが間に合わなかったときは、読み終わったら描き直す
@@ -112,66 +112,67 @@
     const base = ctx.name.full + "  " + MD.names.countryName(a.countryKey, a.birth + 20) + "  " + life;
     return [base + (sp ? "  " + sp : ""), base, ctx.name.full + "  " + life].find(x => g.measureText(x).width <= maxW) || wrap(g, ctx.name.full, maxW)[0];
   }
-  // 縦長(2026-12-11 サトシさん「それでいこう」)。横長と同じ紙面を、上に写真・下に見出しで積む
+  // 縦長(1080x1350・横4:縦5)。X と Instagram の投稿で切られない縦長(2026-12-11 サトシさん「Aで」。調べた結果は vault の 40_Resources/リサーチ/2026-12-11_SNSの画像の縦横比.md)。
+  // 横長と同じ紙面を、上に写真・下に見出しで積む。メダルの数は、いちばん下の札の右に置く
   function paintTall(cv, state, ctx, img) {
     const a = state.a, t = MD.text.screen(Object.assign({}, state, { node: "result" }), ctx), tp = shortTitle(state, ctx);
-    const W = cv.width, H = cv.height, L = 72, TW = W - L * 2, PH = 1040;   // 写真は上から PH まで
+    const W = cv.width, H = cv.height, L = 72, TW = W - L * 2, PH = 700;   // 写真は上から PH まで
     const g = cv.getContext("2d");
     g.fillStyle = C.paper; g.fillRect(0, 0, W, H);
     g.textBaseline = "alphabetic"; g.textAlign = "left"; g.lineJoin = "round";
     if (img && img.complete && img.naturalWidth) {
-      // 枠いっぱいに敷く(はみ出す分は左右を切る)
-      const k = Math.max(W / img.naturalWidth, PH / img.naturalHeight), iw = img.naturalWidth * k;
-      g.drawImage(img, (W - iw) / 2, 0, iw, img.naturalHeight * k);
-      const fade = g.createLinearGradient(0, PH - 380, 0, PH);
+      // 枠いっぱいに敷く。上をそろえ、はみ出す下を切る(人の顔を切らないように)
+      const k = Math.max(W / img.naturalWidth, PH / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+      g.save(); g.beginPath(); g.rect(0, 0, W, PH); g.clip();
+      g.drawImage(img, (W - iw) / 2, 0, iw, ih); g.restore();
+      const fade = g.createLinearGradient(0, PH - 260, 0, PH);
       fade.addColorStop(0, "rgba(235,232,225,0)"); fade.addColorStop(1, "rgba(235,232,225,1)");
-      g.fillStyle = fade; g.fillRect(0, PH - 380, W, 380);
+      g.fillStyle = fade; g.fillRect(0, PH - 260, W, 260);
     }
-    // 号外(朱の札)。写真の上でも読めるように、題字は紙の色の帯にのせる
-    g.fillStyle = C.red; g.fillRect(L, 80, 156, 72);
-    g.fillStyle = C.paper; g.font = "900 46px " + HEAVY; g.fillText("号外", L + 32, 133);
-    g.font = "700 32px " + HEAVY;
+    // 号外(朱の札)。題字は紙の色の帯にのせる(写真の上でも読める)
+    g.fillStyle = C.red; g.fillRect(L, 64, 140, 64);
+    g.fillStyle = C.paper; g.font = "900 42px " + HEAVY; g.fillText("号外", L + 28, 112);
+    g.font = "700 30px " + HEAVY;
     const nw = g.measureText("メダリストの一生").width;
-    g.fillStyle = C.paper; g.fillRect(L + 156, 80, nw + 48, 72);
-    g.fillStyle = C.ink; g.fillText("メダリストの一生", L + 180, 128);
-    // 特大の見出し(最大 340px)。写真のぼかしにかかる高さに置く
-    let fs = 340; g.font = "900 " + fs + "px " + HEAVY;
+    g.fillStyle = C.paper; g.fillRect(L + 140, 64, nw + 44, 64);
+    g.fillStyle = C.ink; g.fillText("メダリストの一生", L + 162, 107);
+    // 特大の見出し(最大 300px・幅 TW に収める)。写真のぼかしにかかる高さに置く
+    let fs = 300; g.font = "900 " + fs + "px " + HEAVY;
     const w0 = g.measureText(tp.short).width; if (w0 > TW) { fs = Math.floor(fs * TW / w0); g.font = "900 " + fs + "px " + HEAVY; }
-    const by = 1100;
-    g.lineWidth = 20; g.strokeStyle = C.paper; g.strokeText(tp.short, L - 4, by);
+    const by = 760;
+    g.lineWidth = 18; g.strokeStyle = C.paper; g.strokeText(tp.short, L - 4, by);
     g.fillStyle = C.ink; g.fillText(tp.short, L - 4, by);
     // 見出しの続き(2行まで)。朱の細い線を頭に
-    let y = by + 110;
+    let y = by + 80;
     const sub = (tp.head || t.title).replace(" ―― ", " ");
-    g.font = "700 46px " + HEAVY;
-    const lines = wrap(g, sub, TW - 32).slice(0, 2);
-    g.fillStyle = C.red; g.fillRect(L, y - 44, 8, lines.length * 64 - 14);
+    g.font = "700 40px " + HEAVY;
+    const lines = wrap(g, sub, TW - 30).slice(0, 2);
+    g.fillStyle = C.red; g.fillRect(L, y - 38, 7, lines.length * 56 - 12);
     g.fillStyle = C.ink;
-    lines.forEach((l, i) => g.fillText(l, L + 32, y + i * 64));
-    y += lines.length * 64 + 30;
-    g.font = "400 30px " + HEAVY; g.fillStyle = C.sub;
+    lines.forEach((l, i) => g.fillText(l, L + 30, y + i * 56));
+    y += (lines.length - 1) * 56 + 72;
+    g.font = "400 28px " + HEAVY; g.fillStyle = C.sub;
     g.fillText(whoLine(g, state, ctx, TW), L, y);
-    // 出会った歴史(縦長だけ。メダルの丸の上の空きに、2行まで)
+    // 出会った歴史(縦長だけ。2行まで)
     const met = metHistory(state);
     if (met) {
-      y += 84;
-      g.font = "700 28px " + HEAVY; g.fillStyle = C.red; g.fillText("出会った歴史", L, y);
-      g.font = "400 36px " + HEAVY; g.fillStyle = C.ink;
-      wrap(g, (/^\d{4}年/.test(met.t) ? "" : met.y + "年 ") + met.t, TW).slice(0, 2).forEach(l => { y += 50; g.fillText(l, L, y); });
+      y += 58;
+      g.font = "700 26px " + HEAVY; g.fillStyle = C.red; g.fillText("出会った歴史", L, y);
+      g.font = "400 32px " + HEAVY; g.fillStyle = C.ink;
+      wrap(g, (/^\d{4}年/.test(met.t) ? "" : met.y + "年 ") + met.t, TW).slice(0, 2).forEach(l => { y += 44; g.fillText(l, L, y); });
     }
-    // メダルの丸と数
-    let x = L; const my = H - 330;
+    // いちばん下の札: 左にハッシュタグと問いかけ、右にメダルの丸と数
+    g.fillStyle = C.ink; g.fillRect(L, H - 170, TW, 3);
+    g.font = "700 34px " + HEAVY; g.fillStyle = C.red; g.fillText("#メダリストの一生", L, H - 104);
+    g.font = "400 34px " + HEAVY; g.fillStyle = C.ink; g.fillText("あなたの一生は、何色？", L, H - 56);
+    let x = W - L - 3 * 150; const my = H - 112;
     ["g", "s", "b"].forEach(c => {
       const n = a.medals.filter(m => m.color === c).length;
-      g.beginPath(); g.arc(x + 40, my + 40, 40, 0, Math.PI * 2); g.fillStyle = C[c]; g.fill();
-      g.lineWidth = 3; g.strokeStyle = C.ink; g.stroke();
-      g.fillStyle = C.ink; g.font = "900 58px " + HEAVY; g.fillText("×" + n, x + 96, my + 62);
-      x += 300;
+      g.beginPath(); g.arc(x + 26, my, 26, 0, Math.PI * 2); g.fillStyle = C[c]; g.fill();
+      g.lineWidth = 2; g.strokeStyle = C.ink; g.stroke();
+      g.fillStyle = C.ink; g.font = "900 40px " + HEAVY; g.fillText("×" + n, x + 62, my + 14);
+      x += 150;
     });
-    // 下の札: ハッシュタグと、見た人への問いかけ(2行)
-    g.fillStyle = C.ink; g.fillRect(L, H - 200, TW, 3);
-    g.font = "700 38px " + HEAVY; g.fillStyle = C.red; g.fillText("#メダリストの一生", L, H - 130);
-    g.font = "400 38px " + HEAVY; g.fillStyle = C.ink; g.fillText("あなたの一生は、何色？", L, H - 76);
   }
 
   // 人生で届いた時代の報せから1つ: 自分の国を挙げたもの → 自分の競技のもの → いちばん新しいもの
