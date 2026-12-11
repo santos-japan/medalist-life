@@ -590,9 +590,17 @@
       const cs = s.done ? [{ id: "ui:again", label: "もう一度", note: "次の人生へ(記録は保存されません)" },
         daily ? { id: "ui:daily", label: "今日の一生をもう一度", note: "同じ生まれから、別の選び方を試す" }
           : { id: "ui:daily", label: "今日の一生", note: "今日遊ぶ人みんなと、同じ生まれから始める" }] : MD.life.choices(s);
-      $(".md-choices").innerHTML = cs.map(o => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
-        "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">いまの能力が合う</span>' : "") + "</b>" +
-        (o.facts ? factsHtml(o.facts, o.note) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + fxHtml(o.id) + "</button>").join("");
+      const btn = (o, light) => '<button type="button" class="md-choice" data-id="' + esc(o.id) + '"' + (o.disabled ? " disabled" : "") + ">" +
+        "<b>" + esc(o.label) + (o.rec ? '<span class="md-rec">いまの能力が合う</span>' : o.strong ? '<span class="md-rec">自国が強い</span>' : "") + "</b>" +
+        (o.facts ? factsHtml(o.facts, o.note, light) : o.note ? "<small>" + esc(o.note) + "</small>" : "") + fxHtml(o.id) + "</button>";
+      // 競技を選ぶ画面(2026-12-12 サトシさん「2で」): 1画面の情報が多すぎた。上の3つだけを開いて見せ、残りの候補は畳む。札も大事なものだけにする
+      const sports = s.node === "sport" && !s.done ? cs.filter(o => o.id.startsWith("sport:") && o.id !== "sport:more") : [];
+      if (sports.length > 3) {
+        const rest = sports.slice(3), others = cs.filter(o => !sports.includes(o));
+        $(".md-choices").innerHTML = sports.slice(0, 3).map(o => btn(o, true)).join("") +
+          '<details class="md-more"><summary>ほかの候補を見る(' + rest.length + ")</summary>" + rest.map(o => btn(o, true)).join("") + "</details>" +
+          others.map(o => btn(o)).join("");
+      } else $(".md-choices").innerHTML = cs.map(o => btn(o, s.node === "sport")).join("");
       const st = $(".md-status");
       $(".md-status-body").innerHTML = statusHtml();
       $(".md-dash").innerHTML = dashHtml();
@@ -633,9 +641,10 @@
         (v.tier ? tile(tierDots(v.tier), "自国の強さ", esc(v.country.replace(/^自国は/, ""))) : "") +
         "</div>";
     }
-    function factsHtml(f, note) {
-      const chip = (icon, text, cls) => '<span class="md-fact' + (cls ? " " + cls : "") + '">' + icon + esc(text) + "</span>";
+    // light: 大事な札だけ(次の大会・自国の実績と、よい・気をつける・よくない札)。年齢の物差し・出場国の数・毎回ある・お金がかかる(中)は出さない
+    function factsHtml(f, note, light) {
       const out = [];
+      const chip = (icon, text, cls) => (light && !cls && !/^次の大会|^自国/.test(text) ? "" : '<span class="md-fact' + (cls ? " " + cls : "") + '">' + icon + esc(text) + "</span>");
       if (f.next) out.push(chip(ico('<rect x="2" y="3.5" width="12" height="10.5"/><path d="M2 7h12M5 1.5v3.5M11 1.5v3.5"/>'), "次の大会 " + f.next + "年"));
       if (f.absent) out.push(chip(ico(ICON.absent), "その大会は自国が不参加", "md-fact-bad"));
       if (f.age) {

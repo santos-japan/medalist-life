@@ -292,7 +292,8 @@
         cost: costTier(o.sportKey),   // お金のかかる競技か(2026-12-10)
         outlook: ol,                  // 大会での見通し(2026-12-10)
       };
-      return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join(""), rec: rec.includes(o), facts };
+      return { id: "sport:" + o.sportKey + "|" + o.kindKey, label: kindJa(o.kindKey), note: notes.join(""), rec: rec.includes(o),
+        strong: !rec.includes(o) && "SA".includes(tier), facts };
     });
     if (list.length < full) offer.push({ id: "sport:more", label: "ほかの競技を見る", note: "この時代の競技を全部見る(全部で" + full + ")" });
     if (s.backStack && s.backStack.length) offer.push({ id: "back", label: "戻る", note: "ひとつ前の選択肢に戻る" });

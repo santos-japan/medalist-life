@@ -93,6 +93,9 @@ html.md-zoomed .md-app .md-head .md-head-r { grid-column: 3; grid-row: 1; }
 .md-app .md-choice:disabled { box-shadow: none; border-style: dashed; }
 .md-app button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .md-app .md-choice b { display: block; font-size: 1.0625rem; }
+/* 競技を選ぶ画面: 上の3つのほかは畳む(2026-12-12) */
+.md-app .md-more > summary { min-height: 3rem; padding: 0.75rem 1rem; font-weight: 700; border: 1px dashed var(--ink); cursor: pointer; }
+.md-app .md-more .md-choice { margin-top: 0.75rem; }
 .md-app .md-choice small { display: block; margin-top: 0.25rem; }
 .md-app .md-choice:disabled { opacity: .45; cursor: not-allowed; }
 .md-app details { margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid var(--sub); }

@@ -187,6 +187,20 @@
       ok(app.state.done, "seed " + i); ok(root.textContent.includes("もう一度"), "もう一度 " + i); root.remove();
     }
   });
+  test("競技を選ぶ画面: 開いて見せる競技は3つまで。残りは「ほかの候補を見る」に畳み、そこからも選べる", () => {
+    let seen = 0;
+    for (let i = 0; i < 5; i++) {
+      const { root, app } = mount(4242 + i); let k = 0;
+      while (app.state.node !== "sport" && !app.state.done && k++ < 100) app.click([...root.querySelectorAll("button[data-id]:not(:disabled)")][0].dataset.id);
+      if (app.state.node !== "sport") { root.remove(); continue; }
+      const open = [...root.querySelectorAll('.md-choices > button[data-id^="sport:"]')].filter(b => b.dataset.id !== "sport:more");
+      const folded = root.querySelectorAll('.md-more button[data-id^="sport:"]');
+      ok(open.length <= 3, "開いている競技 " + open.length);
+      if (folded.length) { seen++; ok(!root.querySelector(".md-more").open, "最初から開いている"); app.click(folded[0].dataset.id); ok(app.state.a.sportKey, "畳んだ競技を選べない"); }
+      root.remove();
+    }
+    ok(seen > 0, "畳んだ候補が一度も出なかった");
+  });
   test("画面: 禁止の言葉・undefined・NaN が出ない", () => {
     for (let i = 0; i < 10; i++) {
       const { root } = playUI(100 + i, bs => bs[0]);
