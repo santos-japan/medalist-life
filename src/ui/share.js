@@ -12,7 +12,7 @@
   function wrap(g, text, maxW) {
     const lines = []; let cur = "";
     // 「。」「、」などは行の頭に置かず、前の行の終わりにぶら下げる
-    for (const ch of text) { if (g.measureText(cur + ch).width > maxW && cur && !"。、)」』".includes(ch)) { lines.push(cur); cur = ch; } else cur += ch; }
+    for (const ch of text) { if (g.measureText(cur + ch).width > maxW && cur && !"。、)）」』".includes(ch)) { lines.push(cur); cur = ch; } else cur += ch; }
     if (cur) lines.push(cur);
     return lines;
   }
@@ -33,13 +33,14 @@
     return imgs[key];
   }
 
-  function card(state, ctx) {
+  // tall が true なら、スマホのストーリー向けの縦長(1080x1920)。ふだんは横長(1200x630)
+  function card(state, ctx, tall) {
     const cv = document.createElement("canvas");
-    cv.width = 1200; cv.height = 630;
-    const img = photo(photoKey(state.a));
-    paint(cv, state, ctx, img);
+    cv.width = tall ? 1080 : 1200; cv.height = tall ? 1920 : 630;
+    const img = photo(photoKey(state.a)), draw = tall ? paintTall : paint;
+    draw(cv, state, ctx, img);
     // 写真の読み込みが間に合わなかったときは、読み終わったら描き直す
-    if (img && !img.complete) img.addEventListener("load", () => paint(cv, state, ctx, img), { once: true });
+    if (img && !img.complete) img.addEventListener("load", () => draw(cv, state, ctx, img), { once: true });
     return cv;
   }
   // スポーツ新聞の一面(2026-12-11 サトシさん「インパクトある画像デザインを」)。
@@ -85,11 +86,8 @@
     lines.forEach((l, i) => { g.lineWidth = 8; g.strokeStyle = C.paper; g.strokeText(l, L + 20, y + i * 42); g.fillText(l, L + 20, y + i * 42); });
     y += lines.length * 42 + 16;
     // 人物の1行(名前・国・生まれと没年・最初の競技)
-    const sp = (a.sports || [])[0] ? MD.life.kindJa(a.sports[0]) : "";
-    // 収まらないときは、競技 → 国の順に外す(途中で切らない)
-    const base = ctx.name.full + "  " + MD.names.countryName(a.countryKey, a.birth + 20) + "  " + a.birth + "〜" + (a.birth + (a.deathAge || 0)) + "年";
     g.font = "400 20px " + HEAVY; g.fillStyle = C.sub;
-    const w1 = [base + (sp ? "  " + sp : ""), base, ctx.name.full + "  " + a.birth + "〜" + (a.birth + (a.deathAge || 0)) + "年"].find(x => g.measureText(x).width <= TW) || wrap(g, ctx.name.full, TW)[0]; g.lineWidth = 6; g.strokeStyle = C.paper; g.strokeText(w1, L, y); g.fillText(w1, L, y);
+    const w1 = whoLine(g, state, ctx, TW); g.lineWidth = 6; g.strokeStyle = C.paper; g.strokeText(w1, L, y); g.fillText(w1, L, y);
     // メダルの丸と数(下にそろえる)
     let x = L; const my = H - 150;
     ["g", "s", "b"].forEach(c => {
@@ -105,6 +103,75 @@
     const hw = g.measureText("#メダリストの一生").width;
     g.fillStyle = C.ink; g.font = "400 22px " + HEAVY; g.lineWidth = 6; g.strokeStyle = C.paper;
     g.strokeText("あなたの一生は、何色？", L + hw + 24, H - 40); g.fillText("あなたの一生は、何色？", L + hw + 24, H - 40);
+  }
+
+  // 人物の1行。収まらないときは、競技 → 国の順に外す(途中で切らない)
+  function whoLine(g, state, ctx, maxW) {
+    const a = state.a, sp = (a.sports || [])[0] ? MD.life.kindJa(a.sports[0]) : "";
+    const life = a.birth + "〜" + (a.birth + (a.deathAge || 0)) + "年";
+    const base = ctx.name.full + "  " + MD.names.countryName(a.countryKey, a.birth + 20) + "  " + life;
+    return [base + (sp ? "  " + sp : ""), base, ctx.name.full + "  " + life].find(x => g.measureText(x).width <= maxW) || wrap(g, ctx.name.full, maxW)[0];
+  }
+  // 縦長(2026-12-11 サトシさん「それでいこう」)。横長と同じ紙面を、上に写真・下に見出しで積む
+  function paintTall(cv, state, ctx, img) {
+    const a = state.a, t = MD.text.screen(Object.assign({}, state, { node: "result" }), ctx), tp = shortTitle(state, ctx);
+    const W = cv.width, H = cv.height, L = 72, TW = W - L * 2, PH = 1040;   // 写真は上から PH まで
+    const g = cv.getContext("2d");
+    g.fillStyle = C.paper; g.fillRect(0, 0, W, H);
+    g.textBaseline = "alphabetic"; g.textAlign = "left"; g.lineJoin = "round";
+    if (img && img.complete && img.naturalWidth) {
+      // 枠いっぱいに敷く(はみ出す分は左右を切る)
+      const k = Math.max(W / img.naturalWidth, PH / img.naturalHeight), iw = img.naturalWidth * k;
+      g.drawImage(img, (W - iw) / 2, 0, iw, img.naturalHeight * k);
+      const fade = g.createLinearGradient(0, PH - 380, 0, PH);
+      fade.addColorStop(0, "rgba(235,232,225,0)"); fade.addColorStop(1, "rgba(235,232,225,1)");
+      g.fillStyle = fade; g.fillRect(0, PH - 380, W, 380);
+    }
+    // 号外(朱の札)。写真の上でも読めるように、題字は紙の色の帯にのせる
+    g.fillStyle = C.red; g.fillRect(L, 80, 156, 72);
+    g.fillStyle = C.paper; g.font = "900 46px " + HEAVY; g.fillText("号外", L + 32, 133);
+    g.font = "700 32px " + HEAVY;
+    const nw = g.measureText("メダリストの一生").width;
+    g.fillStyle = C.paper; g.fillRect(L + 156, 80, nw + 48, 72);
+    g.fillStyle = C.ink; g.fillText("メダリストの一生", L + 180, 128);
+    // 特大の見出し(最大 340px)。写真のぼかしにかかる高さに置く
+    let fs = 340; g.font = "900 " + fs + "px " + HEAVY;
+    const w0 = g.measureText(tp.short).width; if (w0 > TW) { fs = Math.floor(fs * TW / w0); g.font = "900 " + fs + "px " + HEAVY; }
+    const by = 1100;
+    g.lineWidth = 20; g.strokeStyle = C.paper; g.strokeText(tp.short, L - 4, by);
+    g.fillStyle = C.ink; g.fillText(tp.short, L - 4, by);
+    // 見出しの続き(2行まで)。朱の細い線を頭に
+    let y = by + 110;
+    const sub = (tp.head || t.title).replace(" ―― ", " ");
+    g.font = "700 46px " + HEAVY;
+    const lines = wrap(g, sub, TW - 32).slice(0, 2);
+    g.fillStyle = C.red; g.fillRect(L, y - 44, 8, lines.length * 64 - 14);
+    g.fillStyle = C.ink;
+    lines.forEach((l, i) => g.fillText(l, L + 32, y + i * 64));
+    y += lines.length * 64 + 30;
+    g.font = "400 30px " + HEAVY; g.fillStyle = C.sub;
+    g.fillText(whoLine(g, state, ctx, TW), L, y);
+    // 出会った歴史(縦長だけ。メダルの丸の上の空きに、2行まで)
+    const met = metHistory(state);
+    if (met) {
+      y += 84;
+      g.font = "700 28px " + HEAVY; g.fillStyle = C.red; g.fillText("出会った歴史", L, y);
+      g.font = "400 36px " + HEAVY; g.fillStyle = C.ink;
+      wrap(g, (/^\d{4}年/.test(met.t) ? "" : met.y + "年 ") + met.t, TW).slice(0, 2).forEach(l => { y += 50; g.fillText(l, L, y); });
+    }
+    // メダルの丸と数
+    let x = L; const my = H - 330;
+    ["g", "s", "b"].forEach(c => {
+      const n = a.medals.filter(m => m.color === c).length;
+      g.beginPath(); g.arc(x + 40, my + 40, 40, 0, Math.PI * 2); g.fillStyle = C[c]; g.fill();
+      g.lineWidth = 3; g.strokeStyle = C.ink; g.stroke();
+      g.fillStyle = C.ink; g.font = "900 58px " + HEAVY; g.fillText("×" + n, x + 96, my + 62);
+      x += 300;
+    });
+    // 下の札: ハッシュタグと、見た人への問いかけ(2行)
+    g.fillStyle = C.ink; g.fillRect(L, H - 200, TW, 3);
+    g.font = "700 38px " + HEAVY; g.fillStyle = C.red; g.fillText("#メダリストの一生", L, H - 130);
+    g.font = "400 38px " + HEAVY; g.fillStyle = C.ink; g.fillText("あなたの一生は、何色？", L, H - 76);
   }
 
   // 人生で届いた時代の報せから1つ: 自分の国を挙げたもの → 自分の競技のもの → いちばん新しいもの
@@ -123,9 +190,9 @@
   // 遊んでいるページの場所(http(s) のときだけ。# や ? の後ろは付けない)
   function url() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : ""; }
 
-  function save(cv) {
+  function save(cv, name) {
     const link = document.createElement("a");
-    link.download = "medalist-life.png"; link.href = cv.toDataURL("image/png");
+    link.download = name || "medalist-life.png"; link.href = cv.toDataURL("image/png");
     document.body.appendChild(link); link.click(); link.remove();
   }
   // 端末のシェア(画像つき)が使えればそれで、使えなければ X の投稿画面を開く

@@ -188,5 +188,14 @@
     ["g", "s", "b", "none", "never"].forEach(k => ok(ph && /^data:image\/jpeg;base64,/.test(ph[k]), k));
     const { s } = MD.sim.playOne(2100, "good"), cv = MD.share.card(s, ctx);
     eq(cv.width, 1200); eq(cv.height, 630);
+    const tall = MD.share.card(s, ctx, true);
+    eq(tall.width, 1080); eq(tall.height, 1920);
+  });
+  test("結果の画面: 人生で出会った歴史を1行、年つきで書く", () => {
+    const { s } = MD.sim.playOne(2100, "good");
+    const m = MD.share.metHistory(s), body = MD.text.screen(Object.assign({}, s, { node: "result" }), ctx).body;
+    if (!m) return;
+    const line = body.find(l => l.indexOf("出会った歴史:") === 0);
+    ok(line && /\d{4}年/.test(line), "出会った歴史の行が無い: " + body.join(" / "));
   });
 })();

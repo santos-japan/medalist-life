@@ -375,9 +375,15 @@
         return out("特別記録面", head, [
           ctx.name.full + "。" + cname(a, year) + "・" + a.birth + "年生まれ(" + a.deathAge + "歳没)。",
           tp ? tp.line : "",
-          "競技:" + sports + "。", "メダル " + a.medals.length + "個。"], true);
+          "競技:" + sports + "。", "メダル " + a.medals.length + "個。", metLine(state)], true);
       }
     }
+  }
+
+  // 人生で出会った時代の出来事を1つ(結果の画面の最後の行)。年が文の頭に無ければ足す
+  function metLine(state) {
+    const m = MD.share && MD.share.metHistory ? MD.share.metHistory(state) : null;
+    return m ? "出会った歴史:" + (/^\d{4}年/.test(m.t) ? "" : m.y + "年 ") + m.t + "。" : "";
   }
 
   // 人生の分かれ目(2026-12-11 サトシさん採用)。記録から一番ドラマのある出来事を1つ選び、結果の見出しにする。

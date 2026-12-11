@@ -263,7 +263,7 @@ html.md-zoomed .md-app .md-head .md-head-r { grid-column: 3; grid-row: 1; }
 /* 一生のまとめの画像とシェア(2026-12-09) */
 .md-app .md-share { margin: 1.5rem 0 0.5rem; }
 .md-app .md-share-cv { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
-.md-app .md-share-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.md-app .md-share-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.75rem; }
 .md-app .md-share-btn { min-height: 3rem; font: inherit; font-weight: 700; color: var(--paper); background: var(--ink); border: 2px solid var(--ink); cursor: pointer; }
 .md-app .md-share-btn[data-share="share"] { background: var(--red); border-color: var(--red); }
 /* パソコンの共通: 詰めて表示する(2026-12-09 サトシさん「1画面に収まっていない」) */

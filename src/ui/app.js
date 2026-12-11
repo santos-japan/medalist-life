@@ -207,7 +207,11 @@
     // 年が流れている間に押すと早送り
     main.addEventListener("click", e => {
       const b = e.target.closest("button[data-share]");
-      if (b) { e.stopPropagation(); if (b.dataset.share === "save") MD.share.save(MD.share.card(app.state, ctx())); else MD.share.share(app.state, ctx()); return; }
+      if (b) { e.stopPropagation(); const k = b.dataset.share;
+        if (k === "save") MD.share.save(MD.share.card(app.state, ctx()));
+        else if (k === "story") MD.share.save(MD.share.card(app.state, ctx(), true), "medalist-life-story.png");
+        else MD.share.share(app.state, ctx());
+        return; }
       if (skip) skip();
     });
 
@@ -302,7 +306,8 @@
         // 一生のまとめの画像とシェア(2026-12-09 サトシさんOK)
         (MD.share ? '<div class="md-share"><span class="md-label">一生のまとめの画像</span><div class="md-share-img"></div>' +
           '<div class="md-share-btns"><button type="button" class="md-share-btn" data-share="share">シェアする</button>' +
-          '<button type="button" class="md-share-btn" data-share="save">画像を保存</button></div></div>' : "");
+          '<button type="button" class="md-share-btn" data-share="save">画像を保存</button>' +
+          '<button type="button" class="md-share-btn" data-share="story">縦長で保存</button></div></div>' : "");
     }
     // 能力の移り変わり(2026-12-09 サトシさん OK)。大事な能力3つを、1つずつ小さなグラフにする(線は墨の1色。色の決まりの3色に収めるため)。
     // 縦の目盛りは3つで共通(比べられるように)。下の点は出た世界大会で、メダルは金・銀・銅の色。数値の表も付ける
