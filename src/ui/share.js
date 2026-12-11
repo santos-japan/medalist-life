@@ -29,6 +29,9 @@
     g.fillRect(48, 92, W - 96, 6);
     g.font = "400 18px " + MINCHO; g.fillStyle = C.sub; g.textAlign = "left";
     g.fillText("特別記録面", 48, 128);
+    // 切り抜き(2026-12-11 案3): 右上に「号外」、まわりに切り取り線
+    g.fillStyle = C.red; g.font = "800 22px " + MINCHO; g.textAlign = "right"; g.fillText("号外", W - 48, 128); g.textAlign = "left";
+    g.save(); g.setLineDash([10, 8]); g.lineWidth = 2; g.strokeStyle = C.sub; g.strokeRect(12, 12, W - 24, H - 24); g.restore();
     // 見出し
     g.fillStyle = C.ink; g.font = "800 46px " + MINCHO;
     // 見出しに「――」があれば、そこで2行に分ける(両方が1行に収まるとき)
@@ -39,7 +42,8 @@
     // 人物の1行
     g.font = "400 22px " + MINCHO; g.fillStyle = C.sub;
     // 右の「世界大会の記録」(x=700から)に重ならない幅で折り返す
-    wrap(g, (t.body[0] || "") + (t.body[1] || ""), 700 - 48 - 40).slice(0, 4).forEach(l => { g.fillText(l, 48, y); y += 32; });
+    const met = metHistory(state);
+    wrap(g, (t.body[0] || "") + (t.body[1] || ""), 700 - 48 - 40).slice(0, met ? 3 : 4).forEach(l => { g.fillText(l, 48, y); y += 32; });
     // メダルの丸と数
     y += 16;
     let x = 48;
@@ -50,6 +54,13 @@
       g.fillStyle = C.ink; g.font = "800 30px " + GOTHIC; g.fillText("×" + n, x + 62, y + 38);
       x += 170;
     });
+    // 出会った歴史(時代の報せから1つ)。下の線より上に収まる行だけ書く
+    if (met) {
+      let hy = y + 52 + 34;
+      g.font = "400 16px " + GOTHIC; g.fillStyle = C.sub; g.fillText("出会った歴史", 48, hy);
+      g.font = "400 19px " + MINCHO; g.fillStyle = C.ink;
+      wrap(g, (/^\d{4}年/.test(met.t) ? "" : met.y + "年 ") + met.t, 700 - 48 - 40).slice(0, 2).forEach(l => { hy += 28; if (hy < H - 80) g.fillText(l, 48, hy); });
+    }
     // 世界大会の記録(新しいもの6つまで)
     const rows = a.records.filter(r => RES[r.result] || r.result === "none").slice(-6);
     let ry = 300;
@@ -70,6 +81,13 @@
     return cv;
   }
 
+  // 人生で届いた時代の報せから1つ: 自分の国を挙げたもの → 自分の競技のもの → いちばん新しいもの
+  function metHistory(state) {
+    const h = window.MD_DATA.history, seen = state.chronSeen ? [...state.chronSeen] : [];
+    if (!h || !seen.length) return null;
+    const rows = seen.map(i => h[i]).filter(Boolean);
+    return rows.find(r => r.n.length) || rows.find(r => r.sp !== "ALL") || rows[rows.length - 1];
+  }
   // シェアの文。見出しと、遊んだ人生の一言
   function text(state, ctx) {
     const a = state.a, t = MD.text.screen(Object.assign({}, state, { node: "result" }), ctx);
@@ -96,5 +114,5 @@
     return "intent";
   }
 
-  MD.share = { card, text, url, save, share };
+  MD.share = { card, text, url, save, share, metHistory };
 })(window.MD);

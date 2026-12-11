@@ -159,6 +159,11 @@
     const t = MD.text.turning(fake([{ year: 1980, kindKey: "athletics_sprint", result: "boycott", pm: 0.8, pg: 0.2 }], []), ctx);
     eq(t.kind, "stolen"); ok(/メダル候補のまま/.test(t.head) && /国の不参加/.test(t.head), t.head); ok(/約8割/.test(t.line), t.line);
   });
+  test("分かれ目: メダルを取った人生では、金の見込みが5割に届かない「幻」は見出しにしない", () => {
+    const m = { year: 1996, kindKey: "athletics_sprint", sportKey: "Athletics", result: "g", color: "g" };
+    const t = MD.text.turning(fake([{ year: 1992, kindKey: "athletics_sprint", result: "boycott", pm: 0.8, pg: 0.3 }, m], [m]), ctx);
+    ok(!t || t.kind !== "stolen", t && t.head);
+  });
   test("分かれ目: 金が続けて2大会以上なら連覇", () => {
     const r = y => ({ year: y, kindKey: "athletics_sprint", sportKey: "Athletics", result: "g" });
     const t = MD.text.turning(fake([r(1972), r(1976)], [r(1972), r(1976)].map(x => Object.assign({ color: "g" }, x))), ctx);

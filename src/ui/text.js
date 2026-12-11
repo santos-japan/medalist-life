@@ -395,7 +395,8 @@
     Object.keys(best).map(Number).sort((x, y) => x - y).forEach(y => { run = best[y] === 3 ? run + 1 : 0; if (run > top) { top = run; topEnd = y; } });
     if (top >= 2) return { kind: "dynasty", head: last + "、世界大会" + top + "連覇", line: topEnd + "年まで、" + top + "大会続けて金メダルを手にした。" };
     // 2. 幻のメダル: 出られなかった大会で、力はメダル圏(見込み5割以上)だった
-    const lost = recs.filter(r => r.pm >= 0.5).sort((x, y) => y.pm - x.pm)[0];
+    // メダルを取った人生では、金の見込みが5割以上だった大会だけ(取ったメダルより「幻」を見出しにしないように)
+    const lost = recs.filter(r => (medals.length ? r.pg >= 0.5 : r.pm >= 0.5)).sort((x, y) => y.pm - x.pm)[0];
     if (lost) {
       const gold = lost.pg >= 0.5;
       return { kind: "stolen", head: (gold ? "金メダル" : "メダル") + "候補のまま ―― " + lost.year + "年、" + MISSED_JA[lost.result] + "で舞台が消えた",
