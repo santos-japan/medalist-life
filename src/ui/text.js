@@ -376,11 +376,20 @@
         return out("特別記録面", head, [
           ctx.name.full + "。" + cname(a, year) + "・" + a.birth + "年生まれ(" + a.deathAge + "歳没)。",
           tp ? tp.line : "",
-          "競技:" + sports + "。", "メダル " + a.medals.length + "個。", metLine(state)], true);
+          "競技:" + sports + "。", "メダル " + a.medals.length + "個。" + kidLine(a), metLine(state)], true);
       }
     }
   }
 
+  // 子どもの大会(2026-12-12)。いちばんよかった結果と、賞状の数
+  const KID_TIER = ["地区大会", "全国大会", "18歳以下の国際大会"];
+  function kidLine(a) {
+    const ks = a.kids || [];
+    if (!ks.length) return "";
+    const best = ks.slice().sort((x, y) => (x.place > 4) - (y.place > 4) || y.tier - x.tier || x.place - y.place)[0];   // 予選敗退より入賞以上を先に
+    const n = ks.filter(k => k.place <= 3).length;
+    return "子どもの大会では" + KID_TIER[best.tier] + "で" + ["優勝", "準優勝", "3位", "入賞", "予選敗退"][best.place - 1] + (n ? "(賞状" + n + "枚)" : "") + "。";
+  }
   // 人生で出会った時代の出来事を1つ(結果の画面の最後の行)。年が文の頭に無ければ足す
   function metLine(state) {
     const m = MD.share && MD.share.metHistory ? MD.share.metHistory(state) : null;
@@ -460,5 +469,5 @@
     return t;
   }
 
-  MD.text = { screen, yearLine, obituary, turning, EVENTS };
+  MD.text = { KID_TIER, screen, yearLine, obituary, turning, EVENTS };
 })(window.MD);

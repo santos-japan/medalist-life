@@ -18,7 +18,8 @@
       "大会のあとに、続ける・転向する・引退するを選びます。ピークの遅い競技に転向すると、現役を延ばせます。"] },
     { h: "世界大会", items: [
       "出場資格 → 代表選考 → 決勝の順に進みます。決勝は当日の運も入ります。",
-      "大会の記事などには、「実は…」として、その時代に本当にあった出来事が添えられることがあります。"] },
+      "大会の記事などには、「実は…」として、その時代に本当にあった出来事が添えられることがあります。",
+      "競技を始めると、世界大会に出るまで毎年、子どもの大会に出ます(地区 → 全国 → 18歳以下の国際大会)。3位以内で賞状がもらえ、本番に強くなります。"] },
     { h: "今日の一生", items: [
       "「今日の一生」では、同じ日に遊ぶ人はみんな、同じ国・時代・体で生まれます(日付は日本時間)。引き直しはできません。",
       "同じ生まれから、どこまで行けたかを友だちと比べてみてください。"] },
@@ -677,6 +678,13 @@
       const next = () => { if (i >= steps.length) return done(); const st = steps[i++]; st.run(); timer = setTimeout(next, st.wait); };
       next();
     }
+    // 子どもの大会の行: 大会名 → 決勝(予選)…… → 結果 → (3位以内なら)賞状と次の大会
+    function kidLines(k) {
+      const end = ["優勝", "準優勝", "3位", "入賞", "予選で敗退"][k.place - 1];
+      const out = [MD.text.KID_TIER[k.tier] + "(" + k.age + "歳)", k.place <= 4 ? "決勝……" : "予選……", end];
+      if (k.place <= 3) out.push("賞状をもらった。" + (k.up ? "次の年は" + MD.text.KID_TIER[k.tier + 1] + "に出られる。" : ""));
+      return out;
+    }
     function stageLines(s) {
       const g = s.gamesResult, kind = MD.life.kindJa(s.a.kindKey);
       return g.results.flatMap((r, i) => {
@@ -703,7 +711,7 @@
       if (id === "ui:again" || id === "ui:daily") { daily = id === "ui:daily" ? MD.life.dailyKey() : null; lifeNo++; newLife(); app.busy = app.busyHold; return; }
       const s = app.state, before = s.timeline.length;
       const snap = snapshot(s.a), aBefore = s.a, prevNode = s.node; app.delta = null;
-      const prevGames = s.gamesResult, prevN = prevGames ? prevGames.results.length : 0;
+      const prevGames = s.gamesResult, prevN = prevGames ? prevGames.results.length : 0, prevKid = s.kidStage;
       if (s.node === "birth" && id === "live") nameFixed = true;
       MD.life.choose(s, id);
       if (s.node === "birth") { makeName(); finish(); return; }   // 引き直し
@@ -737,6 +745,20 @@
             const nm = $(".md-map-now"); if (nm) nm.setAttribute("transform", "translate(" + mapX(e.age).toFixed(1) + ",0)");
           } });
         }
+      }
+      // 子どもの大会(2026-12-12): 年の流れのあとに、世界大会と同じように「決勝……」でためて結果を出す
+      const k = s.kidStage;
+      if (k && k !== prevKid) {
+        const box = $(".md-stages"), lines = kidLines(k);
+        lines.forEach((t, i) => {
+          const wait = i > 0 && /……$/.test(lines[i - 1]) ? STAGE * 3 : STAGE;
+          steps.push({ wait, run: () => {
+            const p = document.createElement("p");
+            p.className = "md-stage md-stage-kid" + (/……$/.test(t) ? " md-stage-wait" : "") + (i === 2 ? " md-stage-end" : "");
+            p.innerHTML = "<span>" + esc(t) + "</span>"; box.appendChild(p);
+            const lg = $(".md-log"); lg.scrollTop = lg.scrollHeight;
+          } });
+        });
       }
       const g = s.gamesResult;
       if (g && g.results.length && (g !== prevGames || g.results.length !== prevN)) {

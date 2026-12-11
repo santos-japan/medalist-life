@@ -563,9 +563,35 @@
     }
     s.q = 0; s.plan = null; s.planWarned = false;   // 年が変わったら、方針を選び直す
     if (!advance(s, st)) return;
+    kidMeet(s);
     s.trainInCycle++;
     if (hurt) return setNode(s, "injury", [{ id: "next", label: "先へ進む", note: "次の節目は、治療を考えた方がよさそうだ" }]);
     afterTrain(s);
+  }
+  // ---- 子どもの大会(2026-12-12 サトシさん「その案で」) ----
+  // 競技を選んだ次の年から、初めて世界大会に出るまで(18歳まで)、毎年1回。年の流れの中で自動で開く(選ぶことは増やさない)。
+  // 同じ年齢の子の力(KID_REF)とくらべた位置と、当日の運で決める。運は s.rng を使わない(ほかの出来事の運を変えないように)
+  const KID_NOT_RAN = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned", "pro"];
+  function kidLuck(a) {
+    let h = 2166136261;
+    for (const ch of [a.birth, a.countryKey, a.sex, a.year, a.sportKey].join("|")) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const u = [0, 1, 2].map(i => ((Math.imul(h ^ (i * 0x9e3779b9), 2246822519) >>> 0) % 10000) / 10000);
+    return (u[0] + u[1] + u[2] - 1.5) * 2;   // だいたい -3〜3、真ん中に寄る
+  }
+  function kidMeet(s) {
+    const a = s.a, T = MD.tuning;
+    if (!a.sportKey || a.injured || a.age < 6 || a.age > 18 || a.died) return;
+    if (a.records.some(r => !KID_NOT_RAN.includes(r.result))) return;
+    const ref = T.KID_REF[Math.min(18, Math.max(6, a.age))];
+    const tier = Math.min(s.kidTier || 0, a.age < 12 ? 1 : 2);
+    const perf = (MD.score.total(a) - ref[0]) / ref[1] - T.KID_TIER[tier] + kidLuck(a) * T.KID_LUCK;
+    const i = T.KID_PLACE.findIndex(v => perf >= v), place = i < 0 ? 5 : i + 1;
+    if (place <= 3) { MD.growth.addTag(a, "度胸", T.KID_GAIN[place - 1]); MD.growth.addTag(a, "本番集中力", T.KID_GAIN[place - 1]); }
+    const up = place <= 3 && tier < 2 && a.age < 18 && !(tier === 1 && a.age + 1 < 12);   // 18歳が最後なので、その年は上がらない   // 3位以内なら、次の年は1つ上の大会へ
+    if (up) s.kidTier = tier + 1;
+    const r = { year: a.year, age: a.age, tier, place, up };
+    (a.kids = a.kids || []).push(r);
+    s.kidStage = r;
   }
   // 練習の画面で選んだもの: 方針・疲れたときの続けるか休むか・大会直前の勝負・プロとアマ・ケガのときの練習
   function trainPick(s, id) {

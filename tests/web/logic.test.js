@@ -191,6 +191,22 @@
     const tall = MD.share.card(s, ctx, true);
     eq(tall.width, 1080); eq(tall.height, 1350);
   });
+  test("子どもの大会: 競技を選んだあと毎年開き、世界大会に出たあとは開かない。同じ種なら同じ結果", () => {
+    const NR = ["cancelled", "boycott", "notHeld", "noWomen", "noMen", "tooYoung", "belowQ", "belowR", "banned", "pro"];
+    let lives = 0;
+    for (let i = 0; i < 30; i++) {
+      const { s } = MD.sim.playOne(3000 + i, "good"), ks = s.a.kids || [];
+      if (!ks.length) continue;
+      lives++;
+      const firstRan = s.a.records.filter(r => !NR.includes(r.result)).map(r => r.year)[0];
+      ks.forEach(k => { ok(k.age >= 6 && k.age <= 18, "年齢 " + k.age); ok(k.place >= 1 && k.place <= 5 && k.tier >= 0 && k.tier <= 2, "結果"); if (k.up) ok(k.age < 18 && k.place <= 3, "18歳で次の大会へ"); if (firstRan) ok(k.year <= firstRan, "世界大会のあと"); });
+      ks.forEach((k, j) => { if (j) ok(k.year > ks[j - 1].year, "同じ年に2回"); });
+      eq(JSON.stringify(MD.sim.playOne(3000 + i, "good").s.a.kids), JSON.stringify(ks));
+      const body = MD.text.screen(Object.assign({}, s, { node: "result" }), ctx).body.join("");
+      ok(/子どもの大会では/.test(body), "結果の画面に子どもの大会が無い");
+    }
+    ok(lives >= 20, "子どもの大会に出た人生が少ない: " + lives);
+  });
   test("結果の画面: 人生で出会った歴史を1行、年つきで書く", () => {
     const { s } = MD.sim.playOne(2100, "good");
     const m = MD.share.metHistory(s), body = MD.text.screen(Object.assign({}, s, { node: "result" }), ctx).body;
