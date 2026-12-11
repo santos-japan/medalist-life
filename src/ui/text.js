@@ -364,12 +364,68 @@
         const last = ctx.name.last, best = a.medals.find(m => m.color === "g") || a.medals.find(m => m.color === "s") || a.medals[0];
         const year = a.lastGamesYear || Math.min(a.birth + 20, a.birth + (a.deathAge || 20));
         const sports = (a.sports || []).map(kindJa).join(" → ") || "競技なし";
-        const head = best ? last + "、" + best.year + "年に" + COLOR[best.color] : a.records.length ? "挑戦、終わる ―― " + last + "の" + a.deathAge + "年" : last + "の" + a.deathAge + "年";
+        const tp = turning(state, ctx);
+        const head = tp ? tp.head : best ? last + "、" + best.year + "年に" + COLOR[best.color] : a.records.length ? "挑戦、終わる ―― " + last + "の" + a.deathAge + "年" : last + "の" + a.deathAge + "年";
         return out("特別記録面", head, [
           ctx.name.full + "。" + cname(a, year) + "・" + a.birth + "年生まれ(" + a.deathAge + "歳没)。",
+          tp ? tp.line : "",
           "競技:" + sports + "。", "メダル " + a.medals.length + "個。"], true);
       }
     }
+  }
+
+  // 人生の分かれ目(2026-12-11 サトシさん採用)。記録から一番ドラマのある出来事を1つ選び、結果の見出しにする。
+  // 乱数を使わない(結果の画面と、シェアの画像で同じ見出しになるように)。数字は記録と、ゲームの計算式から出したものだけを書く
+  const MISSED_JA = { boycott: "国の不参加", cancelled: "大会の中止", pro: "プロの出場禁止", banned: "出場停止" };
+  const FIRST_TRY = ["tooYoung", "notHeld", "noWomen", "noMen"];   // 挑戦の回数に数えない大会
+  function turning(state, ctx) {
+    const a = state.a, last = ctx.name.last, medals = a.medals, recs = a.records;
+    const yearsOf = rs => [...new Set(rs.map(r => r.year))];
+    const ran = recs.filter(r => !NOT_RAN.includes(r.result));
+    // 1. 連覇: 出場した大会で、続けて金
+    const best = {};
+    ran.forEach(r => { const k = { g: 3, s: 2, b: 1 }[r.result] || 0; best[r.year] = Math.max(best[r.year] || 0, k); });
+    let run = 0, top = 0, topEnd = 0;
+    Object.keys(best).map(Number).sort((x, y) => x - y).forEach(y => { run = best[y] === 3 ? run + 1 : 0; if (run > top) { top = run; topEnd = y; } });
+    if (top >= 2) return { kind: "dynasty", head: last + "、世界大会" + top + "連覇", line: topEnd + "年まで、" + top + "大会続けて金メダルを手にした。" };
+    // 2. 幻のメダル: 出られなかった大会で、力はメダル圏(見込み5割以上)だった
+    const lost = recs.filter(r => r.pm >= 0.5).sort((x, y) => y.pm - x.pm)[0];
+    if (lost) {
+      const gold = lost.pg >= 0.5;
+      return { kind: "stolen", head: (gold ? "金メダル" : "メダル") + "候補のまま ―― " + lost.year + "年、" + MISSED_JA[lost.result] + "で舞台が消えた",
+        line: "そのときの力なら、" + (gold ? "金メダル" : "メダル") + "の見込みは約" + Math.round((gold ? lost.pg : lost.pm) * 10) + "割あった(ゲームの計算式による)。" };
+    }
+    // 最初にメダルを取った大会の、いちばんよい色(同じ年に銅と銀なら銀で書く)
+    const RANK = { g: 3, s: 2, b: 1 }, y0 = Math.min(...medals.map(m => m.year));
+    const first = medals.filter(m => m.year === y0).sort((x, y) => RANK[y.color] - RANK[x.color])[0];
+    if (first) {
+      const age = first.year - a.birth, col = COLOR[first.color];
+      // 3. 久々のメダル: 直前の大会まで、自分の国はこの競技でメダルが無かった
+      const ks = MD.data.knownShare(first.sportKey, a.countryKey, first.year);
+      if (ks === 0) return { kind: "drought", head: cname(a, first.year) + "に" + kindJa(first.kindKey) + "の" + col + " ―― " + last + "、" + first.year + "年",
+        line: "それまでの大会で、" + cname(a, first.year) + "はこの競技のメダルから遠ざかっていた。" };
+      // 4. 転向の成功: 最初の競技ではない競技でメダル
+      const late = medals.find(m => (a.sports || [])[0] && m.kindKey !== a.sports[0]);
+      if (late) return { kind: "switch", head: "転向が実を結ぶ ―― " + last + "、" + kindJa(late.kindKey) + "で" + COLOR[late.color],
+        line: kindJa(a.sports[0]) + "から" + kindJa(late.kindKey) + "に移り、" + late.year + "年に表彰台に立った。" };
+      // 5. 何度目かの挑戦: 最初のメダルの前に、2度以上の大会を越えてきた
+      const tries = yearsOf(recs.filter(r => r.year < first.year && !FIRST_TRY.includes(r.result))).length;
+      if (tries >= 2) return { kind: "comeback", head: (tries + 1) + "度目の挑戦で、ついに" + col + " ―― " + last,
+        line: "それまで" + tries + "度、世界大会の年を迎えながら、メダルには届かなかった。" + first.year + "年、ついに表彰台に立った。" };
+      // 6. 遅咲き・7. 若き表彰台
+      if (age >= 30) return { kind: "lateBloom", head: age + "歳の遅咲き ―― " + last + "、" + first.year + "年に" + col, line: age + "歳で、初めて世界大会のメダルを手にした。" };
+      if (age <= 18) return { kind: "young", head: age + "歳、世界の表彰台へ ―― " + last + "、" + first.year + "年に" + col, line: age + "歳で、世界大会のメダルを手にした。" };
+      return null;
+    }
+    // 8. あと一歩: メダルは無いが、決勝まで進んだ
+    const fin = ran.filter(r => r.finalist).pop();
+    if (fin) return { kind: "nearMiss", head: "表彰台にあと一歩 ―― " + last + "、" + fin.year + "年の決勝で", line: fin.year + "年の世界大会で決勝まで進み、表彰台にはわずかに届かなかった。" };
+    // 9. 消えた舞台: 中止・不参加などで出られなかった
+    const gone = recs.filter(r => MISSED_JA[r.result] && r.pm != null).pop();
+    if (gone && gone.result === "pro") return { kind: "proPath", head: "プロの道を選んだ ―― " + last + "、" + gone.year + "年の世界大会には出られず",
+      line: "プロの選手は世界大会に出られない時代だった。" + gone.year + "年の大会を、外から見つめた。" };
+    if (gone) return { kind: "missed", head: gone.year + "年、" + MISSED_JA[gone.result] + "で舞台が消えた ―― " + last, line: gone.year + "年の世界大会は、" + MISSED_JA[gone.result] + "で出場がかなわなかった。" };
+    return null;
   }
 
   // 訃報(競技の途中や子どものうちに亡くなったとき、結果の前に出す)
@@ -389,5 +445,5 @@
     return t;
   }
 
-  MD.text = { screen, yearLine, obituary, EVENTS };
+  MD.text = { screen, yearLine, obituary, turning, EVENTS };
 })(window.MD);

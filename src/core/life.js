@@ -568,6 +568,13 @@
   }
 
   // ---- 世界大会 ----
+  // 中止・不参加・プロ・出場停止で出られなかった大会は、そのときの力でのメダルと金の見込みを残す(結果の見出し用。2026-12-11)
+  const MISSED = ["cancelled", "boycott", "pro", "banned"];
+  function missed(a, gate) {
+    if (!MISSED.includes(gate.reason) || a.age < 14) return null;
+    const p = MD.judge.chance(a);
+    return { pm: p.medal, pg: p.gold };
+  }
   function enterGames(s) {
     const a = s.a, g = s.games;
     if (g.year > a.year && !advance(s, g.year - a.year)) return;   // 1年ごとの流れを途切れさせない
@@ -580,7 +587,7 @@
       const nxt = nextGames(a, g.year);
       if (nxt) {
         s.cycle++; s.eveFor = g.year; rivalGames(s, g, true);
-        a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S });
+        a.records.push(Object.assign({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S }, missed(a, gate)));
         if (!advance(s, 1)) return;
         s.games = nxt; s.trainInCycle = 0;
         return enterTrain(s);
@@ -601,7 +608,7 @@
     s.cycle++;
     s.gamesResult = { year: g.year, gate: gate.reason || "ok", S: gate.S, results: [] };
     if (!gate.ok) {
-      a.records.push({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S });
+      a.records.push(Object.assign({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S }, missed(a, gate)));
       return afterGames(s);
     }
     const evs = eventsFor(a, g), sp = MD.data.sport(a.sportKey);

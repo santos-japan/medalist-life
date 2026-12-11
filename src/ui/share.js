@@ -11,7 +11,8 @@
   // 1行に収まるように文字で折り返す
   function wrap(g, text, maxW) {
     const lines = []; let cur = "";
-    for (const ch of text) { if (g.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; } else cur += ch; }
+    // 「。」「、」などは行の頭に置かず、前の行の終わりにぶら下げる
+    for (const ch of text) { if (g.measureText(cur + ch).width > maxW && cur && !"。、)」』".includes(ch)) { lines.push(cur); cur = ch; } else cur += ch; }
     if (cur) lines.push(cur);
     return lines;
   }
@@ -30,12 +31,15 @@
     g.fillText("特別記録面", 48, 128);
     // 見出し
     g.fillStyle = C.ink; g.font = "800 46px " + MINCHO;
-    const head = wrap(g, t.title, W - 96).slice(0, 2);
+    // 見出しに「――」があれば、そこで2行に分ける(両方が1行に収まるとき)
+    const parts = t.title.split(" ―― ");
+    const head = parts.length === 2 && parts.every(p => g.measureText(p).width <= W - 96) ? parts : wrap(g, t.title, W - 96).slice(0, 2);
     head.forEach((l, i) => g.fillText(l, 48, 188 + i * 58));
     let y = 188 + head.length * 58 + 4;
     // 人物の1行
     g.font = "400 22px " + MINCHO; g.fillStyle = C.sub;
-    wrap(g, (t.body[0] || "") + (t.body[1] || ""), W - 96).slice(0, 2).forEach(l => { g.fillText(l, 48, y); y += 32; });
+    // 右の「世界大会の記録」(x=700から)に重ならない幅で折り返す
+    wrap(g, (t.body[0] || "") + (t.body[1] || ""), 700 - 48 - 40).slice(0, 4).forEach(l => { g.fillText(l, 48, y); y += 32; });
     // メダルの丸と数
     y += 16;
     let x = 48;

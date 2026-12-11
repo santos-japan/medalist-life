@@ -151,4 +151,29 @@
     }
     ok(false, "時代の報せが出なかった");
   });
+  // ---- 人生の分かれ目(2026-12-11) ----
+  const fake = (records, medals) => ({ a: { birth: 1950, deathAge: 70, countryKey: "usa", sports: ["athletics_sprint"], records, medals } });
+  test("分かれ目: 出られなかった大会でメダルの見込みが5割以上なら「候補のまま」と出し、見込みを割で書く", () => {
+    const t = MD.text.turning(fake([{ year: 1980, kindKey: "athletics_sprint", result: "boycott", pm: 0.8, pg: 0.2 }], []), ctx);
+    eq(t.kind, "stolen"); ok(/メダル候補のまま/.test(t.head) && /国の不参加/.test(t.head), t.head); ok(/約8割/.test(t.line), t.line);
+  });
+  test("分かれ目: 金が続けて2大会以上なら連覇", () => {
+    const r = y => ({ year: y, kindKey: "athletics_sprint", sportKey: "Athletics", result: "g" });
+    const t = MD.text.turning(fake([r(1972), r(1976)], [r(1972), r(1976)].map(x => Object.assign({ color: "g" }, x))), ctx);
+    eq(t.kind, "dynasty"); ok(/2連覇/.test(t.head), t.head);
+  });
+  test("分かれ目: 乱数を使わず、同じ人生なら何度でも同じ見出し。禁止の言葉なし", () => {
+    let seen = 0;
+    for (let i = 0; i < 40; i++) {
+      const { s } = MD.sim.playOne(2000 + i, i % 2 ? "good" : "random");
+      const t1 = MD.text.turning(s, ctx), t2 = MD.text.turning(s, ctx);
+      eq(JSON.stringify(t1), JSON.stringify(t2));
+      if (!t1) continue;
+      seen++;
+      ok(!/オリンピ|五輪|Olympic/.test(t1.head + t1.line), t1.head);
+      const scr = MD.text.screen(Object.assign({}, s, { node: "result" }), ctx);
+      eq(scr.title, t1.head); ok(scr.body.includes(t1.line), "本文に分かれ目の一文がない");
+    }
+    ok(seen > 0, "分かれ目が1つも出なかった");
+  });
 })();

@@ -68,5 +68,12 @@
     const M = borderFor(a.sportKey, team, a.year), T = MD.tuning;
     return { S, Q, R: Q + R_BONUS[tier], F: M - T.FINAL_GAP, M, G: M + T.GOLD_GAP };
   }
-  MD.judge = { lines, Q, gates, medalProbs, borderFor, teamScore, final, finalResult };
+  // 今の力でのメダルと金の見込み。出られなかった大会の「もし出ていたら」に使う(2026-12-11)
+  function chance(a) {
+    const team = MD.defs.kind(a.kindKey).team === true;
+    let S = MD.score.total(a);
+    if (team) S = teamScore(a, S);
+    return medalProbs(S, borderFor(a.sportKey, team, a.year));
+  }
+  MD.judge = { lines, Q, gates, medalProbs, borderFor, teamScore, final, finalResult, chance };
 })(window.MD);
