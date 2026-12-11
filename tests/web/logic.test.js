@@ -183,4 +183,10 @@
     }
     ok(seen > 0, "分かれ目が1つも出なかった");
   });
+  test("シェアの画像: 写真5枚(金・銀・銅・メダルなし・大会に届かず)が data: の文字で入っていて、画像は1200x630", () => {
+    const ph = MD_DATA.sharePhotos;
+    ["g", "s", "b", "none", "never"].forEach(k => ok(ph && /^data:image\/jpeg;base64,/.test(ph[k]), k));
+    const { s } = MD.sim.playOne(2100, "good"), cv = MD.share.card(s, ctx);
+    eq(cv.width, 1200); eq(cv.height, 630);
+  });
 })();
