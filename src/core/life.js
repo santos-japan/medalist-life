@@ -177,7 +177,7 @@
     // 前は 0.5 + 疲れ/60 で、ケガの9割が疲れ30未満から起きていた)。0→0.1、30→0.4、60→1.1、90→2.1
     const tired = 0.1 + Math.pow(a.fatigue / 60, 1.7);
     const p = 0.04 * F * F * tired * (1.2 - t.C * t.r / 100) * (1 - MD.growth.lv(a, "自己管理") / 5 * 0.5) * (MD.special.has(a, "trainer") ? 0.6 : 1);
-    if (s.rng.next() < p * frac) { a.injured = true; a.spec *= 0.93; return true; }
+    if (s.rng.next() < p * frac) { a.injured = true; a.spec *= 0.93; a.injuries = (a.injuries || 0) + 1; return true; }
     return false;
   }
   const allFocus = v => Object.fromEntries(MD.PARAMS.map((_, i) => [i, v]));

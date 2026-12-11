@@ -207,6 +207,17 @@
     }
     ok(lives >= 20, "子どもの大会に出た人生が少ない: " + lives);
   });
+  test("結果の画面: 「次は:」の一手を1行。大会の年を迎えた人生には必ずあり、6行に収まる", () => {
+    const kinds = new Set();
+    for (let i = 0; i < 60; i++) {
+      const { s } = MD.sim.playOne(4000 + i, i % 3 ? "good" : "random");
+      const body = MD.text.screen(Object.assign({}, s, { node: "result" }), ctx).body, tip = body.find(l => l.indexOf("次は:") === 0);
+      ok(body.length <= 6, "行が多い " + body.length);
+      if (s.a.sportKey && s.a.records.length && !s.a.records.every(r => ["tooYoung", "notHeld", "noWomen", "noMen", "banned"].includes(r.result))) ok(tip, "次の一手が無い: " + JSON.stringify(s.a.records.map(r => r.result)));
+      if (tip) { ok(!/undefined|NaN|次は:次は/.test(tip), tip); kinds.add(tip.slice(0, 8)); }
+    }
+    ok(kinds.size >= 4, "一手の種類が少ない: " + [...kinds].join(" / "));
+  });
   test("結果の画面: 人生で出会った歴史を1行、年つきで書く", () => {
     const { s } = MD.sim.playOne(2100, "good");
     const m = MD.share.metHistory(s), body = MD.text.screen(Object.assign({}, s, { node: "result" }), ctx).body;

@@ -376,11 +376,30 @@
         return out("特別記録面", head, [
           ctx.name.full + "。" + cname(a, year) + "・" + a.birth + "年生まれ(" + a.deathAge + "歳没)。",
           tp ? tp.line : "",
-          "競技:" + sports + "。", "メダル " + a.medals.length + "個。" + kidLine(a), metLine(state)], true);
+          "競技:" + sports + "。", "メダル " + a.medals.length + "個。" + kidLine(a), metLine(state), nextTip(state)], true);
       }
     }
   }
 
+  // 次はこうするとよい(2026-12-12 サトシさん「5で」)。一生の記録から、いちばん効きそうな一手を1行だけ。
+  // 書くのは、ゲームの中にある選択肢の名前と決まりだけ(当たる保証のある数字は書かない)
+  function nextTip(state) {
+    const a = state.a, recs = a.records || [], has = r => recs.some(x => x.result === r);
+    const ran = recs.filter(r => !NOT_RAN.includes(r.result));
+    const gold = a.medals.some(m => m.color === "g"), tp = turning(state, { name: { last: "" } });
+    let t = "";
+    if (!a.sportKey || !recs.length) return "";   // 競技を始める前・大会の年を迎える前に一生が終わった
+    if (gold) t = tp && tp.kind === "dynasty" ? "次は、ちがう国・時代に生まれて、この記録を超えてみよう。" : "次は連覇を。金を取ったあとも続ければ、次の大会でも狙える。";
+    else if (a.medals.length) t = "金まであと一歩。大会の前の年の最後は「追い込む」か「心を鍛える」で仕上げよう。";
+    else if ((a.injuries || 0) >= 3) t = "ケガが" + a.injuries + "回あった。疲れがたまったら「休んで立て直す」を選ぼう。";
+    else if (ran.some(r => r.finalist)) t = "決勝までは行けた。大会の前の年の最後は「追い込む」か「心を鍛える」で、もう一段上へ。";
+    else if (ran.length) t = "大会には出られた。大会までの年に「限界に挑む」や「合宿・遠征の年」で、もう一段強くなろう。";
+    else if (has("belowR")) t = "力は出場資格に届いたのに、代表選考で落ちた。自国が強い競技は代表になりにくい。自国の実績が中くらいの競技も手だ。";
+    else if (has("belowQ")) t = "出場資格に届かなかった。競技は早めに選び、「限界に挑む」や「合宿・遠征の年」で体の力を上げよう。";
+    else if (recs.some(r => ["boycott", "cancelled"].includes(r.result))) t = "国の不参加や大会の中止は、時代しだい。" + (state.opts && state.opts.daily ? "ふつうの人生で、別の時代に生まれてみよう。" : "生まれたときの「引き直す」で、別の時代を選ぶのも手だ。");
+    else if (has("pro")) t = "プロは出られない時代だった。アマチュアのまま続ければ、世界大会に出られる。";
+    return t ? "次は:" + t.replace(/^次は、?/, "") : "";
+  }
   // 子どもの大会(2026-12-12)。いちばんよかった結果と、賞状の数
   const KID_TIER = ["地区大会", "全国大会", "18歳以下の国際大会"];
   function kidLine(a) {
