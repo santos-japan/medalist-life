@@ -201,6 +201,20 @@
     }
     ok(seen > 0, "畳んだ候補が一度も出なかった");
   });
+  test("スタンプ帳: 一生が終わるとスタンプが押され、次の人生にも残る。最初の一生は年代と国が必ず新しい", () => {
+    const { root, app } = mount(321); let k = 0;
+    const toEnd = () => { while (!app.state.done && k++ < 600) app.click([...root.querySelectorAll("button[data-id]:not(:disabled)")][0].dataset.id); };
+    toEnd();
+    const box = root.querySelector(".md-stamps");
+    ok(box, "スタンプ帳が無い"); ok(/新しいスタンプ:\d{4}年代/.test(box.textContent), box.textContent.slice(0, 80));
+    ok(/国:/.test(box.textContent), "国のスタンプ"); ok(box.querySelectorAll(".md-stamp.new").length >= 1, "朱のスタンプ");
+    eq(box.querySelectorAll(".md-stamp").length, 27);
+    const n1 = app.stamps.era.size + app.stamps.country.size;
+    app.click("ui:again"); toEnd();
+    ok(app.stamps.era.size + app.stamps.country.size >= n1, "前の人生のスタンプが消えた");
+    ok(!/undefined|NaN/.test(root.querySelector(".md-stamps").textContent), "undefined");
+    root.remove();
+  });
   test("画面: 禁止の言葉・undefined・NaN が出ない", () => {
     for (let i = 0; i < 10; i++) {
       const { root } = playUI(100 + i, bs => bs[0]);

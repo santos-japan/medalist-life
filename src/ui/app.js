@@ -141,7 +141,7 @@
     opts = opts || {};
     const instant = !!opts.instant, TICK = instant ? 0 : (opts.tick || 1000), STAGE = instant ? 0 : 650;
     const seed0 = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
-    const app = { lives: [], clicks: 0, busy: false, busyHold: false, used: new Set(), state: null, name: null };
+    const app = { stamps: { era: new Set(), turn: new Set(), medal: new Set(), country: new Set(), kind: new Set() }, newStamps: [], lives: [], clicks: 0, busy: false, busyHold: false, used: new Set(), state: null, name: null };
     let lifeNo = 0, textRng = null, nameFixed = false, timer = null, skip = null;
     let daily = null, nameSeed = 0;   // daily: 今日の一生のときの日付("YYYY-MM-DD")。ふだんは null
 
@@ -323,7 +323,7 @@
         "・銅 " + a.medals.filter(m => m.color === "b").length + "</p>" +
         '<p class="md-sub">個人 金' + cnt("g", false) + "・銀" + cnt("s", false) + "・銅" + cnt("b", false) +
         "／団体 金" + cnt("g", true) + "・銀" + cnt("s", true) + "・銅" + cnt("b", true) + "</p>" +
-        chartHtml(a) + rivalHtml() +
+        stampsHtml() + chartHtml(a) + rivalHtml() +
         '<span class="md-label">世界大会の記録</span>' +
         (rows ? '<table class="md-records"><tr><th>年</th><th>競技</th><th>結果</th></tr>' + rows + "</table>" : "<p>出場なし</p>") +
         // 一生のまとめの画像とシェア(2026-12-09 サトシさんOK)
@@ -331,6 +331,35 @@
           '<div class="md-share-btns"><button type="button" class="md-share-btn" data-share="share">シェアする</button>' +
           '<button type="button" class="md-share-btn" data-share="save">画像を保存</button>' +
           '<button type="button" class="md-share-btn" data-share="story">縦長で保存</button></div></div>' : "");
+    }
+    // スタンプ帳(2026-12-12 サトシさん「6で」)。このページを開いているあいだだけ集める(保存はしない)。
+    // 決まった数のスタンプは、生まれた年代14・人生の分かれ目10・メダルの色3 の27。国と競技は数だけ数える
+    const ERAS = []; for (let y = Math.floor(MD.life.BIRTH_FROM / 10) * 10; y <= MD.life.BIRTH_TO; y += 10) ERAS.push(y);
+    const TURN_JA = { dynasty: "連覇", stolen: "幻のメダル", drought: "久々のメダル", switch: "転向してメダル", comeback: "何度目かの正直",
+      lateBloom: "遅咲き", young: "若きメダリスト", nearMiss: "あと一歩", proPath: "プロの道", missed: "消えた舞台" };
+    const MEDAL_JA = { g: "金", s: "銀", b: "銅" };
+    function stampLife(s) {
+      const a = s.a, st = app.stamps, got = [];
+      const put = (set, key, label) => { if (key != null && !set.has(key)) { set.add(key); got.push(label); } };
+      put(st.era, Math.floor(a.birth / 10) * 10, Math.floor(a.birth / 10) * 10 + "年代");
+      const tp = MD.text.turning(s, ctx());
+      if (tp && TURN_JA[tp.kind]) put(st.turn, tp.kind, TURN_JA[tp.kind]);
+      ["g", "s", "b"].forEach(c => { if (a.medals.some(m => m.color === c)) put(st.medal, c, MEDAL_JA[c]); });
+      put(st.country, a.countryKey, "国:" + MD.names.countryName(a.countryKey, a.year));
+      (a.sports || []).forEach(k => put(st.kind, k, "競技:" + MD.life.kindJa(k)));
+      app.newStamps = got;
+    }
+    function stampsHtml() {
+      const st = app.stamps, fresh = new Set(app.newStamps);
+      const cell = (on, label) => '<span class="md-stamp' + (on ? " on" : "") + (on && fresh.has(label) ? " new" : "") + '">' + esc(label) + "</span>";
+      const group = (name, cells) => '<div class="md-stamp-g"><span class="md-stamp-k">' + name + "</span>" + cells.join("") + "</div>";
+      const n = st.era.size + st.turn.size + st.medal.size, total = ERAS.length + Object.keys(TURN_JA).length + 3;
+      return '<div class="md-stamps"><span class="md-label">スタンプ帳(このページを開いているあいだ)</span>' +
+        '<p class="md-stamps-new">' + (app.newStamps.length ? "新しいスタンプ:" + esc(app.newStamps.join("・")) : "新しいスタンプは、ありませんでした。") + "</p>" +
+        group("生まれた年代", ERAS.map(y => cell(st.era.has(y), y + "年代"))) +
+        group("人生の分かれ目", Object.keys(TURN_JA).map(k => cell(st.turn.has(k), TURN_JA[k]))) +
+        group("メダル", ["g", "s", "b"].map(c => cell(st.medal.has(c), MEDAL_JA[c]))) +
+        '<p class="md-sub">スタンプ ' + n + "/" + total + "・生きた国 " + st.country.size + "・やった競技 " + st.kind.size + "</p></div>";
     }
     // 能力の移り変わり(2026-12-09 サトシさん OK)。大事な能力3つを、1つずつ小さなグラフにする(線は墨の1色。色の決まりの3色に収めるため)。
     // 縦の目盛りは3つで共通(比べられるように)。下の点は出た世界大会で、メダルは金・銀・銅の色。数値の表も付ける
@@ -740,6 +769,7 @@
       if (s.node === "birth") { makeName(); finish(); return; }   // 引き直し
       // 誕生の「この人生を生きる」・大会の年の一呼吸は選択ではないので、変化の札を出さない(2026-12-09 サトシさんの指摘)
       if (s.a === aBefore && prevNode !== "birth" && prevNode !== "eve") app.delta = deltaOf(snap, snapshot(s.a));
+      if (s.done) stampLife(s);
       if (s.done) app.lives.push({ name: app.name ? app.name.full : "", country: MD.names.countryName(s.a.countryKey, s.a.year), medals: s.a.medals.length,
         list: s.a.medals.map(m => ({ color: m.color, kind: MD.life.kindJa(m.kindKey), year: m.year })),
         kind: s.a.kindKey ? MD.life.kindJa(s.a.kindKey) : "", birth: s.a.birth });
