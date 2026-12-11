@@ -12,7 +12,8 @@
       "1回のプレイで、1人の選手の一生を生きます。目標は、一生のうちにメダルをいくつ取れるかです。"] },
     { h: "生まれと時の流れ", items: [
       "生まれる国・時代・体格・生まれつきの才はランダムです。引き直しは3回までできます。",
-      "年は自動で進み、選ぶ場面が来ると止まります。年が流れている間に画面を押すと、早送りできます。"] },
+      "年は自動で進み、選ぶ場面が来ると止まります。年が流れている間に画面を押すと、早送りできます。",
+      "上の「速さ」を押すと、年の流れが2倍・4倍になります。"] },
     { h: "選ぶこと", items: [
       "節目ごとに、選択肢から1つを選びます。頑張るほど伸びますが、疲れとケガが増えます。",
       "大会のあとに、続ける・転向する・引退するを選びます。ピークの遅い競技に転向すると、現役を延ばせます。"] },
@@ -148,7 +149,8 @@
     root.innerHTML =
       // 題字(紙面その3、2026-12-09 サトシさん採用): 左の耳に「第○号」(このページで何人目の人生か)、右の耳は遊び方のボタン
       '<header class="md-head"><div class="md-ear">第<b class="md-no">1</b>号</div><span class="md-title">メダリストの一生</span>' +
-      '<div class="md-head-r"><button type="button" class="md-ear md-zoom" aria-label="字の大きさを変える。いまは標準">字<b>標準</b></button>' +
+      '<div class="md-head-r"><button type="button" class="md-ear md-speed" aria-label="時間の流れる速さを変える。いまは1倍">速さ<b>1倍</b></button>' +
+      '<button type="button" class="md-ear md-zoom" aria-label="字の大きさを変える。いまは標準">字<b>標準</b></button>' +
       '<button type="button" class="md-ear md-help-btn" aria-label="遊び方">遊び<b>方</b></button></div></header>' +
       // 日付・年表の帯・要点の帯は md-top にまとめ、スマホでは上に貼りつける(2026-12-09 サトシさん「年表の帯も常に固定表示に」)
       '<div class="md-main"><div class="md-top"><p class="md-date"></p><div class="md-band" aria-hidden="true"></div>' +
@@ -190,6 +192,18 @@
       zoomBtn.querySelector("b").textContent = ZOOM[zoomI][0];
       zoomBtn.setAttribute("aria-label", "字の大きさを変える。いまは" + ZOOM[zoomI][0]);
     });
+    // 時間の流れる速さ(2026-12-12 サトシさん「4で」。ドパガキ観点の点検で、1人生で約38年分を1年約1秒で待っていた)。
+    // 押すたびに 1倍→2倍→4倍。年が流れている途中に押しても、次の行から速さが変わる。保存はしない
+    const SPEED = [1, 2, 4];
+    let speedI = 0;
+    const speedBtn = $(".md-speed");
+    speedBtn.addEventListener("click", e => {
+      e.stopPropagation();   // 押したクリックが、下の「押すと早送り」に届かないようにする
+      speedI = (speedI + 1) % SPEED.length;
+      speedBtn.querySelector("b").textContent = SPEED[speedI] + "倍";
+      speedBtn.setAttribute("aria-label", "時間の流れる速さを変える。いまは" + SPEED[speedI] + "倍");
+    });
+    app.speed = () => SPEED[speedI];
     let started = !opts.opening;
     // 遊び方を閉じたら、始まる前ならゲームを始める
     const toggleHelp = () => {
@@ -684,7 +698,7 @@
       const done = () => { skip = null; timer = null; finish(); };
       if (instant) { steps.forEach(f => f.run()); done(); return; }
       skip = () => { clearTimeout(timer); while (i < steps.length) steps[i++].run(); done(); };
-      const next = () => { if (i >= steps.length) return done(); const st = steps[i++]; st.run(); timer = setTimeout(next, st.wait); };
+      const next = () => { if (i >= steps.length) return done(); const st = steps[i++]; st.run(); timer = setTimeout(next, st.wait / SPEED[speedI]); };
       next();
     }
     // 子どもの大会の行: 大会名 → 決勝(予選)…… → 結果 → (3位以内なら)賞状と次の大会

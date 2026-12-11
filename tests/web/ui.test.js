@@ -472,4 +472,10 @@ test("選ぶ前の予告: 練習・子ども時代の選択肢には、すべて
     eq(seen.join(","), "大:1.2,特大:1.45,最大:1.75,標準:1");
     document.documentElement.style.removeProperty("--md-zoom"); root.remove();
   });
+  test("速さ: 押すたびに 1倍→2倍→4倍→1倍。押しても年は進まない", () => {
+    const root = document.createElement("div"); document.body.appendChild(root);
+    const app = MD.app.mount(root, { seed: 1, instant: true }), btn = root.querySelector(".md-speed"), node = app.state.node, seen = [];
+    for (let i = 0; i < 3; i++) { btn.click(); seen.push(btn.querySelector("b").textContent + ":" + app.speed()); }
+    eq(seen.join(","), "2倍:2,4倍:4,1倍:1"); eq(app.state.node, node); root.remove();
+  });
 })();
