@@ -351,7 +351,7 @@
     a.sports = (a.sports || []).concat(kindKey);
     if (s.startedAt == null) s.startedAt = a.age;
     s.games = nextGames(a, a.year);
-    s.trainInCycle = 0;
+    s.trainInCycle = 0; s.plan = null;   // 練習の方針は、次の世界大会が決まるたびに選び直す(2026-12-12)
     makeRival(s);
     enterTrain(s);
   }
@@ -453,6 +453,7 @@
     return [
       { id: "plan:keep", label: "このまま続ける", note: PLANS[s.plan].label + "を続ける。ケガをしやすい" },
       { id: "plan:rest", label: "休みに切り替える", note: "この3か月は休み、疲れを抜く" },
+      { id: "plan:change", label: "方針を変える", note: "次の世界大会までの方針を選び直す" },
     ];
   }
   function planChoices(s) {
@@ -562,7 +563,8 @@
       if (hurt) return setNode(s, "injury", [{ id: "next", label: "先へ進む", note: "次の節目は、治療を考えた方がよさそうだ" }]);
       return enterTrain(s);
     }
-    s.q = 0; s.plan = null; s.planWarned = false;   // 年が変わったら、方針を選び直す
+    // 方針は次の世界大会まで続ける(2026-12-12 サトシさん「3で」。前は毎年選び直していて、練習の画面が1人生の約半分を占めた)
+    s.q = 0; s.planWarned = false;
     if (!advance(s, st)) return;
     kidMeet(s);
     s.trainInCycle++;
@@ -598,6 +600,7 @@
   function trainPick(s, id) {
     if (id === "plan:keep") return doTraining(s, planQuarter(s));
     if (id === "plan:rest") return doTraining(s, "rest");
+    if (id === "plan:change") { s.plan = null; return enterTrain(s, true); }
     if (id.startsWith("plan:")) { s.plan = id.slice(5); s.planWarned = false; return doTraining(s, planQuarter(s)); }
     if (id === "pro" || id === "amateur") s.plan = "basic";
     doTraining(s, id);
@@ -659,7 +662,7 @@
         s.cycle++; s.eveFor = g.year; rivalGames(s, g, true);
         a.records.push(Object.assign({ year: g.year, sportKey: a.sportKey, kindKey: a.kindKey, result: gate.reason, S: gate.S }, missed(a, gate)));
         if (!advance(s, 1)) return;
-        s.games = nxt; s.trainInCycle = 0;
+        s.games = nxt; s.trainInCycle = 0; s.plan = null;
         return enterTrain(s);
       }
     }
@@ -760,7 +763,7 @@
 
   function afterDecide(s, id) {
     if (!advance(s, 1)) return;
-    if (id === "continue") { s.games = s.nextGames; s.trainInCycle = 0; return enterTrain(s); }
+    if (id === "continue") { s.games = s.nextGames; s.trainInCycle = 0; s.plan = null; return enterTrain(s); }
     s.backStack = [];   // 転向は大会のあとの出来事をはさむので、戻れない
     enterSport(s, true);
   }

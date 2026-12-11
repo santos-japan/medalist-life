@@ -306,7 +306,7 @@
         if (ids.includes("peak:push")) body.push("大会まで、あと3か月。最後の仕上げをどうする。");
         else if (ids.includes("plan:keep")) body.push("疲れが、体の芯まで残っている。" + MD.life.PLANS[state.plan].label + "を、このまま続けるか。");
         else if (a.injured) body.push("この3か月、どう過ごそう。");
-        else { const cl = MD.life.coach(a); if (cl) body.push(cl); body.push("この1年、どんな方針で練習しよう。"); }
+        else { const cl = MD.life.coach(a); if (cl) body.push(cl); body.push(state.games ? "次の世界大会(" + state.games.year + "年)まで、どんな方針で練習しよう。" : "これから、どんな方針で練習しよう。"); }
         return out(trainLabel(state), title, body);
       }
       case "injury":

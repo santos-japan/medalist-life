@@ -246,7 +246,7 @@ test("練習: ケガがなければ、方針の一覧(と大会直前の勝負�
     const s = toTrain(79000 + i); if (!s) continue;
     const ids = MD.life.choices(s).map(c => c.id);
     ok(ids.filter(x => x.startsWith("plan:") && x !== "plan:keep" && x !== "plan:rest").length >= 5
-      || ids.join() === "peak:push,peak:tune,peak:mind" || ids.join() === "plan:keep,plan:rest", "seed " + (79000 + i) + " " + ids.join());
+      || ids.join() === "peak:push,peak:tune,peak:mind" || ids.join() === "plan:keep,plan:rest,plan:change", "seed " + (79000 + i) + " " + ids.join());
     n++;
   }
   ok(n >= 10, "練習に着いた人生 " + n);
@@ -258,16 +258,19 @@ const atTrain = (year, gamesYear, q) => {
   MD.life.enterTrain(s, true);
   return s;
 };
-test("練習: 方針を1回選ぶと、ケガ・疲れ・出来事がなければ1年分(4回)を自動で進む", () => {
+test("練習: 方針を1回選ぶと、ケガ・疲れ・出来事がなければ、大会の前の年の勝負の3か月まで自動で進む(方針は続く)", () => {
   let done = 0;
   for (let k = 0; k < 20; k++) {
     const s = atTrain(1996, 2000); s.rng = MD.makeRng(700 + k);
-    const y0 = s.a.year, nodes0 = s.nodes || 0;
+    s.cycle = 1;   // 1周目は、大会の前の年に入ると勝負の3か月を通らずに大会へ進む(前からの動き)ので、2周目で確かめる
     MD.life.choose(s, "plan:basic");
-    if (s.a.injured || s.node === "event") continue;
-    eq(s.a.year, y0 + 1, "1年進む"); eq((s.nodes || 0) - nodes0, 1, "選んだのは1回"); eq(s.node, "train"); done++;
+    let g = 0;
+    // 時代の報せなどの出来事と、疲れたときの「このまま続ける」は、そのまま進む
+    while ((s.node === "event" || (s.node === "train" && MD.life.choices(s)[0].id === "plan:keep")) && g++ < 20) MD.life.choose(s, MD.life.choices(s)[0].id);
+    if (s.a.injured || s.node !== "train" || MD.life.choices(s)[0].id !== "peak:push") continue;
+    eq(s.a.year, 1999, "大会の前の年まで進む"); eq(s.plan, "basic", "方針が続いていない"); done++;
   }
-  ok(done > 0, "1年を通して進んだ人生がない");
+  ok(done > 0, "勝負の3か月まで進んだ人生がない");
 });
 test("練習: 大会の前の年の最後の3か月は、勝負の3択。心を鍛えると本番集中力が伸びる", () => {
   const s = atTrain(1999, 2000, 3);
@@ -284,7 +287,7 @@ test("練習: 整えると調子が上がり、疲れが抜ける", () => {
 test("練習: 疲れが強くなると、自動で進む途中で「続けるか休むか」を聞く", () => {
   const s = atTrain(1996, 2000); s.plan = "push"; s.q = 1; s.a.fatigue = 90;
   MD.life.enterTrain(s, true);
-  eq(MD.life.choices(s).map(c => c.id).join(), "plan:keep,plan:rest");
+  eq(MD.life.choices(s).map(c => c.id).join(), "plan:keep,plan:rest,plan:change");
 });
 test("練習: コーチの一言は、答えではなく手がかり(疲れ・資金・伸びしろ)", () => {
   const s = atTrain(1996, 2000), c1 = MD.life.coach(s.a);
